@@ -14,7 +14,8 @@ Níveis de verificação usados abaixo:
 
 ## Etapa atual
 
-**Fases 1 a 7 com código pronto, revisado nos moldes das aulas; nada verificado em bancada ainda.** O firmware
+**Fases 1 a 7 com código pronto, revisado nos moldes das aulas; a bancada começou em 2026-11-24** (ensaio do Q3,
+em duas DevKits sem a PCB: Wi-Fi, MQTT, ESP-NOW, heartbeat e offline). O firmware
 das duas placas agora segue os slides de [`aulas/`](../aulas/README.md) e o ESP-IDF v6.0.1:
 - componentes comuns em `firmware/common/`;
 - tasks com prioridade nomeada e núcleo fixo;
@@ -32,8 +33,10 @@ e testar.
 - **Q1 (modelos):** entregue e apresentado.
 - **Q2 (relatório, 17/11):** entregue como primeira versão, a ser completada na entrega final.
 - **Q3 (24/11):** a comunicação sem fio com os sensores, em duas DevKits sem a PCB. Está preparada, com o roteiro
-  em [`relatorios/Semestre 2/Projeto 3/Q3/`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>), e
-  falta o ensaio com as duas placas.
+  em [`relatorios/Semestre 2/Projeto 3/Q3/`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>):
+  apresentado em 2026-11-24.
+- **Próxima apresentação:** o grupo monta na semana de 07/12. Até 06/12, fechar o Telegram, as fotos do Q2, o
+  teste da PCB e o que der da bancada ([`pendencias.md`](pendencias.md)).
 
 **Modelo de queda:**
 - **2026-11-09 (S2 P3 Q1):** o pipeline e 22 métodos foram desenvolvidos e comparados **no PC**
@@ -74,6 +77,37 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-02 — registro do ensaio do Q3 (24/11), que tinha ficado de fora
+
+- **O que aconteceu em 2026-11-24** (duas DevKits sem a PCB; o hub com o perfil de demonstração, só com o PIR):
+  - o hub conectou ao Wi-Fi e ao MQTT da central em Docker (relato do usuário);
+  - a pulseira, de início sem o MPU-6050, achou o hub: o log do hub mostrou o PING (relato do usuário);
+  - no InfluxDB: a pulseira `471180` online, um `pulseira_offline` aberto e resolvido quando ela voltou e, com o
+    MPU ligado (12:38 a 12:43), os heartbeats;
+  - desligada a pulseira, o hub publicou o `offline` às 12:43:47, 91 s depois da última mensagem (a regra é 90 s).
+    O painel ainda mostrava "Online" porque foi olhado antes desse prazo.
+- **Não visto:** uma queda pelo ESP-NOW até a central, o resumo `pulseira/<id>` a cada 5 min e o painel caindo para
+  "sem leitura" com o hub desligado.
+- **Corrigido agora:** a etapa atual e o Q3 aqui, e os itens do Q3, do hub e da pulseira em `pendencias.md`, que
+  ainda diziam "falta o ensaio" e "nada verificado em bancada".
+- **Q3 concluído:** o usuário confirmou que a apresentação de 24/11 aconteceu; o item foi para "Concluído" em
+  `pendencias.md`, e `relatorios/README.md` marca o Q3 como apresentado. A foto do serial do ESP-NOW para o Q2
+  deixou de depender de uma segunda placa.
+- **Plano do grupo:** fechar até 06/12 o que der da lista e montar a apresentação na semana de 07/12. Ela entrou
+  como item em "Entregas da disciplina", sem prazo nem enunciado ainda.
+
+### 2026-12-02 — primeiro alerta real no Telegram
+
+- **Feito:** com a central em Docker, o usuário publicou uma queda pelo simulador às 15:30:18, e ela chegou ao
+  celular pelo bot "Alerta Quarto". O celular mostra só "15:30".
+- **Verificado no log do notificador:** recebeu o alerta às 18:30:18,655 UTC (15:30:18,655 local) e formatou a
+  mensagem; nenhuma linha "Telegram falhou", então o envio passou na primeira tentativa.
+- **Latência:** o celular não mostra os segundos, então o usuário repetiu com um cronômetro, do ENTER no simulador
+  à notificação no celular: **1,43 s** (uma medição; meta do RNF04 ≤ 5 s). Nesse teste, mais duas quedas (15:32:57
+  e 15:33:39) passaram pelo notificador, também na primeira tentativa.
+- O item "Bot do Telegram" foi para "Concluído" em `pendencias.md`. A foto do alerta para o Q2
+  (`imagens/telegram_alerta`) pode ser tirada agora.
 
 ### 2026-12-02 — bot do Telegram configurado no `.env`
 

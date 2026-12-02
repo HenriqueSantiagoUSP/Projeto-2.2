@@ -24,8 +24,8 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       `09_sem_fio.tex` e no `11_central.tex`. Para voltar, basta salvar a foto em `imagens/` e tirar o `%`
       (instruções no topo do `main.tex`):
       - **monitor serial do hub recebendo a pulseira por ESP-NOW** (`imagens/serial_espnow`): precisa das duas
-        placas gravadas e pareadas, e hoje só uma está em mãos. Depende dos itens "Hub gravado e conferido" e
-        "Pulseira gravada e conferida" da bancada;
+        placas gravadas e pareadas. Desde o ensaio do Q3 (2026-11-24) elas funcionam: basta repetir a montagem e
+        fotografar o `PING from …` e os `heartbeat from …` no monitor do hub;
       - **alerta de queda no Telegram** (`imagens/telegram_alerta`): depende do item "Bot do Telegram" da
         bancada. Com o bot no `.env`, o simulador ou a demo levam a queda ao celular.
 
@@ -33,19 +33,10 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       Saíram do relatório (2026-11-17) a PCB montada e a bancada CAN, porque ainda faltam componentes para
       montar a placa, e a pulseira no pulso, porque o protótipo é a placa 2 em 1, não uma pulseira pronta;
     - preencher `\docentes`, se o grupo quiser.
-- [ ] **Q3 (24/11):** apresentação em sala da comunicação sem fio funcionando com os sensores: pulseira →
-  ESP-NOW → hub → MQTT → central.
-  - **Pronto (2026-11-23):**
-    - o roteiro, em
-      [`relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>);
-    - o perfil do hub só com o PIR (`firmware/room/sdkconfig.demo.defaults`);
-    - os logs de PING e heartbeat no hub;
-    - "sem leitura" no Grafana.
-
-    Duas DevKits sem a PCB: a pulseira só com o MPU-6050, e o hub só com o PIR.
-  - **Falta o ensaio com as duas placas antes da aula.** Será a primeira vez do hub numa placa, do ESP-NOW entre
-    as duas e do hub falando com a central em Docker. O que for visto nele confere os itens "Hub gravado e
-    conferido" e "Pulseira gravada e conferida" abaixo (descoberta de canal, heartbeat no Grafana, queda).
+- [ ] **Apresentação da próxima semana** (o grupo monta na semana de 07/12; o prazo e o que ela pede ainda não
+  estão em [`relatorios/README.md`](../relatorios/README.md)). Plano do grupo: fechar até o fim desta semana
+  (06/12) o Telegram, as duas fotos do Q2, o teste da PCB e o que der da bancada abaixo, para a apresentação já
+  mostrar resultados medidos. Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
 
 ## Agora: verificação em bancada
 
@@ -62,7 +53,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
       abaixo de 0,2 °C; se não ficar, subir o limiar (`MQTT_TEMP_REPORT_DELTA_C`) ou a média. Aquecer o LM35 com
       a mão: a mensagem sai logo que muda 0,2 °C;
     - `pulseira/<id>` no primeiro heartbeat e depois a cada 5 min; desligar a pulseira por 2 min e religar: o
-      `offline` sai em 90 s, e a volta é publicada no primeiro heartbeat;
+      `offline` sai em 90 s, e a volta é publicada no primeiro heartbeat. **Visto no ensaio de 2026-11-24** (DevKit
+      sem a PCB): o `offline` em 91 s e a volta. Falta o resumo a cada 5 min;
     - **correções da revisão de 2026-11-18:**
       - a temperatura aquecida até passar de `temperatura.max` sai na hora em que cruza o limite;
       - os sinais de vida da temperatura e da pulseira saem a cada 5 min, nunca 6;
@@ -103,8 +95,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
     - no boot, a linha `+-8 g, +-500 dps, 200 Hz into the FIFO`;
     - parada, o eixo vertical lê ~4096 no CSV do modo de coleta (~16384 seria ±2 g);
     - uma batida passa de 3,46 g sem ficar cortada num teto plano;
-  - descoberta do canal do hub;
-  - heartbeat aparecendo no Grafana;
+  - descoberta do canal do hub (**vista no ensaio de 2026-11-24:** o PING no log do hub);
+  - heartbeat aparecendo no Grafana (**2026-11-24:** heartbeats no InfluxDB e a pulseira "Online" no painel);
   - queda simulada (dois toques sem alerta, com `GADGET_BUTTON_SIMULATES_FALL`) chegando ao Telegram;
   - **gestos do botão** ([`decisoes.md`](decisoes.md), *Gestos do botão*):
     - um aperto simples não faz nada, com ou sem alerta;
@@ -152,12 +144,6 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - **URI do broker vazia no hub:** um aviso "MQTT off" e o resto funcionando;
   - **notificador:** derrubar a internet por 1 min com um alerta no meio. Ele chega quando a rede volta;
     reiniciar o container com um alerta publicado nesse intervalo, e ele também chega.
-- [ ] **Bot do Telegram**
-  - ~~criar pelo @BotFather e preencher `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` no `interface/.env`~~ (2026-12-02:
-    bot "Alerta Quarto" criado; token e `chat_id` de uma conversa particular no `.env`, conferidos pela API
-    `getMe`/`getUpdates`). Para uma equipe, trocar pelo `chat_id` de um grupo com o bot;
-  - recriar o notificador (`docker compose up -d notificador`) e ver um alerta chegar ao celular;
-  - medir a latência alerta → celular (meta ≤ 5 s, [`requisitos.md`](requisitos.md)).
 - [ ] **Latência pico → MQTT ≤ 500 ms e autonomia da pulseira medidas.** É o critério de pronto da fase 7.
 
 ## Hardware
@@ -332,6 +318,29 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 ## Concluído
 
 O mais recente no topo.
+
+- [x] **2026-12-02 — Bot do Telegram funcionando, latência medida (RF19, RNF04).** Bot "Alerta Quarto"
+  (`@alerta_quarto_bot`), com a identidade em `interface/notificador/bot/`; token e `chat_id` (conversa particular)
+  no `.env`. Para uma equipe, trocar pelo `chat_id` de um grupo com o bot.
+  - Verificado com a central em Docker e o simulador:
+    - três quedas (15:30:18, 15:32:57 e 15:33:39) chegaram ao celular;
+    - o notificador recebeu cada uma no mesmo segundo da publicação, e o Telegram aceitou na primeira tentativa
+      (nenhuma linha de falha no log);
+    - **latência de 1,43 s** do ENTER no simulador à notificação no celular, medida com cronômetro pelo usuário
+      (uma medição; meta ≤ 5 s).
+  - Para a avaliação (fase 9): repetir umas 10 vezes, para dar média e máximo, e medir também com a queda saindo da
+    pulseira.
+
+- [x] **2026-11-24 — Q3 apresentado em sala:** a comunicação sem fio com os sensores (pulseira → ESP-NOW → hub
+  → MQTT → central), em duas DevKits sem a PCB: a pulseira só com o MPU-6050 e o hub só com o PIR. Roteiro em
+  [`relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>);
+  perfil do hub em `firmware/room/sdkconfig.demo.defaults`.
+  - Verificado: a apresentação foi informada pelo usuário (2026-12-02). No ensaio do mesmo dia (registrado em
+    2026-12-02, detalhes no diário):
+    - o hub conectou ao Wi-Fi e ao MQTT da central em Docker;
+    - a pulseira achou o hub (PING no log do hub) e os heartbeats chegaram ao InfluxDB;
+    - desligada a pulseira, o `offline` saiu 91 s depois da última mensagem, e a volta foi publicada.
+  - Não aparece nos registros: uma queda pelo ESP-NOW até a central.
 
 - [x] **2026-11-27 — Usuário de leitura no Grafana.** A cada `docker compose up`, o serviço `grafana-visitante`
   cria ou atualiza o usuário `visitante` (senha `visitante`, papel Viewer) e termina

@@ -196,7 +196,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   [`docs/pendencias.md`](../docs/pendencias.md) (item do Q2).
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 
-**Q3: demonstração em sala** (24/11): a comunicação sem fio com os sensores, sem a PCB (ainda não soldada), em duas
+**Q3: demonstração em sala, apresentada em 24/11:** a comunicação sem fio com os sensores, sem a PCB (ainda não soldada), em duas
 DevKits. A pulseira tem só o MPU-6050, e o hub só o PIR. O caminho é pulseira → ESP-NOW → hub → Wi-Fi + MQTT →
 central.
 - **Roteiro:** [`Q3/roteiro-demonstracao.md`](<Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>), com a
