@@ -163,6 +163,10 @@ reabrindo…" e a leitura volta sozinha quando a porta reaparece, sem resetar a 
 
 Sem token, o notificador só imprime nos logs o que enviaria.
 
+O nome, a descrição, o "sobre" e a foto do bot (com o prompt que a gerou) ficam em
+[`notificador/bot/`](notificador/bot/README.md), para recriá-lo igual. Lá também está como mandar os alertas a
+um grupo da equipe em vez de uma pessoa.
+
 ## 4. Ligar um hub de verdade
 
 No firmware do hub (`idf.py menuconfig` em `firmware/room`):

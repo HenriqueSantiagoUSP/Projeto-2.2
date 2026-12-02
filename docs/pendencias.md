@@ -153,7 +153,10 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - **notificador:** derrubar a internet por 1 min com um alerta no meio. Ele chega quando a rede volta;
     reiniciar o container com um alerta publicado nesse intervalo, e ele também chega.
 - [ ] **Bot do Telegram**
-  - criar pelo @BotFather e preencher `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` no `interface/.env`;
+  - ~~criar pelo @BotFather e preencher `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` no `interface/.env`~~ (2026-12-02:
+    bot "Alerta Quarto" criado; token e `chat_id` de uma conversa particular no `.env`, conferidos pela API
+    `getMe`/`getUpdates`). Para uma equipe, trocar pelo `chat_id` de um grupo com o bot;
+  - recriar o notificador (`docker compose up -d notificador`) e ver um alerta chegar ao celular;
   - medir a latência alerta → celular (meta ≤ 5 s, [`requisitos.md`](requisitos.md)).
 - [ ] **Latência pico → MQTT ≤ 500 ms e autonomia da pulseira medidas.** É o critério de pronto da fase 7.
 

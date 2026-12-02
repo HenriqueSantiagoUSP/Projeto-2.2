@@ -75,6 +75,21 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-02 — bot do Telegram configurado no `.env`
+
+- **Feito:**
+  - o usuário criou o bot "Alerta Quarto" (`@alerta_quarto_bot`) no @BotFather e pôs o token no `interface/.env`;
+  - depois de ele iniciar a conversa com o bot, o `chat_id` dessa conversa particular foi lido pelo `getUpdates`
+    e gravado em `TELEGRAM_CHAT_ID`. O `.env` é ignorado pelo git.
+  - a identidade do bot ficou versionada em `interface/notificador/bot/README.md`: nome, usuário, a descrição
+    (497 de 512 caracteres, contados em UTF-16 como o Telegram) e o "sobre" (110 de 120), já aplicados pelo
+    usuário no BotFather, mais o prompt da foto de perfil e como mandar a um grupo. A foto gerada por IA
+    (`foto-perfil.jpg`, 2048×2048) está na pasta;
+  - o `interface/README.md`, seção 3, aponta para essa pasta.
+- **Verificado:** só a API: o `getMe` responde com o bot e o `getUpdates` mostra a conversa.
+- **Não verificado:** um alerta de verdade chegando ao celular e a latência. O Docker Desktop estava desligado, então
+  o notificador não foi recriado com o `.env` novo.
+
 ### 2026-11-27 — usuário de leitura do Grafana criado a cada `docker compose up`
 
 - **Pedido:** que a central já suba com um usuário `visitante`, de senha `visitante`, só de leitura.
