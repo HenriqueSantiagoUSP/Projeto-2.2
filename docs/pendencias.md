@@ -330,6 +330,14 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 
 O mais recente no topo.
 
+- [x] **2026-11-27 — Usuário de leitura no Grafana.** A cada `docker compose up`, o serviço `grafana-visitante`
+  cria ou atualiza o usuário `visitante` (senha `visitante`, papel Viewer) e termina
+  (`interface/grafana/visitante.py`).
+  - Verificado:
+    - 10 testes com uma API falsa, com um erro plantado pego;
+    - na central em Docker: o primeiro `up` criou o usuário, e o segundo o atualizou;
+    - como visitante: o login com `visitante`/`visitante` funciona, o papel é Viewer, o painel abre (200), criar
+      uma pasta é recusado (403), e uma senha errada também (401).
 - [x] **2026-11-27 — Teste de hardware da PCB (`firmware/hwtest`).** Um firmware só lê todas as peças da placa
   e mostra na serial se cada uma funciona:
   - LM35 (mV, °C e ruído), PIR, portas 1 e 2 e botão;

@@ -296,6 +296,14 @@ quando a queda não foi detectada ou quando é outra situação.
 | O código C continua em inglês: `firmware/gadget`, `wearable`, o menu "Wearable" | regra do projeto (código e comentários em inglês) |
 | Os materiais já entregues do Q1 (`relatorios/Semestre 2/Projeto 3/Q1/`) e o `interface/legado/` ficam como foram entregues, com "vestível" | são registro do que foi entregue; reescrevê-los separaria o fonte do PDF entregue |
 
+## Usuário de leitura no Grafana (2026-11-27)
+
+| Decisão | Por quê |
+|---|---|
+| A central sobe com um usuário **`visitante`** (senha `visitante`, papel *Viewer*), configurável no `.env` (`GRAFANA_VISITANTE_*`) | para mostrar os painéis a colegas e ao professor sem passar a senha de admin. Pedido do usuário |
+| Quem cria é um serviço de uma execução só (`grafana-visitante`, com `interface/grafana/visitante.py`), a cada `docker compose up`: cria o usuário ou volta a senha à do `.env`, e termina | o provisionamento do Grafana não cria usuários, e o acesso anônimo mostraria os dados a qualquer um que alcançasse a porta 3000 |
+| Senha fácil por padrão, com a recomendação de trocá-la se a central sair da rede local | é uma conta só de leitura, feita para ser compartilhada numa apresentação |
+
 ## Firmware de teste da PCB (2026-11-27)
 
 A PCB v1 ia ser soldada, e conferir cada peça exigia gravar o hub e a pulseira separadamente, esperar o

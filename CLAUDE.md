@@ -197,11 +197,16 @@ copy .env.example .env       # e troque as senhas
 docker compose up -d         # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador
 python simulador.py --host <IP da máquina> --senha <MQTT_HUB_PASSWORD>
 python -m unittest discover -s notificador
+python -m unittest discover -s grafana          # visitante.py: o usuário de leitura do Grafana
 python -m unittest test_demo_pulseira       # demo_pulseira.py (requirements-demo.txt para rodar a janela)
 ```
 
 Usuários do broker: `hub`, `pulseira` (MQTT opcional da pulseira), `telegraf`, `notificador`, `painel`; a ACL
 fica em `interface/mosquitto/acl` e as senhas no `.env`.
+
+No Grafana, além do admin, o usuário de leitura `visitante` (senha `visitante`, papel Viewer) é criado ou
+atualizado a cada `docker compose up` pelo serviço `grafana-visitante`, que termina em seguida
+(`interface/grafana/visitante.py`): o provisionamento do Grafana não cria usuários.
 
 **Atenção:** nesta máquina há um serviço Mosquitto do Windows (início automático) em `127.0.0.1:1883`, e ele
 captura as conexões a `localhost`. Para falar com a central em Docker, use o IP da máquina ou pare o serviço

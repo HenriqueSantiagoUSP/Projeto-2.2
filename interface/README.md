@@ -29,19 +29,29 @@ Requer Docker (Docker Desktop no Windows; no Raspberry Pi, `docker` + `docker co
 cd interface
 copy .env.example .env      # depois troque TODAS as senhas no .env
 docker compose up -d
-docker compose ps           # os 5 serviços devem aparecer "running"
+docker compose ps           # os 5 serviços devem aparecer "running" (o grafana-visitante roda e termina)
 ```
 
 | Endereço | O quê |
 |---|---|
 | `localhost:1883` | MQTT (hubs, simulador) |
 | `localhost:9001` | MQTT sobre WebSocket |
-| http://localhost:3000 | Grafana (usuário e senha `GRAFANA_ADMIN_*` do `.env`) |
+| http://localhost:3000 | Grafana (admin: `GRAFANA_ADMIN_*` do `.env`; só leitura: `visitante` / `visitante`, ou `GRAFANA_VISITANTE_*`) |
 | http://localhost:8086 | InfluxDB (usuário e senha `INFLUX_ADMIN_*` do `.env`) |
 
 Os usuários do broker são fixos (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`), porque o arquivo
 `mosquitto/acl` se refere a eles; só as senhas vêm do `.env`. Trocou uma senha? `docker compose restart mosquitto`.
 O usuário `pulseira` só existe para o MQTT opcional da pulseira e só pode publicar a própria telemetria e o alerta.
+
+**Usuário de leitura do Grafana.** Para mostrar os painéis a outras pessoas sem passar a senha de admin, a
+central tem o usuário **`visitante`**, com a senha **`visitante`** e o papel *Viewer*: vê tudo e não muda nada.
+- O provisionamento do Grafana não cria usuários. Quem cria é o serviço `grafana-visitante`
+  ([`grafana/visitante.py`](grafana/visitante.py)): a cada `docker compose up`, ele espera o Grafana, cria o
+  usuário ou volta a senha para a configurada, e termina. Por isso o `docker compose ps -a` o mostra como
+  `exited`, e o log dele (`docker compose logs grafana-visitante`) diz se ele foi criado ou atualizado.
+- Para outro nome ou outra senha, defina `GRAFANA_VISITANTE_USER` e `GRAFANA_VISITANTE_PASSWORD` no `.env`.
+  Troque a senha se a central ficar acessível de fora da rede local: `visitante` é fácil de adivinhar.
+- Uma senha trocada pela tela volta à do `.env` no próximo `up`.
 
 ### Parar a central
 
@@ -204,6 +214,7 @@ No PowerShell 5.1, escape as aspas internas com `\"`.
 
 ```powershell
 python -m unittest discover -s notificador     # lógica do notificador
+python -m unittest discover -s grafana         # o usuário de leitura (visitante.py), com uma API falsa
 python -m unittest test_demo_pulseira          # leitura da serial, filtro e alerta do demo_pulseira.py
 ```
 

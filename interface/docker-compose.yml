@@ -73,6 +73,22 @@ services:
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
       - grafana-data:/var/lib/grafana
 
+  # Grafana's provisioning has no users: on every "docker compose up" this one-shot service
+  # waits for Grafana, creates (or resets) the read-only user and exits (grafana/visitante.py).
+  grafana-visitante:
+    image: python:3.12-slim
+    restart: "no"
+    depends_on: [grafana]
+    environment:
+      GRAFANA_URL: http://grafana:3000
+      GRAFANA_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set it in .env}
+      GRAFANA_VISITANTE_USER: ${GRAFANA_VISITANTE_USER:-visitante}
+      GRAFANA_VISITANTE_PASSWORD: ${GRAFANA_VISITANTE_PASSWORD:-visitante}
+    volumes:
+      - ./grafana/visitante.py:/visitante.py:ro
+    command: ["python", "-u", "/visitante.py"]
+
   notificador:
     build: ./notificador
     restart: unless-stopped

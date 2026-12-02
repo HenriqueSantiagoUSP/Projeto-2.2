@@ -75,6 +75,27 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-11-27 — usuário de leitura do Grafana criado a cada `docker compose up`
+
+- **Pedido:** que a central já suba com um usuário `visitante`, de senha `visitante`, só de leitura.
+- **Feito:**
+  - **o script:** `interface/grafana/visitante.py`, sem dependências. Ele espera o `/api/health`, procura o
+    usuário, cria-o ou volta a senha à do `.env`, e fixa o papel Viewer (de volta à organização, se tiver saído). Ele
+    se recusa a mexer no admin;
+  - **o serviço:** `grafana-visitante`, no `docker-compose.yml`, com a imagem `python:3.12-slim` e
+    `restart: "no"`. Ele roda a cada `up` e termina;
+  - **configuração e documentação:**
+    - `GRAFANA_VISITANTE_USER` e `GRAFANA_VISITANTE_PASSWORD` no `.env.example`, com o padrão
+      `visitante`/`visitante` no compose, então o `.env` atual funciona sem mudança;
+    - o `interface/README.md`, o `CLAUDE.md`, a `arquitetura.md` e o `decisoes.md`.
+- **Verificado:**
+  - `test_visitante.py`, 10 testes com uma API falsa: cria, atualiza, volta à organização, recusa o admin e a
+    senha vazia, e espera o Grafana. Um erro plantado (sem a proteção do admin) foi pego;
+  - **na central em Docker:**
+    - o primeiro `up` deu "criado", e o segundo, "atualizado". Os outros cinco serviços continuaram rodando;
+    - entrando como `visitante`/`visitante`, o papel é Viewer e não é admin do servidor;
+    - o painel "Quartos" abre (200), criar uma pasta é recusado (403), e uma senha errada também (401).
+
 ### 2026-11-27 — teste de hardware da PCB (`firmware/hwtest`) e a correção do modo bancada do CAN
 
 - **Pedido:** a PCB termina de ser soldada amanhã. Testar todos os sensores com uma gravação só, pela serial, sem
