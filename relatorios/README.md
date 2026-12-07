@@ -173,7 +173,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 [`Q2/latex/main.pdf`](<Semestre 2/Projeto 3/Q2/latex/main.pdf>).
 - **Layout:** o mesmo do Q1 (capa, contracapa, `figuras/`, `imagens/`, `tabelas/`). Um arquivo por seção em
   `secoes/` e os diagramas em TikZ e circuitikz em `diagramas/`.
-- **Conteúdo** (~73 páginas):
+- **Conteúdo** (~75 páginas):
   - requisitos e arquitetura;
   - sensores, com a caracterização do LM35 e do MPU-6050;
   - condicionamento do LM35 (circuito, simulação, validação, filtro RC) e condicionamento digital;
@@ -191,8 +191,8 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Geração:** gráficos, tabelas, números (`tabelas/numeros.tex`) e exportações da PCB saem de
   `modelo/experimentos/12_relatorio_q2.py`. Compila com `pdflatex main.tex`, duas vezes.
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
-  em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex` (a `serial_espnow` ainda
-  está comentada no texto); quais faltam está em [`docs/pendencias.md`](../docs/pendencias.md) (item do Q2).
+  em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
+  falta nenhuma (a do serial do ESP-NOW saiu do plano).
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 

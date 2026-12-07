@@ -154,6 +154,11 @@ idf.py -B build/demo -D SDKCONFIG=build/demo/sdkconfig \
        -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.demo.defaults" build flash
 python interface/demo_pulseira.py --porta COMx
 \end{lstlisting}
+Teste da PCB montada (os dois cabos: a USB-C da placa, para o 5\,V, e a USB da DevKit, para a
+serial), na pasta \code{firmware/hwtest}:
+\begin{lstlisting}
+idf.py -p COMx build flash monitor
+\end{lstlisting}
 
 \paragraph{Testes no computador} (gcc do MSYS2 no Windows):
 \begin{lstlisting}
@@ -163,6 +168,7 @@ sh firmware/gadget/components/fall_pipeline/test_host/run_tests.sh
 sh firmware/gadget/components/signal_proc/test_host/run_tests.sh
 sh firmware/gadget/components/button_gesture/test_host/run_tests.sh
 sh firmware/common/report/test_host/run_tests.sh
+sh firmware/hwtest/components/hwtest_checks/test_host/run_tests.sh
 \end{lstlisting}
 
 \paragraph{Central} (Docker):
@@ -171,6 +177,9 @@ cd interface
 copy .env.example .env     # e troque as senhas
 docker compose up -d       # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador
 python simulador.py --host <IP da máquina> --senha <senha do hub>
+python -m unittest discover -s notificador
+python -m unittest discover -s grafana
+python -m unittest test_demo_pulseira
 \end{lstlisting}
 
 \paragraph{Modelo de queda e este relatório} (Python 3.12 com o \code{uv}, em \code{modelo/}):

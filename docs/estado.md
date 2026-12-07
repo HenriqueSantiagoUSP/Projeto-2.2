@@ -26,8 +26,9 @@ das duas placas agora segue os slides de [`aulas/`](../aulas/README.md) e o ESP-
 O próximo passo é gravar as placas e verificar em bancada (ver [`pendencias.md`](pendencias.md)). O mapa de pinos é o da
 **PCB única** das duas placas ([`hardware/README.md`](../hardware/README.md)). A **PCB v1** está desenhada,
 conferida (ERC e DRC sem erros) e com os arquivos de fabricação em
-[`hardware/placas/v1/`](../hardware/placas/v1/README.md). Ela já foi fabricada e está em mãos; falta montar
-e testar.
+[`hardware/placas/v1/`](../hardware/placas/v1/README.md). Ela foi fabricada, e as duas placas foram montadas
+com todas as peças e passaram no teste de hardware (`firmware/hwtest`) em 2026-12-07; falta gravar nelas o hub e
+a pulseira.
 
 **S2 P3:**
 - **Q1 (modelos):** entregue e apresentado.
@@ -77,6 +78,74 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-07 — as duas PCBs passaram no `hwtest`; relatório fechado
+
+- **Informado pelo usuário:** o `hwtest` rodou nas duas placas montadas, e as duas passaram. A foto do serial do
+  ESP-NOW não vai entrar no relatório.
+- **Relatório do Q2:**
+  - Seção 12: a linha "PCB montada" da Tabela 27 e o parágrafo (agora "Placas montadas") dizem que as duas
+    placas passaram em todos os itens, o PIR incluído; o ajuste do PIR para o quarto fica para depois;
+  - Seções 8 e 14 e o resumo: "as duas placas" passaram no teste;
+  - o bloco comentado da foto `serial_espnow` (Seção 9) e a linha dela no topo do `main.tex` foram apagados.
+- **Docs:** em `pendencias.md`, a montagem e o teste da PCB foram para "Concluído", com um item novo para o que o
+  `hwtest` não cobriu (ajuste do PIR, ruído do LM35 com o CAN, firmwares de verdade nas PCBs); a fiação de
+  bancada com os pinos novos foi dispensada; no Q2 falta só a revisão do grupo. A etapa atual aqui, o
+  `hardware/placas/v1/README.md` e o `relatorios/README.md` foram atualizados.
+- **Interpretação registrada:** "ambas passaram" foi lido como os 8 itens OK nas duas placas, o PIR incluído.
+- **Verificado:** `pdflatex` duas vezes, sem erros, sem referência indefinida, sem *overfull* e sem quadro de
+  foto vazio; nenhum parágrafo cortado por figura ou tabela.
+
+### 2026-12-07 — relatório do Q2: revisão de completude
+
+- **Pedido:** garantir que o relatório está completo antes de o grupo calibrar o PIR.
+- **Enunciado:** o Q2 pede sensores, condicionamento, a rede CAN, a interface sem fio e a placa; o relatório tem
+  uma seção para cada (4, 5, 8, 9 e 6).
+- **O que estava atrasado e entrou** (do que foi feito depois de 17/11):
+  - **Seção 7:** o projeto `firmware/hwtest` na organização do firmware, e o `hwtest_checks` (81) e o
+    `visitante.py` (10) na tabela de testes;
+  - **Seção 8:** o eco do CAN pelo WCMCU-230 confirmado na PCB montada;
+  - **Seção 11:** o "sem leitura" do estado atual (desde 23/11), o painel conferido com o hub de verdade em 24/11
+    e o usuário de leitura do Grafana;
+  - **Seção 12:** a linha "PCB montada" na Tabela 27 e o parágrafo "Placa montada" (o 5 V que faltava, as peças
+    aprovadas, o PIR pendente);
+  - **Seção 13:** as placas do protótipo têm todas as peças; a conta de custo considera só as de cada função;
+  - **Seção 14:** a linha "PCB única" e o primeiro próximo passo;
+  - **Apêndice D:** o comando do `hwtest` e os testes do `hwtest_checks` e da central.
+- **Verificado:**
+  - todos os testes rodados de novo: regras 87, `hub_config` 60, `fall_pipeline` 885, `signal_proc` 25,
+    `button_gesture` 42, `report` 28, `hwtest_checks` 81, notificador 22, `visitante` 10 e demo 26, todos
+    passando, com os números iguais aos do relatório;
+  - `pdflatex` duas vezes: 75 páginas, sem erros, sem referência indefinida, sem *overfull* (a linha nova da
+    Tabela 15 alargou a tabela, e o nome dela foi encurtado), sem quadro de foto vazio e sem `??`;
+  - nenhum parágrafo cortado por figura ou tabela (as duas verificações; as 4 suspeitas do PDF são células de
+    tabela); as páginas novas conferidas na imagem.
+- **Falta:** o PIR calibrado (e a segunda placa, se o teste foi numa só), a foto `serial_espnow` se o grupo
+  quiser, e a revisão do grupo.
+
+### 2026-12-07 — `hwtest`: o aviso do *task watchdog* (defeito do teste, não da placa)
+
+- **O que o usuário viu** gravando o `hwtest` na PCB: a cada 5 s, `task_wdt: ... IDLE0 (CPU 0)`, com a task
+  `can_test` rodando no núcleo 0 e o *backtrace* no `vTaskDelay` dela.
+- **Causa:** o tick do FreeRTOS é de 10 ms (`CONFIG_FREERTOS_HZ=100`, como no hub e na pulseira) e o
+  `pdMS_TO_TICKS` arredonda para baixo. Os 5 ms do CAN rápido (tecla `c`) e da leitura das entradas viravam
+  `vTaskDelay(0)`: a task não dormia, e a tarefa ociosa do núcleo não rodava. Como o `hwtest` não tem pânico no
+  *watchdog*, a placa seguia, mas o CAN rápido não ficava em 200 quadros/s, e as tasks de prioridade menor no
+  mesmo núcleo (o painel) podiam ficar sem tempo.
+- **Correção:** a leitura das entradas a cada 10 ms (o menor tempo de estabilização é o do botão, 30 ms) e o CAN
+  rápido com 2 quadros a cada 10 ms (os mesmos 200 quadros/s do painel e do README). Três `_Static_assert` fazem o
+  build falhar se um período ficar menor que um tick ou se a conta deixar de dar 200 quadros/s.
+- **O hub e a pulseira não têm o defeito:** as esperas calculadas em tempo de execução já somam um tick, e a menor
+  constante é de 10 ms (`LM35_SAMPLE_GAP_MS`).
+- **Verificado:** build sem avisos (73 % da partição livre); com a leitura de volta a 5 ms, o build falha no
+  `_Static_assert` com a mensagem certa. **Não verificado na placa:** falta o usuário gravar de novo e ver o aviso
+  sumir com o CAN rápido ligado.
+- **Depois, na placa (relato do usuário):** o `hwtest` deu OK em tudo menos no LM35 e no PIR, os dois alimentados
+  pelo 5 V da USB-C da PCB. O 5 V não chegava; resolvido, o LM35 passou. O PIR ainda precisa de calibração
+  (trimpots Tx e Sx do HC-SR501), passada ao usuário com o procedimento.
+- **Correção no `hardware/README.md`:** ele dizia que os trimpots do PIR ficam virados para a placa e que era
+  preciso tirar o módulo para ajustar. O usuário corrigiu: eles ficam virados para fora da placa, de propósito,
+  para regular com o módulo no lugar.
 
 ### 2026-12-07 — relatório do Q2 atualizado com o ensaio de 24/11 e o Telegram
 

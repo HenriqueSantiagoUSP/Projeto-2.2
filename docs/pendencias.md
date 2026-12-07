@@ -14,7 +14,7 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 
 - [ ] **Q2 (17/11):** relatório com sensores, condicionamento de sinais, interface CAN, interface sem fio e a
   placa desenvolvida (primeira interação de entrega).
-  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (73 páginas desde 2026-12-07, com
+  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (75 páginas desde 2026-12-07, com
     os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica de alarmes falsos
     desde 2026-11-17).
   - **Atualizado em 2026-12-07** para a entrega final:
@@ -24,26 +24,21 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     - a Seção 11.2 com o perfil do bot e uma figura de dois prints; a Seção 6 com as placas montadas e uma
       figura;
     - a data da capa e da contracapa com `\today` (a da compilação) e os docentes na contracapa.
-  - Falta:
-    - a revisão do grupo;
-    - **as fotos** (salvar em `imagens/` com o nome e recompilar; sem o arquivo sai um quadro tracejado; lista no
-      topo do `main.tex`):
-      - ~~`pcb_montada`~~: entrou em 2026-12-07 (Figura 18, Seção 6): uma das duas placas, iguais e com todas
-        as peças;
-      - ~~`telegram_perfil` e `telegram_conversa`~~: entraram em 2026-12-07 (Figura 35, Seção 11.2);
-      - `serial_espnow`, se o grupo quiser: o monitor do hub com o `PING from …` e os `heartbeat from …`. Este
-        bloco continua comentado no `09_sem_fio.tex`; tirar o `%` junto com a foto;
-    - o resultado do `hwtest` nas duas placas, quando rodar: entra na Seção 12 e na linha "PCB única" das
-      conclusões, que hoje diz que falta conferir as soldas.
-
-    Já entraram as da PCB fabricada, a captura do Grafana com o simulador e a janela da demo (2026-11-17). A
-    bancada CAN e a pulseira no pulso continuam fora: o protótipo é a placa 2 em 1, não uma pulseira pronta.
+    - **revisão de completude:** o enunciado pede sensores, condicionamento, CAN, sem fio e a placa (Seções 4,
+      5, 8, 9 e 6). Entrou o que mudou depois de 17/11: o `hwtest` nas duas placas (Seções 7, 12, 14 e
+      Apêndice D), o eco do CAN confirmado na placa (Seção 8), o "sem leitura" do painel e o usuário de leitura
+      do Grafana (Seção 11), as placas montadas com todas as peças (Seção 13) e as contagens de testes
+      conferidas de novo;
+    - as fotos: a PCB montada (Figura 18) e os dois prints do bot (Figura 35). A do serial do ESP-NOW saiu do
+      plano por decisão do grupo, e o bloco comentado foi apagado.
+  - **Falta só a revisão do grupo.** Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é
+    a placa 2 em 1, não uma pulseira pronta).
 - [ ] **Apresentação** (o grupo monta nesta semana, a de 07/12; o prazo e o que ela pede ainda não estão em
   [`relatorios/README.md`](../relatorios/README.md)). Do plano de fechar antes dela os resultados medidos:
-  - pronto: o Telegram (1,43 s) e os dois prints do bot no relatório;
-  - pronto também: a foto da placa montada no relatório;
-  - falta: o `hwtest` nas duas placas soldadas e o que der da bancada abaixo (uma queda da pulseira por ESP-NOW
-    até o celular é o resultado que mais falta mostrar).
+  - pronto: o Telegram (1,43 s), os dois prints do bot, a foto da placa montada e o `hwtest` nas duas placas,
+    todos no relatório;
+  - falta: o que der da bancada abaixo (uma queda da pulseira por ESP-NOW até o celular é o resultado que mais
+    falta mostrar) e os slides.
 
   Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
 
@@ -161,30 +156,15 @@ Tudo isto já está no código e compila; falta rodar na placa.
   relatório) usa uma estimativa para a PCB (US$ 2 pelas 5 placas + frete de ~US$ 15 + impostos, ~R$ 35 por
   placa). Se o grupo achar o total pago no pedido da JLCPCB, trocar o valor no CSV e rodar o
   `12_relatorio_q2.py`. Os preços de varejo são de 17/11/2026.
-- [ ] **Montar e testar a PCB v1** (fabricada; **as duas placas já soldadas, iguais e com todas as peças**,
-  segundo o usuário em 2026-12-07, com foto no relatório; falta o teste). Como cada placa tem todas as peças, os
-  8 itens do `hwtest` valem nas duas.
-  - Antes de soldar os conectores da DevKit, conferir na placa fabricada a ordem dos pinos: os nomes no U1 da
-    serigrafia (3V3, 3V3, EN, GPIO4…) contra os impressos na própria DevKit. A ordem e o encaixe já foram
-    conferidos no teste no papel 1:1 com as peças (2026-10-23); falta só olhar a placa real. A distância entre
-    fileiras também já foi conferida (~25,4 mm medidos, 25,25 mm no footprint).
-  - Antes de encaixar a DevKit, com o multímetro: sem curto entre 5V e GND nem entre 3V3 e GND (TP1, TP2,
-    TP3). Depois ligar pela USB-C e medir 5 V no TP1.
-  - Encaixar a DevKit e medir 3,3 V no TP2.
-  - **Gravar o teste de hardware** ([`firmware/hwtest/`](../firmware/hwtest/README.md), desde 2026-11-27), com
-    os dois cabos (USB-C da PCB e USB "UART" da DevKit), e deixar os 8 itens em OK:
-    - LM35, comparando o mV com o TP4;
-    - PIR, portas 1 e 2 e botão;
-    - MPU-6050 e o INT;
-    - eco do CAN.
-
-    Também confirma na placa a correção do modo bancada do CAN: eco com o WCMCU-230, nenhum eco sem ele.
-  - O CANH passa a 0,9 mm do pino 2 do LM358: com a tecla `c` do teste (CAN a 200 quadros/s), comparar o
-    ruído do LM35 com o CAN rápido ligado e desligado.
-  - Depois, gravar o hub e a pulseira e repetir na placa os testes de "Agora: verificação em bancada".
-- [ ] **Refazer a fiação de bancada com os pinos novos.**
-  - Hub: LM35 no 4, CAN no 13/14, PIR no 8, portas no 11/12.
-  - Pulseira: I²C no 1/2, INT no 17, botão no 18 (o buzzer e a medição da bateria saíram do esquema).
+- [ ] **PCB v1 montada: o que o `hwtest` não cobriu** (as duas placas passaram nele em 2026-12-07; ver Concluído).
+  - **Ajustar o PIR para o quarto:** os trimpots Tx (tempo) e Sx (sensibilidade) ficam virados para fora da
+    placa. Sx pelo alcance que o quarto pede, sem disparo com o quarto vazio; conferir os disparos falsos também
+    com o firmware do hub, que liga o Wi-Fi.
+  - **Ruído do LM35 com o CAN:** o CANH passa a 0,9 mm do pino 2 do LM358. Com a tecla `c` do `hwtest` (CAN a
+    200 quadros/s), comparar o ruído do LM35 com o CAN rápido ligado e desligado. O `hwtest` regravado com a
+    correção do *watchdog* ainda não rodou na placa.
+  - Opcional: tirar o WCMCU-230 do J1 e ver o eco sumir (a outra metade da correção do modo bancada).
+  - Depois, gravar o hub e a pulseira nas PCBs e repetir os testes de "Agora: verificação em bancada".
 - [ ] **Conferir a curva do LM35 na placa nova:** 3 ou 4 pontos (perto de 10, 20 e 30 °C), medindo a tensão
   no GPIO 4 depois do filtro. Se divergir, refazer a calibração e atualizar `lm35.h`.
 - [ ] **Validar o LM35 com termopar sobre a PCB** (pendente desde o S1 P3; [`requisitos.md`](requisitos.md),
@@ -330,6 +310,18 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 
 O mais recente no topo.
 
+- [x] **2026-12-07 — PCB v1 montada e conferida com o `hwtest`.** As duas placas foram soldadas pelo grupo,
+  iguais e com todas as peças (foto na Seção 6 do relatório do Q2).
+  - Verificado pelo usuário com o `hwtest`, nas duas placas: os 8 itens OK (LM35, PIR, portas 1 e 2, botão,
+    MPU-6050, INT do MPU e eco do CAN pelo WCMCU-230). Na primeira rodada, o LM35 e o PIR falharam juntos porque
+    o 5 V da USB-C da PCB não chegava.
+  - Durante o teste apareceu um defeito do próprio `hwtest` (o *task watchdog* com o CAN rápido), corrigido
+    (diário de 2026-12-07).
+  - O que o teste não cobriu ficou em Hardware: ajuste do PIR para o quarto, ruído do LM35 com o CAN, firmwares
+    de verdade nas PCBs.
+- [x] **2026-12-07 — Fiação de bancada com os pinos novos: dispensada.** As PCBs montadas já usam os pinos
+  novos (hub: LM35 no 4, CAN no 13/14, PIR no 8, portas no 11/12; pulseira: I²C no 1/2, INT no 17, botão no 18).
+
 - [x] **2026-12-02 — Bot do Telegram funcionando, latência medida (RF19, RNF04).** Bot "Alerta Quarto"
   (`@alerta_quarto_bot`), com a identidade em `interface/notificador/bot/`; token e `chat_id` (conversa particular)
   no `.env`. Para uma equipe, trocar pelo `chat_id` de um grupo com o bot.
@@ -373,7 +365,7 @@ O mais recente no topo.
     - build sem avisos (286 KB, 73 % da partição livre);
     - testes de host do `hwtest_checks`: 81 verificações, com um erro plantado pego;
     - hub e pulseira compilam sem avisos depois da correção do texto do CAN.
-  - Falta rodar na PCB soldada (item "Montar e testar a PCB v1").
+  - Rodou nas duas PCBs soldadas em 2026-12-07, com os 8 itens OK (Concluído, acima).
 - [x] **2026-11-23 — Repositório no GitHub com o e-mail privado.** O GitHub
   (`https://github.com/HenriqueSantiagoUSP/Projeto-2.2`, público) já tinha recebido os 33 commits até
   "aulas/ fora do histórico", num push feito fora destas sessões, com o Gmail pessoal como autor.

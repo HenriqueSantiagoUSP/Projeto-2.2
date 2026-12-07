@@ -18,7 +18,7 @@ Serviço & Função \\
 Mosquitto & broker MQTT com usuário e senha por cliente e ACL por tópico (Seção~\ref{sec:mqtt}) \\
 Telegraf & assina \code{idoso/\#} e grava cada mensagem no InfluxDB, com o site, o quarto e o identificador como \textit{tags}; sem código próprio \\
 InfluxDB & banco de séries temporais, com retenção de 30 dias \\
-Grafana & painel ``Quartos'', com seletor de quarto; o painel é versionado em JSON no repositório \\
+Grafana & painel ``Quartos'', com seletor de quarto; o painel é versionado em JSON no repositório. Além do administrador, um usuário só de leitura é criado a cada subida da central, para mostrar o painel sem dar acesso de edição \\
 Notificador & programa em Python que assina \code{idoso/+/+/alerta} e envia cada alerta ao Telegram do cuidador \\
 \midrule
 Simulador & programa em Python que faz o papel de um hub, para testar a central sem hardware \\
@@ -34,7 +34,13 @@ O painel ``Quartos'' mostra, para o quarto escolhido: o estado do hub (online ou
 pulseira, a linha do tempo de portas e presença, a tabela de alertas (com a probabilidade de
 queda dada pela pulseira), a bateria e o nível de atividade da pulseira
 (Figura~\ref{fig:grafana}). O painel foi conferido com a central em Docker e o simulador no papel
-do hub.
+do hub e, no ensaio de 24/11/2026, com o hub de verdade (Seção~\ref{sec:verificacao}).
+
+Os quadros do estado atual (presença, portas, temperatura e pulseira) só mostram o que chegou
+depois que o hub se conectou pela última vez, e a temperatura, só se tiver chegado nos últimos
+15\,min. Com o hub offline, eles mostram ``sem leitura''. Antes, mostravam o último valor dos
+30 dias de histórico, e uma rodada antiga do simulador aparecia como se o quarto estivesse
+conectado.
 
 \begin{figure}[H]
 \centering

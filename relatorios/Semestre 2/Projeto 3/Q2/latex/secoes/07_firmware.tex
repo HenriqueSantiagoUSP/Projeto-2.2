@@ -7,7 +7,9 @@ O firmware das duas placas é escrito em C com o ESP-IDF 6.0.1~\cite{espidf}, qu
 FreeRTOS, as pilhas de Wi-Fi e TCP/IP, o cliente MQTT e os drivers dos periféricos. São dois
 projetos, um por placa, e um conjunto de componentes comuns que as duas compilam
 (Tabela~\ref{tab:componentes}). Cada placa passa os seus pinos e tópicos aos componentes por
-uma estrutura de configuração; nada é copiado de uma placa para a outra.
+uma estrutura de configuração; nada é copiado de uma placa para a outra. Um terceiro projeto,
+\code{firmware/hwtest}, só confere a PCB recém-montada: lê todas as peças numa gravação só, com
+os mesmos drivers e constantes dos outros dois (Seção~\ref{sec:verificacao}).
 
 \begin{table}[H]
 \centering
@@ -253,8 +255,10 @@ Componente & O que verifica & Verificações \\
 \code{signal\_proc} (pulseira) & buffer circular, atributos, nível de atividade & 25 \\
 \code{button\_gesture} (pulseira) & dois toques, segurar, aperto simples e médio, repique, gesto atendido com atraso, volta do contador & 42 \\
 \code{report} (as duas) & envio por mudança: limiar contado do último envio, deriva lenta, sinal de vida a cada 5\,min mesmo com atraso da task, RMS do resumo & 28 \\
+\code{hwtest\_checks} (PCB) & o veredito de cada peça no teste da placa montada: estabilização das entradas, faixa e ruído do LM35, taxa e repouso do MPU-6050, pulsos do INT, eco do CAN & 81 \\
 \midrule
 notificador (central) & formatação, reenvio ao Telegram, dados inesperados & 22 testes \\
+\code{visitante.py} (central) & usuário de leitura do Grafana: cria, atualiza a senha e o papel, nunca mexe no admin & 10 testes \\
 \code{demo\_pulseira.py} & leitura da serial, reconexão, linhas estragadas, botão da placa, rótulo de cada disparo & 26 testes \\
 \code{modelo/} (Python) & blocos do pipeline contra os exemplos das aulas, leitura dos dados & 30 testes \\
 \bottomrule

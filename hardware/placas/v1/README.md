@@ -3,8 +3,9 @@
 Primeira PCB do projeto: uma placa-base para as duas placas (hub e pulseira), com a ESP32-S3-DevKitC-1 encaixada.
 Fonte em [`../../fontes/esquematico/`](../../fontes/esquematico/); decisões em [`../../README.md`](../../README.md).
 
-**Situação:** fabricada e em mãos; falta montar e testar (roteiro em
-[`docs/pendencias.md`](../../../docs/pendencias.md), Hardware).
+**Situação:** fabricada; as duas placas foram montadas com todas as peças e passaram no teste de hardware
+([`firmware/hwtest`](../../../firmware/hwtest/README.md)) em 2026-12-07. O que falta conferir está em
+[`docs/pendencias.md`](../../../docs/pendencias.md), Hardware.
 
 | Arquivo | O quê |
 |---|---|

@@ -42,6 +42,7 @@ Notificação no celular & três quedas do simulador chegaram pelo bot do Telegr
 Duas placas por ESP-NOW & hub no Wi-Fi e no broker; pulseira achou o canal do hub; heartbeats no InfluxDB; \code{offline} em 91\,s (abaixo) \\
 Notificador e demonstração & 22 e 26 testes automáticos \\
 PCB v1 & \ercViolacoes{} violações de ERC e \drcErros{} erros de DRC; encaixe e ordem dos pinos no teste no papel 1:1 \\
+PCB montada & firmware de teste nas duas placas: LM35, PIR, portas, botão, MPU-6050 e INT e eco do CAN aprovados (abaixo) \\
 Pulseira na placa & perfil de demonstração: 200\,Hz contínuos por 16\,min e $\pm$8\,g confirmado; o pipeline de queda rodando na placa, com quedas detectadas (abaixo) \\
 \bottomrule
 \end{tabular}
@@ -77,6 +78,14 @@ publicadas pelo simulador chegaram ao celular. O notificador recebeu cada alerta
 da publicação, e o Telegram aceitou cada mensagem na primeira tentativa. Do envio no simulador à
 notificação no celular, medido com cronômetro, passaram 1,43\,s, dentro da meta de 5\,s
 (RNF04). É uma medição só: a avaliação final repete o ensaio para dar a média e o máximo.
+
+\paragraph{Placas montadas.} Em 07/12/2026, o firmware de teste da PCB (descrito no plano
+abaixo) foi gravado nas duas placas montadas. Na primeira rodada, o LM35 e o PIR falharam
+juntos: são as duas peças alimentadas pelo 5\,V da USB-C da própria placa, que não chegava. Com o
+5\,V, as duas placas passaram em todos os itens: o LM35, o PIR, as portas, o botão, o MPU-6050 e
+a interrupção dele e o eco do CAN pelo transceptor, que confirma na placa o modo de bancada
+descrito na Seção~\ref{sec:can}. O tempo e a sensibilidade do PIR ainda serão ajustados para o
+quarto.
 
 \subsection{Plano de testes em bancada}
 

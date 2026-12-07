@@ -212,8 +212,9 @@ Da aula de PCB, aplicadas a este mapa:
   ocupa ~24 × 32 mm (o courtyard do footprint).
   - **Longe da antena da ESP**, na metade oposta da placa: o HC-SR501 tem muitos relatos de disparo falso
     perto do Wi-Fi. Com a placa em pé, isso também o tira de cima do ar quente da ESP.
-  - Sem componentes embaixo dele: os dois trimpots e o jumper ficam virados para a placa. Para ajustar, tira-se
-    o módulo do soquete. Trilhas por baixo podem passar.
+  - Sem componentes embaixo dele; trilhas por baixo podem passar. Os dois trimpots (Tx e Sx) ficam virados para
+    fora da placa, como o grupo projetou, para ajustar sem tirar o módulo (corrigido em 2026-12-07; antes este
+    texto dizia que eles ficavam virados para a placa).
   - O domo precisa sair por um furo na tampa da caixa: acrílico e vidro barram o infravermelho que ele vê.
   - O 100 nF da alimentação junto ao pino de 5 V do J2.
   - Opcional: um espaçador M2 de náilon do lado oposto ao soquete, se o módulo tiver os furos de fixação, para
