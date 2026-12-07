@@ -66,17 +66,45 @@ Quarto quarto101 (butanta)
 Pico de |a|²: 6.33 g²; confiança do modelo: 76 %
 17/11 21:42:17
 \end{lstlisting}
-O cancelamento e a resolução chegam do mesmo jeito, com o estado no lugar de ``ALERTA''. Sem o
-token do bot no \code{.env}, o notificador só imprime a mensagem no log, como nessa rodada; com o
-bot configurado, é ela que chega ao celular do cuidador.
+O cancelamento e a resolução chegam do mesmo jeito, com o estado no lugar de ``ALERTA''. Nessa
+rodada o bot ainda não existia, e o notificador só imprimiu a mensagem no log.
 
-% Entrega final: precisa do bot do Telegram configurado (docs/pendencias.md).
-% \begin{figure}[H]
-% \centering
-% \fotoouespaco{telegram_alerta}{0.42\linewidth}{captura do celular com um alerta de queda no Telegram}
-% \caption{Alerta de queda chegando ao cuidador pelo Telegram.}
-% \label{fig:telegram}
-% \end{figure}
+O bot do Telegram se chama ``Alerta Quarto''. O perfil dele (Figura~\ref{fig:telegram_perfil})
+mostra a foto, o nome, o usuário e a bio: alertas de queda, pedido de ajuda e rotina dos quartos,
+para cuidadores de ILPI. A descrição, no topo da conversa (Figura~\ref{fig:telegram_conversa}),
+lista os tipos de alerta e avisa que o bot só envia, sem responder mensagens. O nome, os textos e a foto ficam no repositório
+(\code{interface/notificador/bot}), para recriar o bot igual; o \textit{token} e a conversa de
+destino ficam só no \code{.env}, fora do repositório. Um bot do Telegram só manda mensagem para
+quem iniciou uma conversa com ele: para a equipe de plantão inteira receber os alertas, basta um
+grupo com o bot.
+
+Com o bot configurado, em 02/12/2026, as quedas publicadas pelo simulador chegaram ao celular,
+cada uma aceita pelo Telegram na primeira tentativa. Do envio no simulador à notificação no
+celular, medido com cronômetro, passaram 1,43\,s, dentro da meta de 5\,s do RNF04. Numa rodada
+de 07/12/2026, o simulador disparou cinco tipos de alerta, e cada um chegou como uma mensagem com
+o tipo, o quarto, o detalhe e o horário (Figura~\ref{fig:telegram_conversa}): a pulseira sem sinal
+há 90\,s, a temperatura acima do limite, a permanência prolongada no banheiro, a saída noturna
+sem retorno e uma queda, com o pico de $\amag^2$ e a confiança do modelo.
+
+% Prints do celular: imagens/telegram_perfil (513 x 1027) e imagens/telegram_conversa
+% (1060 x 1162). As larguras deixam as duas com a mesma altura.
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.33\linewidth}
+  \centering
+  \fotoouespaco{telegram_perfil}{\linewidth}{print do perfil do bot no Telegram}
+  \caption{O perfil do bot, com a bio.}
+  \label{fig:telegram_perfil}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.60\linewidth}
+  \centering
+  \fotoouespaco{telegram_conversa}{\linewidth}{print de uma conversa com os alertas disparados}
+  \caption{A descrição do bot e os alertas de uma rodada do simulador.}
+  \label{fig:telegram_conversa}
+\end{subfigure}
+\caption{O bot ``Alerta Quarto'' no celular do cuidador.}
+\label{fig:telegram}
+\end{figure}
 
 \subsection{Demonstração com uma placa}\label{sec:demo}
 
@@ -85,7 +113,7 @@ de demonstração: sem hub, com o modo de coleta ligado e a serial a 921\,600\,b
 computador, o \code{demo\_pulseira.py} lê a serial e mostra, ao vivo, o $\amag$ filtrado, cada
 disparo do gatilho com a probabilidade dada pelo modelo e uma faixa ``QUEDA DETECTADA'' quando
 a pulseira decide queda. Opcionalmente, ele faz o papel do hub e publica o alerta no broker,
-no mesmo formato, e o alerta aparece no Grafana e, com o bot configurado, no Telegram. Se o link USB cair, a leitura
+no mesmo formato, e o alerta aparece no Grafana e no Telegram. Se o link USB cair, a leitura
 reabre a porta sozinha.
 
 \begin{figure}[H]

@@ -6,8 +6,9 @@
 O sistema está projetado de ponta a ponta e, na maior parte, implementado
 (Tabela~\ref{tab:objetivos}). Os sensores foram escolhidos e caracterizados; o condicionamento
 do LM35 foi projetado, simulado e validado, e na placa nova passou a funcionar com uma
-alimentação só e um filtro na entrada do ADC; a PCB única foi desenhada, verificada e
-fabricada; o firmware das duas placas está completo; a detecção de queda
+alimentação só e um filtro na entrada do ADC; a PCB única foi desenhada, verificada,
+fabricada e montada; o firmware das duas placas está completo, e a pulseira e o hub já conversaram por
+ESP-NOW até a central; a detecção de queda
 passou de um limiar a um modelo embarcado; e a central guarda, mostra e notifica o que os hubs
 publicam. Com peças de varejo, um quarto custa cerca de R\$\,\custoKit, um terço disso nas
 duas DevKits (Seção~\ref{sec:custo}).
@@ -23,12 +24,12 @@ Objetivo & Situação \\
 \midrule
 Selecionar e caracterizar os sensores & feito; a faixa do MPU passou a $\pm$8\,g, confirmada na placa \\
 Condicionar o LM35 & projetado, simulado e validado em protoboard; na PCB v1, com alimentação simples e filtro RC \\
-PCB única & desenhada, verificada (ERC e DRC) e fabricada \\
+PCB única & desenhada, verificada (ERC e DRC), fabricada e montada; falta conferir as soldas com o firmware de teste \\
 Rede CAN & firmware pronto; o barramento da sala foi validado com o professor (28/08) \\
-Interface sem fio e contrato MQTT & firmware pronto e contrato documentado \\
+Interface sem fio e contrato MQTT & funcionando entre duas placas (pulseira $\to$ ESP-NOW $\to$ hub $\to$ MQTT $\to$ central), apresentada em sala em 24/11; contrato documentado \\
 Detecção de queda embarcada & modelo no firmware, com paridade C $\times$ Python; provisório até os dados do pulso \\
 Regras e alertas no hub & prontas e testadas no computador \\
-Histórico, painel e notificação & funcionando, testados com o simulador no lugar do hub \\
+Histórico, painel e notificação & funcionando com o simulador e com o hub real, numa DevKit; o alerta chega ao celular em 1,43\,s \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -46,8 +47,8 @@ Histórico, painel e notificação & funcionando, testados com o simulador no lu
 \subsection{Próximos passos}
 
 \begin{enumerate}
-  \item Seguir o plano de testes da Seção~\ref{sec:verificacao}, a começar pelo ESP-NOW entre a
-        pulseira e o hub.
+  \item Seguir o plano de testes da Seção~\ref{sec:verificacao}: conferir a PCB montada com o
+        firmware de teste e levar uma queda da pulseira, por ESP-NOW, até o celular do cuidador.
   \item Coletar quedas e atividades com a pulseira no pulso, com várias pessoas, e retreinar
         o modelo; reavaliar ali os atributos de frequência e o SVM.
   \item Medir o consumo e implementar o \textit{light sleep} na pulseira.

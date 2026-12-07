@@ -78,6 +78,49 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-07 — relatório do Q2 atualizado com o ensaio de 24/11 e o Telegram
+
+- **Pedido:** o que falta para pôr no relatório. O texto que dependia só de resultados já obtidos foi atualizado:
+  - **resumo:** a pulseira chegou ao hub por ESP-NOW e o hub à central; o alerta chega ao celular em 1,43 s;
+  - **11.2 (notificador):** o bot funciona, com as três quedas e a latência medida (RNF04). O bloco da foto
+    `telegram_alerta` continua comentado, com a nota de que falta só o print;
+  - **12 (verificação):** duas linhas novas na Tabela 27 ("Notificação no celular" e "Duas placas por ESP-NOW"),
+    um parágrafo para cada, e o teste da placa montada no começo do plano, com um parágrafo sobre o `hwtest`;
+  - **14 (conclusões):** a situação e a Tabela 30 com a interface sem fio funcionando entre duas placas e a
+    notificação no celular; o primeiro próximo passo virou a PCB montada e uma queda pela pulseira até o celular;
+  - **09:** o comentário da foto `serial_espnow` diz que falta só a foto e o que o log mostra.
+- **Verificado:** `pdflatex` duas vezes, 72 páginas, sem erros, sem referência indefinida e sem *overfull*. A
+  primeira versão da linha nova deixou a Tabela 28 alta demais para a página (41 pt); ela foi encurtada e o
+  detalhe foi para o parágrafo. Resumo, Seção 12 e conclusões conferidos na imagem.
+- **Depois, no mesmo dia, a pedido do usuário:**
+  - **Telegram:** em vez de um print do alerta, dois: o perfil do bot e uma conversa com os alertas. A Seção 11.2
+    ganhou um parágrafo sobre o bot (o que o perfil diz, onde ficam a identidade e o *token*, grupo para a
+    equipe) e uma figura com duas subfiguras (`telegram_perfil`, `telegram_conversa`);
+  - **PCB montada:** as duas placas já estão soldadas (relato do usuário; ainda sem teste). A Seção 6 ganhou um
+    parágrafo e a figura `pcb_montada`, e as conclusões dizem "fabricada e montada; falta conferir as soldas";
+  - **capa:** a data passou a `\today`, e os docentes (Wesley Beccaro e Marco Isaías Alayo Chávez) entraram na
+    contracapa;
+  - o quadro provisório de foto escreve o nome do arquivo em letra menor, porque nas subfiguras estreitas ele
+    passava da borda;
+  - `firmware/hwtest/README.md`: uma seção para a placa montada só com as peças de uma função (quais itens
+    importam no hub e na pulseira).
+- **Verificado:** `pdflatex` duas vezes, 73 páginas, sem erros, sem referência indefinida e sem *overfull*; a
+  capa e a contracapa mostram "7 de dezembro de 2026" e os docentes; as páginas com os quadros das fotos
+  conferidas na imagem.
+- **Print do perfil do bot:** entrou como `imagens/telegram_perfil.png` (513 × 1027). Ele mostra a bio (o
+  "sobre"), não a descrição longa, então o texto e a legenda passaram a dizer "bio" e a explicar a descrição à
+  parte. Recompilado: 73 páginas, sem erros nem *overfull*; a página conferida na imagem.
+- **Print da conversa:** veio em WebP, que o `pdflatex` não lê, e foi convertido para
+  `imagens/telegram_conversa.png` (1060 × 1162) com o Pillow. Ele mostra a descrição do bot no topo e cinco
+  alertas de uma rodada do simulador em 07/12 (pulseira sem sinal, temperatura, banheiro, saída noturna e
+  queda). As duas subfiguras passaram a larguras diferentes (0,33 e 0,60 da linha) para ficarem da mesma altura,
+  e o texto da 11.2 cita a descrição e os cinco alertas. Recompilado: 73 páginas, sem erros nem *overfull*; a
+  página conferida na imagem.
+- **Falta (com o grupo):** a foto `pcb_montada` (e a `serial_espnow`, se quiserem), o `hwtest` nas duas placas e
+  a revisão do grupo.
+- **Listas atualizadas:** em `pendencias.md`, o Q2 (73 páginas, as fotos que faltam) e a apresentação (o que do
+  plano ficou pronto e o que falta); em `relatorios/README.md`, as páginas, as fotos e a capa.
+
 ### 2026-12-02 — registro do ensaio do Q3 (24/11), que tinha ficado de fora
 
 - **O que aconteceu em 2026-11-24** (duas DevKits sem a PCB; o hub com o perfil de demonstração, só com o PIR):

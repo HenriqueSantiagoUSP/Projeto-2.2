@@ -74,6 +74,16 @@ ESP32-S3 rev v0.2 | MAC 7c:df:a1:00:00:00 | ESP-IDF v6.0.1 | LED da DevKit v1.0 
 
 O MAC do cabeçalho é o de estação, o que o hub e a pulseira usam no pareamento do ESP-NOW.
 
+## Placa só com as peças de uma função
+
+Se a placa foi montada só para o hub ou só para a pulseira, os itens das peças que não estão nela ficam em
+`[ ... ]` ou `[FALHA]`, e o placar não chega a 8/8. Isso é esperado: olhe só os itens da função da placa.
+
+| Placa | Itens que precisam ficar OK |
+|---|---|
+| Hub | LM35, PIR, Porta 1, Porta 2 e CAN (e o botão, se o SW1 estiver soldado) |
+| Pulseira | MPU-6050, INT do MPU e botão (e o CAN, se o transceptor estiver no J1) |
+
 ## O que fazer em cada item
 
 | Item | Para ficar OK |

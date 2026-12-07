@@ -14,29 +14,36 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 
 - [ ] **Q2 (17/11):** relatório com sensores, condicionamento de sinais, interface CAN, interface sem fio e a
   placa desenvolvida (primeira interação de entrega).
-  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (72 páginas, com os gestos do
-    botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica de alarmes falsos desde
-    2026-11-17).
+  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (73 páginas desde 2026-12-07, com
+    os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica de alarmes falsos
+    desde 2026-11-17).
+  - **Atualizado em 2026-12-07** para a entrega final:
+    - o texto com o ensaio de 24/11 e o Telegram: o resumo, a Seção 11.2, a Seção 12 (duas linhas na Tabela 27,
+      os parágrafos "Duas placas por ESP-NOW" e "Notificação no celular", o teste da placa montada com o
+      `hwtest` no plano) e as conclusões;
+    - a Seção 11.2 com o perfil do bot e uma figura de dois prints; a Seção 6 com as placas montadas e uma
+      figura;
+    - a data da capa e da contracapa com `\today` (a da compilação) e os docentes na contracapa.
   - Falta:
     - a revisão do grupo;
-    - **para a entrega final** (decidido em 2026-11-17: esta entrega é provisória, e o grupo revisa e completa
-      depois), as duas fotos que faltam. As figuras foram tiradas desta entrega: os blocos estão comentados no
-      `09_sem_fio.tex` e no `11_central.tex`. Para voltar, basta salvar a foto em `imagens/` e tirar o `%`
-      (instruções no topo do `main.tex`):
-      - **monitor serial do hub recebendo a pulseira por ESP-NOW** (`imagens/serial_espnow`): precisa das duas
-        placas gravadas e pareadas. Desde o ensaio do Q3 (2026-11-24) elas funcionam: basta repetir a montagem e
-        fotografar o `PING from …` e os `heartbeat from …` no monitor do hub;
-      - **alerta de queda no Telegram** (`imagens/telegram_alerta`): depende do item "Bot do Telegram" da
-        bancada. Com o bot no `.env`, o simulador ou a demo levam a queda ao celular.
+    - **as fotos** (salvar em `imagens/` com o nome e recompilar; sem o arquivo sai um quadro tracejado; lista no
+      topo do `main.tex`):
+      - `pcb_montada`: as duas PCBs v1 montadas (Seção 6);
+      - ~~`telegram_perfil` e `telegram_conversa`~~: entraram em 2026-12-07 (Figura 35, Seção 11.2);
+      - `serial_espnow`, se o grupo quiser: o monitor do hub com o `PING from …` e os `heartbeat from …`. Este
+        bloco continua comentado no `09_sem_fio.tex`; tirar o `%` junto com a foto;
+    - o resultado do `hwtest` nas duas placas, quando rodar: entra na Seção 12 e na linha "PCB única" das
+      conclusões, que hoje diz que falta conferir as soldas.
 
-      Já entraram as da PCB fabricada, a captura do Grafana com o simulador e a janela da demo (2026-11-17).
-      Saíram do relatório (2026-11-17) a PCB montada e a bancada CAN, porque ainda faltam componentes para
-      montar a placa, e a pulseira no pulso, porque o protótipo é a placa 2 em 1, não uma pulseira pronta;
-    - preencher `\docentes`, se o grupo quiser.
-- [ ] **Apresentação da próxima semana** (o grupo monta na semana de 07/12; o prazo e o que ela pede ainda não
-  estão em [`relatorios/README.md`](../relatorios/README.md)). Plano do grupo: fechar até o fim desta semana
-  (06/12) o Telegram, as duas fotos do Q2, o teste da PCB e o que der da bancada abaixo, para a apresentação já
-  mostrar resultados medidos. Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
+    Já entraram as da PCB fabricada, a captura do Grafana com o simulador e a janela da demo (2026-11-17). A
+    bancada CAN e a pulseira no pulso continuam fora: o protótipo é a placa 2 em 1, não uma pulseira pronta.
+- [ ] **Apresentação** (o grupo monta nesta semana, a de 07/12; o prazo e o que ela pede ainda não estão em
+  [`relatorios/README.md`](../relatorios/README.md)). Do plano de fechar antes dela os resultados medidos:
+  - pronto: o Telegram (1,43 s) e os dois prints do bot no relatório;
+  - falta: o `hwtest` nas duas placas soldadas, a foto delas e o que der da bancada abaixo (uma queda da
+    pulseira por ESP-NOW até o celular é o resultado que mais falta mostrar).
+
+  Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
 
 ## Agora: verificação em bancada
 
@@ -152,7 +159,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
   relatório) usa uma estimativa para a PCB (US$ 2 pelas 5 placas + frete de ~US$ 15 + impostos, ~R$ 35 por
   placa). Se o grupo achar o total pago no pedido da JLCPCB, trocar o valor no CSV e rodar o
   `12_relatorio_q2.py`. Os preços de varejo são de 17/11/2026.
-- [ ] **Montar e testar a PCB v1** (fabricada; em mãos).
+- [ ] **Montar e testar a PCB v1** (fabricada; **as duas placas, a do hub e a da pulseira, já soldadas**, segundo
+  o usuário em 2026-12-07; falta o teste).
   - Antes de soldar os conectores da DevKit, conferir na placa fabricada a ordem dos pinos: os nomes no U1 da
     serigrafia (3V3, 3V3, EN, GPIO4…) contra os impressos na própria DevKit. A ordem e o encaixe já foram
     conferidos no teste no papel 1:1 com as peças (2026-10-23); falta só olhar a placa real. A distância entre
