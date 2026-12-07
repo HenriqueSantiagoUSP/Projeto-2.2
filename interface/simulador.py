@@ -47,6 +47,8 @@ except ImportError:  # biblioteca ausente: orienta em vez de mostrar um tracebac
 TEMP_INICIAL = 22.5          # °C
 TEMP_FAIXA = (19.0, 26.0)    # °C — o passeio aleatório fica preso a esta faixa
 TEMP_PASSO = 0.1             # °C — variação máxima entre leituras
+TEMP_QUENTE = (28.6, 30.2)   # °C — depois de "t": o quarto aquecido, acima do limite da regra (28 °C)
+TEMP_ESFRIA = 0.3            # °C por leitura — depois de "r", a volta para a faixa normal
 TEMP_DELTA = 0.2             # °C — como o hub: publica quando muda isto desde o último envio...
 ENVIO_MAX_S = 300            # s — ...ou a cada 5 min, como sinal de vida (docs/protocolo.md §1)
 PORTA_INTERVALO = (20, 60)   # s — uma porta muda de estado em intervalos aleatórios nesta faixa
@@ -88,6 +90,7 @@ class Simulador:
         self.base = f"idoso/{args.site}/{args.quarto}"
         self.pulseira = args.pulseira                     # a pulseira do residente deste quarto
         self.temp = TEMP_INICIAL
+        self.quente = False                               # "t" aquece o quarto acima do limite; "r" desfaz
         self.temp_enviada = None                          # o último valor publicado, e quando
         self.temp_enviada_em = 0.0
         self.portas = {p: False for p in PORTAS}          # False = fechada
@@ -151,8 +154,14 @@ class Simulador:
     def temperatura(self, agora=None):
         """Uma leitura; publicada só se mudou 0,2 °C desde o último envio ou se já faz 5 min."""
         agora = time.monotonic() if agora is None else agora
-        self.temp += random.uniform(-TEMP_PASSO, TEMP_PASSO)
-        self.temp = min(max(self.temp, TEMP_FAIXA[0]), TEMP_FAIXA[1])
+        if self.quente:                       # "t": o quarto fica acima do limite até o "r"
+            self.temp += random.uniform(-TEMP_PASSO, TEMP_PASSO)
+            self.temp = min(max(self.temp, TEMP_QUENTE[0]), TEMP_QUENTE[1])
+        elif self.temp > TEMP_FAIXA[1]:       # depois do "r": esfria aos poucos, sem saltar
+            self.temp = max(self.temp - TEMP_ESFRIA, TEMP_FAIXA[1])
+        else:
+            self.temp += random.uniform(-TEMP_PASSO, TEMP_PASSO)
+            self.temp = min(max(self.temp, TEMP_FAIXA[0]), TEMP_FAIXA[1])
         if (self.temp_enviada is None or abs(self.temp - self.temp_enviada) >= TEMP_DELTA
                 or agora - self.temp_enviada_em >= ENVIO_MAX_S):
             self.publicar_temperatura(self.temp)
@@ -203,6 +212,12 @@ class Simulador:
                 self.alerta(id_, tipo, "cancelado", f"pulseira/{self.pulseira}")
                 self.ultimo_da_pulseira = None
         elif cmd in ("s", "b", "t"):
+            if cmd == "t":
+                # O quarto esquenta de verdade: a série de temperatura mostra o valor que o alerta cita.
+                self.quente = True
+                self.temp = 29.4
+                self.publicar_temperatura(self.temp)
+                self.temp_enviada, self.temp_enviada_em = self.temp, time.monotonic()
             tipo, origem, detalhe = {
                 "s": ("saida_noturna", "porta/quarto", {"porta": "quarto", "min_sem_presenca": 15}),
                 "b": ("banheiro_prolongado", "porta/banheiro", {"porta": "banheiro", "min": 40}),
@@ -215,6 +230,7 @@ class Simulador:
             for id_, (tipo, origem, detalhe) in list(self.abertos.items()):
                 self.alerta(id_, tipo, "resolvido", origem, detalhe)
             self.abertos.clear()
+            self.quente = False               # e o quarto volta a esfriar
         elif cmd == "o":
             self.pulseira_mudo = not self.pulseira_mudo
             id_ = f"pulseira_offline-{self.pulseira}-{epoch_s}"

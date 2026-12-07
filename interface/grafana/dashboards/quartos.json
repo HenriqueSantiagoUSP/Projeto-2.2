@@ -277,7 +277,7 @@
       "id": 8,
       "type": "table",
       "title": "Alertas",
-      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 13 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "targets": [
         {
@@ -316,7 +316,7 @@
       "id": 9,
       "type": "timeseries",
       "title": "Bateria da pulseira",
-      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 21 },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 23 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "targets": [
         {
@@ -330,6 +330,7 @@
           "noValue": "sem leitura",
           "displayName": "${__field.labels.id}",
           "unit": "mvolt",
+          "decimals": 3,
           "custom": { "lineWidth": 2, "thresholdsStyle": { "mode": "line" } },
           "thresholds": {
             "mode": "absolute",
@@ -347,7 +348,7 @@
       "id": 10,
       "type": "timeseries",
       "title": "Atividade da pulseira (RMS de |a| − 1 g)",
-      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 21 },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 23 },
       "datasource": { "type": "influxdb", "uid": "influxdb" },
       "targets": [
         {
