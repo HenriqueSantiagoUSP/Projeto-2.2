@@ -225,7 +225,7 @@ lista de materiais tem \bomItens{} itens e \bomPecas{} peças (Apêndice~\ref{ap
 alimentação e caixas, um quarto (o hub e a pulseira) custa cerca de R\$\,\custoKit{}
 (Seção~\ref{sec:custo}).
 
-\begin{figure}[tbp]
+\begin{figure}[H]
 \centering
 \begin{subfigure}{\linewidth}
   \centering
@@ -243,15 +243,19 @@ alimentação e caixas, um quarto (o hub e a pulseira) custa cerca de R\$\,\cust
 \label{fig:pcb_fabricada}
 \end{figure}
 
-As duas placas, a do hub e a da pulseira, foram montadas à mão pelo grupo
-(Figura~\ref{fig:pcb_montada}). A conferência das soldas e das peças, com o multímetro e o
-firmware de teste da PCB, é o primeiro item do plano de testes (Seção~\ref{sec:verificacao}).
+O grupo montou à mão duas placas iguais, cada uma com todas as peças
+(Figura~\ref{fig:pcb_montada}). Como o hub e a pulseira usam a mesma PCB, o protótipo de cada
+um é essa placa completa, e só o firmware gravado escolhe a função. A conferência das soldas e
+das peças, com o multímetro e o firmware de teste da PCB, é o primeiro item do plano de testes
+(Seção~\ref{sec:verificacao}).
 
-% Foto: imagens/pcb_montada (.jpg ou .png).
-\begin{figure}[tbp]
+% Foto: imagens/pcb_montada.jpg (recortada da foto do grupo, 1800 x 1208).
+\begin{figure}[H]
 \centering
-\fotoouespaco{pcb_montada}{0.85\linewidth}{as duas PCBs v1 montadas, a do hub e a da pulseira}
-\caption{As duas PCBs v1 montadas: a do hub e a da pulseira.}
+\fotoouespaco{pcb_montada}{0.8\linewidth}{a PCB v1 montada, com todas as peças}
+\caption{A PCB v1 montada, com todas as peças: a USB-C (J6), o LM358 (U3), o LM35 (U2, deitado),
+o transceptor CAN (J1), a DevKit, o MPU-6050 (J5), o botão (SW1), o PIR (J2) e o
+\textit{reed switch} de uma porta, no J3.}
 \label{fig:pcb_montada}
 \end{figure}
 
@@ -269,7 +273,7 @@ alimentação simples.
 \begin{figure}[H]
 \centering
 % A foto (900 x 1600 px, 1 px = 1 bp) tem mesa em cima e embaixo: o recorte deixa só a placa.
-\includegraphics[width=0.75\linewidth, trim=40 390 40 340, clip]{imagens/s1_pcb_montada.jpg}
+\includegraphics[width=0.4\linewidth, trim=40 390 40 340, clip]{imagens/s1_pcb_montada.jpg}
 \caption{A PCB de face simples do primeiro semestre, montada.}
 \label{fig:pcb_s1}
 \end{figure}

@@ -28,7 +28,8 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     - a revisão do grupo;
     - **as fotos** (salvar em `imagens/` com o nome e recompilar; sem o arquivo sai um quadro tracejado; lista no
       topo do `main.tex`):
-      - `pcb_montada`: as duas PCBs v1 montadas (Seção 6);
+      - ~~`pcb_montada`~~: entrou em 2026-12-07 (Figura 18, Seção 6): uma das duas placas, iguais e com todas
+        as peças;
       - ~~`telegram_perfil` e `telegram_conversa`~~: entraram em 2026-12-07 (Figura 35, Seção 11.2);
       - `serial_espnow`, se o grupo quiser: o monitor do hub com o `PING from …` e os `heartbeat from …`. Este
         bloco continua comentado no `09_sem_fio.tex`; tirar o `%` junto com a foto;
@@ -40,8 +41,9 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 - [ ] **Apresentação** (o grupo monta nesta semana, a de 07/12; o prazo e o que ela pede ainda não estão em
   [`relatorios/README.md`](../relatorios/README.md)). Do plano de fechar antes dela os resultados medidos:
   - pronto: o Telegram (1,43 s) e os dois prints do bot no relatório;
-  - falta: o `hwtest` nas duas placas soldadas, a foto delas e o que der da bancada abaixo (uma queda da
-    pulseira por ESP-NOW até o celular é o resultado que mais falta mostrar).
+  - pronto também: a foto da placa montada no relatório;
+  - falta: o `hwtest` nas duas placas soldadas e o que der da bancada abaixo (uma queda da pulseira por ESP-NOW
+    até o celular é o resultado que mais falta mostrar).
 
   Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
 
@@ -159,8 +161,9 @@ Tudo isto já está no código e compila; falta rodar na placa.
   relatório) usa uma estimativa para a PCB (US$ 2 pelas 5 placas + frete de ~US$ 15 + impostos, ~R$ 35 por
   placa). Se o grupo achar o total pago no pedido da JLCPCB, trocar o valor no CSV e rodar o
   `12_relatorio_q2.py`. Os preços de varejo são de 17/11/2026.
-- [ ] **Montar e testar a PCB v1** (fabricada; **as duas placas, a do hub e a da pulseira, já soldadas**, segundo
-  o usuário em 2026-12-07; falta o teste).
+- [ ] **Montar e testar a PCB v1** (fabricada; **as duas placas já soldadas, iguais e com todas as peças**,
+  segundo o usuário em 2026-12-07, com foto no relatório; falta o teste). Como cada placa tem todas as peças, os
+  8 itens do `hwtest` valem nas duas.
   - Antes de soldar os conectores da DevKit, conferir na placa fabricada a ordem dos pinos: os nomes no U1 da
     serigrafia (3V3, 3V3, EN, GPIO4…) contra os impressos na própria DevKit. A ordem e o encaixe já foram
     conferidos no teste no papel 1:1 com as peças (2026-10-23); falta só olhar a placa real. A distância entre

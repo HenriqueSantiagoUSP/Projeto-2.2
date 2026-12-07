@@ -76,8 +76,9 @@ O MAC do cabeçalho é o de estação, o que o hub e a pulseira usam no pareamen
 
 ## Placa só com as peças de uma função
 
-Se a placa foi montada só para o hub ou só para a pulseira, os itens das peças que não estão nela ficam em
-`[ ... ]` ou `[FALHA]`, e o placar não chega a 8/8. Isso é esperado: olhe só os itens da função da placa.
+As duas placas do protótipo levam todas as peças, então os 8 itens valem nas duas. Se uma placa for montada só
+para o hub ou só para a pulseira, os itens das peças que não estão nela ficam em `[ ... ]` ou `[FALHA]`, e o
+placar não chega a 8/8. Isso é esperado: olhe só os itens da função da placa.
 
 | Placa | Itens que precisam ficar OK |
 |---|---|

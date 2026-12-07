@@ -120,6 +120,25 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
   a revisão do grupo.
 - **Listas atualizadas:** em `pendencias.md`, o Q2 (73 páginas, as fotos que faltam) e a apresentação (o que do
   plano ficou pronto e o que falta); em `relatorios/README.md`, as páginas, as fotos e a capa.
+- **Foto da placa montada:** o grupo mandou a foto de uma placa; as duas são iguais e levam **todas** as peças
+  (não uma montagem por função, como o texto supunha). Recortada das margens de mesa e salva como
+  `imagens/pcb_montada.jpg` (1800 × 1208). O parágrafo e a legenda da Seção 6 passaram a dizer isso e a nomear as
+  peças (o LM35 conferido num recorte ampliado: é o U2, deitado). Com a foto, a Figura 19 (a placa do semestre 1)
+  não cabia mais na mesma página e deixava meia página em branco: a 18 foi a 0,8 da linha, a 19 a 0,6, e a
+  legenda encurtou. O `hwtest/README.md` diz que os 8 itens valem nas duas placas. Recompilado: 73 páginas, sem
+  erros nem *overfull*; a página conferida na imagem.
+- **Parágrafo cortado pela foto (apontado pelo usuário):** as Figuras 17 e 18 eram as duas únicas do relatório em
+  `[tbp]` (as outras 71 já eram `[H]`); a 18 flutuou para o topo da página seguinte, no meio do parágrafo "Da PCB do
+  primeiro semestre à v1". As duas passaram a `[H]`. A Figura 19 então ficava sozinha numa página, com meia
+  página em branco: foi a 0,4 da linha e coube no fim da página 32.
+  - **Procura no relatório todo:**
+    - no fonte: nenhuma figura ou tabela escrita colada num parágrafo, sem linha em branco em volta (um script
+      que acusou um caso plantado de propósito);
+    - no PDF: um script que acusa a página cuja primeira linha de texto corrido continua uma frase depois de uma
+      legenda. Ele acusou o corte recriado num PDF de teste (as duas figuras de volta em `[tbp]`) e, no PDF
+      final, só 4 células longas de tabela (Tabelas 3, 7, 15 e 31), conferidas na imagem: nenhum parágrafo
+      cortado.
+  - Recompilado: 73 páginas, sem erros, sem referência indefinida e sem *overfull*.
 
 ### 2026-12-02 — registro do ensaio do Q3 (24/11), que tinha ficado de fora
 
