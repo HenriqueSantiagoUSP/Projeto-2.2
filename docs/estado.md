@@ -125,6 +125,11 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
   O Grafana recarregou o painel sozinho (versão 2), e as consultas rodam. O print na figura é o de antes da
   correção.
+- **Segundo print do usuário:** as três correções apareceram, mas o gráfico de barras perdeu os nomes dos tipos: o
+  `axisPlacement: hidden` dos *defaults* valia também para o campo do eixo das categorias. Um *override* no campo
+  `tipo` devolve o eixo (versão 3 no Grafana). Conferido no navegador, como `visitante`: os tipos aparecem, sem os
+  zeros e sem o eixo de valores. O terceiro print do usuário, com o painel corrigido, substituiu a Figura 39;
+  relatório recompilado: 80 páginas, sem erros nem *overfull*, sem quadro vazio; a página conferida na imagem.
 - **Não verificado:** uma queda da pulseira real chegando ao banco.
 
 ### 2026-12-07 — as duas PCBs passaram no `hwtest`; relatório fechado

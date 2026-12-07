@@ -35,11 +35,9 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     de dados e da interface". Feito no mesmo dia: Seção 12 nova ("Banco de dados relacional e interface": modelo
     com o MER do submódulo, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
     Tabela 27, as conclusões e o Apêndice D ajustados (80 páginas).
-  - **Falta:**
-    - opcional: refazer o print do painel "Alertas e atendimentos" (Figura 39) com o painel corrigido em
-      2026-12-07 (sem o texto de tabela vazia nas células e sem os zeros nas barras) e trocar
-      `imagens/grafana_alertas.png`;
-    - a revisão do grupo.
+  - A Figura 39 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
+    com os nomes dos tipos).
+  - **Falta só a revisão do grupo.**
 
     Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é a placa 2 em 1, não uma pulseira
     pronta).

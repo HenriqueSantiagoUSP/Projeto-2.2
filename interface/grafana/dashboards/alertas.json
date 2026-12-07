@@ -436,6 +436,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "tipo"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "auto"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "em aberto"
             },
             "properties": [
