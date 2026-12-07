@@ -1,0 +1,33 @@
+% Banco relacional na central: contêineres, volumes, interfaces e protocolos (Seção 12).
+\begin{tikzpicture}[font=\scriptsize]
+  \tikzset{cont/.style={bloco=corcentral, minimum width=2.6cm, minimum height=1.2cm},
+           vol/.style={cylinder, shape border rotate=90, aspect=0.22, draw=corcentral!70!black, thick,
+                       fill=corcentral!6, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\scriptsize}}
+  % fora da central
+  \node[bloco=corhub, minimum width=2.4cm, minimum height=1.2cm] (hub) at (-4.6,0) {\textbf{hub do quarto}\\ESP32-S3};
+  \node[bloco=cinza, minimum width=2.8cm] (cuid) at (11.2,-4.4) {\textbf{cuidador}\\HTTPie ou Postman};
+  % contêineres
+  \node[cont] (mosq) at (0,0) {\textbf{mosquitto}\\broker MQTT};
+  \node[cont] (ponte) at (5.4,0) {\textbf{ponte}\\Python + HTTPie};
+  \node[cont] (api) at (11.2,0) {\textbf{api}\\Flask + gunicorn};
+  \node[cont] (pg) at (16.0,0) {\textbf{postgres}\\PostgreSQL 17};
+  \node[cont] (cad) at (11.2,2.6) {\textbf{banco-cadastro}\\roda e termina};
+  \node[cont] (graf) at (16.0,2.6) {\textbf{grafana}\\painel de alertas};
+  % volumes
+  \node[vol] (vponte) at (5.4,-2.3) {\code{ponte-data}\\SQLite por quarto};
+  \node[vol] (vpg) at (16.0,-2.3) {\code{postgres-data}};
+  % ligações
+  \draw[seta=corhub] (hub) -- node[rotulo, above=2pt] {MQTT} node[rotulo, below=2pt] {TCP 1883} (mosq);
+  \draw[seta=corcentral] (mosq) -- node[rotulo, above=2pt] {MQTT, QoS 1} node[rotulo, below=2pt] {usuário \code{ponte}} (ponte);
+  \draw[seta=corcentral] (ponte) -- node[rotulo, above=2pt] {HTTP/JSON} node[rotulo, below=2pt] {chave do controlador} (api);
+  \draw[seta=corcentral] (api) -- node[rotulo, above=2pt] {SQL} node[rotulo, below=2pt] {psycopg 3} (pg);
+  \draw[seta=corcentral] (cad) -- node[rotulo, left] {HTTP, chave de administração} (api);
+  \draw[seta=corcentral] (pg) -- node[rotulo, right] {SQL, só leitura} (graf);
+  \draw[seta=cinza] (cuid) -- node[rotulo, right] {HTTP, \code{127.0.0.1:5001}} (api);
+  \draw[thick, dashed, corcentral!70!black] (ponte) -- (vponte);
+  \draw[thick, dashed, corcentral!70!black] (pg) -- (vpg);
+  \begin{scope}[on background layer]
+    \node[draw=black!35, dashed, rounded corners, fit=(mosq)(ponte)(api)(pg)(cad)(graf)(vponte)(vpg), inner sep=4mm,
+          label={[font=\footnotesize\bfseries, text=black!60]above left:Central (Docker Compose)}] {};
+  \end{scope}
+\end{tikzpicture}

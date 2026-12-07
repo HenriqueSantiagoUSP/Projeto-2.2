@@ -79,6 +79,54 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-07 — Seção 12 do relatório do Q2 detalhada (banco relacional e interface)
+
+- **Pedido:** o usuário perguntou por que os outros diagramas do banco (arquitetura, MER do SQLite) não estavam no
+  relatório e pediu a seção tão detalhada quanto o resto.
+- **Diagramas novos** em `Q2/latex/diagramas/`:
+  - `banco_arquitetura`: contêineres, volumes, protocolos e credenciais. Substitui o `banco_fluxo`, apagado;
+  - `banco_alerta_estados`: o ciclo de vida do alerta e quem muda cada estado;
+  - `banco_sequencia`: uma queda do hub ao PostgreSQL e o atendimento;
+  - `mer_sqlite`: a fila de cada quarto na ponte, gerada pelo `gerar_mer.py` como o `mer_postgres`.
+- **Seção 12 reescrita** (páginas 60–71, 6 figuras, 11 tabelas):
+  - os três bancos da central;
+  - a arquitetura: serviços, camadas da API, ordem de subida e cada ligação;
+  - o modelo e as regras de integridade do DDL;
+  - o ciclo de vida do alerta: encerrado é final, os 409, o residente deduzido;
+  - a API: convenções, todas as rotas, os papéis e a conferência da chave;
+  - a ponte: a tradução dos tópicos, o SQLite, o caminho de uma mensagem e a decisão por resposta;
+  - o painel: cada quadro e a rota equivalente;
+  - a verificação: os testes, o ensaio e os 11 alertas um por um, tirados do PostgreSQL ainda no ar;
+  - as limitações.
+- **Conferido no código, e não só nos documentos:**
+  - o papel de cada rota (`autenticacao.py`): a resolução de alerta pede a chave de administração, embora o
+    `docs/api.md` do submódulo diga "consulta" (anotado nas pendências de lá, sem commit);
+  - o *pool* (até 5 conexões), os `CHECK` e os índices do DDL;
+  - a decisão do `envio.py` e o intervalo de 2 s da ponte;
+  - a ACL do usuário `ponte` e as consultas do painel;
+  - os testes do cadastro usam uma API falsa.
+- **Defeitos achados na imagem e corrigidos:**
+  - na arquitetura, o rótulo "chave do controlador" cobria as caixas; nos estados, o da resolução encostava nelas.
+    As caixas foram afastadas;
+  - no MER do SQLite, `leitura` e `alerta` se sobrepunham, porque este relatório é em 12pt e o de Fundamentos em
+    10pt. O `gerar_mer.py` daqui ganhou posições próprias; o submódulo não mudou;
+  - tabelas mais largas que a página: colunas ajustadas e os tópicos escritos a partir de `.../`;
+  - páginas meio vazias antes de figuras e tabelas `[H]`: ordem do texto e tabelas mais baixas, medindo o espaço
+    livre com `\pagegoal` − `\pagetotal`.
+- **Verificado:**
+  - `pdflatex` duas vezes: 88 páginas, sem erros, sem referência indefinida e sem *overfull*;
+  - verificadores: parágrafo cortado só nas 4 suspeitas antigas, que são células de tabela; nenhum float colado no
+    texto;
+  - páginas 60–71 conferidas na imagem;
+  - testes da ponte (12) e do cadastro (7) rodados de novo, todos passando;
+  - o `gerar_mer.py` roda sem aviso, e o `mer_postgres.tex` não mudou.
+- **Docs:**
+  - `relatorios/README.md`: o conteúdo, as páginas e os MER;
+  - `pendencias.md`: o item do Q2 e os números de figura e tabela que mudaram (o painel de alertas agora é a
+    Figura 42);
+  - o comentário do `main.tex`.
+- Sem commit (o usuário não pediu).
+
 ### 2026-12-07 — Figura 34 (painel "Quartos") refeita com dados novos
 
 - **Pedido:** atualizar a captura do painel "Quartos" no relatório, como a do painel de alertas.

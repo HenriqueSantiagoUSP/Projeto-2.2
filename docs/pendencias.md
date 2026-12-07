@@ -14,13 +14,13 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 
 - [ ] **Q2 (17/11):** relatório com sensores, condicionamento de sinais, interface CAN, interface sem fio e a
   placa desenvolvida (primeira interação de entrega).
-  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (75 páginas desde 2026-12-07, com
+  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (88 páginas desde 2026-12-07, com
     os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica de alarmes falsos
     desde 2026-11-17).
   - **Atualizado em 2026-12-07** para a entrega final:
-    - o texto com o ensaio de 24/11 e o Telegram: o resumo, a Seção 11.2, a Seção 12 (duas linhas na Tabela 27,
-      os parágrafos "Duas placas por ESP-NOW" e "Notificação no celular", o teste da placa montada com o
-      `hwtest` no plano) e as conclusões;
+    - o texto com o ensaio de 24/11 e o Telegram: o resumo, a Seção 11.2, a seção de verificação (hoje a 13:
+      duas linhas na tabela do que foi verificado, os parágrafos "Duas placas por ESP-NOW" e "Notificação no
+      celular", o teste da placa montada com o `hwtest` no plano) e as conclusões;
     - a Seção 11.2 com o perfil do bot e uma figura de dois prints; a Seção 6 com as placas montadas e uma
       figura;
     - a data da capa e da contracapa com `\today` (a da compilação) e os docentes na contracapa.
@@ -34,8 +34,12 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
   - **Avaliação do professor (2026-12-07):** "finalizar o relatório com os resultados e desenvolvimentos do banco
     de dados e da interface". Feito no mesmo dia: Seção 12 nova ("Banco de dados relacional e interface": modelo
     com o MER do submódulo, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
-    Tabela 27, as conclusões e o Apêndice D ajustados (80 páginas).
-  - A Figura 39 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
+    tabela do que foi verificado, as conclusões e o Apêndice D ajustados. Depois, a pedido do grupo, a seção foi
+    detalhada no nível do resto do relatório (12 páginas, 6 figuras e 11 tabelas; diário de 2026-12-07):
+    arquitetura, os três bancos, as regras de integridade, o ciclo de vida do alerta, todas as rotas e os papéis,
+    a ponte com o MER do SQLite e o diagrama de sequência, os quadros do painel, os testes e os 11 alertas do
+    ensaio.
+  - A Figura 42 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
     com os nomes dos tipos). A Figura 34 (painel "Quartos") foi refeita em 2026-12-07 com uma rodada nova do
     simulador, e a mensagem do notificador na Seção 11.2 é a da queda dessa rodada.
   - **Falta só a revisão do grupo.**

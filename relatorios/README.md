@@ -173,7 +173,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 [`Q2/latex/main.pdf`](<Semestre 2/Projeto 3/Q2/latex/main.pdf>).
 - **Layout:** o mesmo do Q1 (capa, contracapa, `figuras/`, `imagens/`, `tabelas/`). Um arquivo por seção em
   `secoes/` e os diagramas em TikZ e circuitikz em `diagramas/`.
-- **Conteúdo** (~80 páginas):
+- **Conteúdo** (~88 páginas):
   - requisitos e arquitetura;
   - sensores, com a caracterização do LM35 e do MPU-6050;
   - condicionamento do LM35 (circuito, simulação, validação, filtro RC) e condicionamento digital;
@@ -184,8 +184,17 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   - detecção de queda (resumo do Q1), com a métrica explicada: de onde vêm as horas de atividade, a conta dos
     alarmes falsos por hora e por que ela foi escolhida;
   - central;
-  - banco de dados relacional e interface (desde 2026-12-07, pedido do professor na avaliação): o modelo (MER do
-    submódulo `interface/banco`), a API, a ponte MQTT → API, o painel de alertas e atendimentos e o ensaio;
+  - banco de dados relacional e interface (desde 2026-12-07, pedido do professor na avaliação; detalhada no mesmo
+    dia), com:
+    - os três bancos da central;
+    - a arquitetura (contêineres, ligações, camadas da API);
+    - o modelo (MER do submódulo `interface/banco`) e as regras de integridade;
+    - o ciclo de vida do alerta;
+    - a API (convenções, todas as rotas, papéis das chaves);
+    - a ponte MQTT → API (tradução dos tópicos, o SQLite de cada quarto com o seu MER, o caminho de uma mensagem,
+      a decisão por resposta, o diagrama de sequência);
+    - o painel de alertas e atendimentos;
+    - os testes, o ensaio alerta por alerta e as limitações;
   - o que foi verificado e o plano de testes em bancada;
   - custo do sistema: quanto custa equipar um quarto (hub e pulseira), por grupo, e o que pesa;
   - conclusões e apêndices (esquema completo, pinos, lista de materiais com o custo item por item,
@@ -195,9 +204,13 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
   em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
-- **MER da Seção 12:** `diagramas/mer_postgres.tex`, gerado do DDL do submódulo por `Q2/latex/gerar_mer.py`, que
-  reaproveita o gerador de lá com um caminho próprio para a seta pulseira → idoso (em linha reta, ela passava por
-  cima da tabela `alerta`). Rode de novo se o esquema mudar.
+- **MER da Seção 12:** `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
+  gerados do DDL do submódulo por `Q2/latex/gerar_mer.py`. Ele reaproveita o gerador de lá com dois ajustes:
+  - um caminho próprio para a seta pulseira → idoso, que em linha reta passava por cima da tabela `alerta`;
+  - as tabelas do SQLite mais afastadas, porque em 12pt elas se sobrepunham.
+
+  Rode de novo se o esquema mudar. Os outros diagramas da seção (`banco_arquitetura`, `banco_alerta_estados`,
+  `banco_sequencia`) são TikZ feitos à mão.
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 

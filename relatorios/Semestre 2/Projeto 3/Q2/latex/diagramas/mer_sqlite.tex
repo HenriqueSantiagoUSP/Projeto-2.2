@@ -1,0 +1,8 @@
+% Gerado por gerar_mer.py (esta pasta) a partir de interface/banco/sql/: não edite à mão.
+\begin{tikzpicture}[tabela/.style={draw, rectangle, inner sep=1.5pt, anchor=north, fill=white, font=\scriptsize}, fk/.style={-{Stealth[length=4pt]}, draw=black!55, thin}]
+\node[tabela] (hub) at (1.9,0.0) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{hub}}\\ \hline \underline{id\_hub} & integer & PK\\ site & text & \\ quarto & text & \\\end{tabular}};
+\node[tabela] (sensor) at (5.7,0.0) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{sensor}}\\ \hline \underline{id\_sensor} & integer & PK\\ tipo & text & U1\\ lugar & text & U1\\ modelo & text & \\\end{tabular}};
+\node[tabela] (leitura) at (10.7,0.0) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{leitura}}\\ \hline \underline{id\_leitura} & integer & PK\\ id\_origem & text & UK\\ id\_sensor & integer & FK\\ ocorrido\_em & text & \\ estado & text & N\\ valor & real & N\\ situacao & text & \\ tentativas & integer & \\ proxima\_tentativa\_em & text & N\\ enviada\_em & text & N\\ status\_http & integer & N\\ ultimo\_erro & text & N\\\end{tabular}};
+\node[tabela] (alerta) at (16.6,0.0) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{alerta}}\\ \hline \underline{id\_alerta} & integer & PK\\ id\_origem & text & UK\\ tipo & text & \\ estado & text & \\ inicio & text & \\ fim & text & N\\ id\_pulseira & text & N\\ detalhe & text & N\\ situacao & text & \\ tentativas & integer & \\ proxima\_tentativa\_em & text & N\\ enviada\_em & text & N\\ status\_http & integer & N\\ ultimo\_erro & text & N\\\end{tabular}};
+\draw[fk] (leitura) -- (sensor);
+\end{tikzpicture}
