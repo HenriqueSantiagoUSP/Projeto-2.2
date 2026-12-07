@@ -52,7 +52,7 @@
 
 static const char *TAG = "hwtest";
 
-#define INPUT_POLL_MS         5
+#define INPUT_POLL_MS         10      /* one tick; the shortest settle time is the button's 30 ms */
 #define BUTTON_SETTLE_MS      30      /* as the wearable's button_gesture */
 #define LM35_READ_PERIOD_MS   100
 #define LM35_BURST            8       /* calibrated readings averaged per value */
@@ -61,10 +61,18 @@ static const char *TAG = "hwtest";
 #define MPU_RETRY_MS          2000
 #define MPU_BATCH             32
 #define CAN_PERIOD_MS         1000
-#define CAN_BURST_PERIOD_MS   5       /* key c: a busy bus, to see if it reaches the LM35 */
+#define CAN_BURST_PERIOD_MS   10      /* key c: a busy bus, to see if it reaches the LM35 ... */
+#define CAN_BURST_FRAMES      2       /* ... 2 frames a tick = 200 frames/s */
 #define UI_PERIOD_MS          1000
 #define KEY_POLL_MS           50
 #define HELP_SHOWN_MS         15000
+/* pdMS_TO_TICKS rounds down, and the tick is 10 ms (CONFIG_FREERTOS_HZ = 100): a period shorter
+ * than one tick becomes vTaskDelay(0), a busy loop that starves the idle task of its core and
+ * trips the task watchdog. Every vTaskDelay period here must be at least one tick. */
+_Static_assert(pdMS_TO_TICKS(INPUT_POLL_MS) >= 1, "INPUT_POLL_MS is shorter than one FreeRTOS tick");
+_Static_assert(pdMS_TO_TICKS(CAN_BURST_PERIOD_MS) >= 1, "CAN_BURST_PERIOD_MS is shorter than one FreeRTOS tick");
+_Static_assert(CAN_BURST_FRAMES * 1000 / CAN_BURST_PERIOD_MS == 200, "the panel and the README say 200 frames/s");
+
 #define LOG_LINES             4
 #define LOG_LINE_LEN          120
 #define PANEL_MAX             4096
@@ -383,14 +391,17 @@ static void can_task(void *arg){
         unlock();
 
         /* The same frame the hub sends, so the test is harmless on the room's real bus. */
-        esp_err_t err = can_transmit(CAN_NIBBLE_PRESENCE, &presence, CAN_LEN_PRESENCE);
-        lock();
-        if (err == ESP_OK) {
-            s_st.can_sent++;
-        } else {
-            s_st.can_refused++;
+        int frames = burst ? CAN_BURST_FRAMES : 1;
+        for (int i = 0; i < frames; i++) {
+            esp_err_t err = can_transmit(CAN_NIBBLE_PRESENCE, &presence, CAN_LEN_PRESENCE);
+            lock();
+            if (err == ESP_OK) {
+                s_st.can_sent++;
+            } else {
+                s_st.can_refused++;
+            }
+            unlock();
         }
-        unlock();
         vTaskDelay(pdMS_TO_TICKS(burst ? CAN_BURST_PERIOD_MS : CAN_PERIOD_MS));
     }
 }
