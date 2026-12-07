@@ -1,0 +1,3 @@
+[submodule "interface/banco"]
+	path = interface/banco
+	url = https://github.com/HenriqueSantiagoUSP/Trabalho-Pratico-Integracao-de-Sistemas.git
