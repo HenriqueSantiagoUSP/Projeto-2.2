@@ -173,7 +173,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 [`Q2/latex/main.pdf`](<Semestre 2/Projeto 3/Q2/latex/main.pdf>).
 - **Layout:** o mesmo do Q1 (capa, contracapa, `figuras/`, `imagens/`, `tabelas/`). Um arquivo por seção em
   `secoes/` e os diagramas em TikZ e circuitikz em `diagramas/`.
-- **Conteúdo** (~75 páginas):
+- **Conteúdo** (~80 páginas):
   - requisitos e arquitetura;
   - sensores, com a caracterização do LM35 e do MPU-6050;
   - condicionamento do LM35 (circuito, simulação, validação, filtro RC) e condicionamento digital;
@@ -184,6 +184,8 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   - detecção de queda (resumo do Q1), com a métrica explicada: de onde vêm as horas de atividade, a conta dos
     alarmes falsos por hora e por que ela foi escolhida;
   - central;
+  - banco de dados relacional e interface (desde 2026-12-07, pedido do professor na avaliação): o modelo (MER do
+    submódulo `interface/banco`), a API, a ponte MQTT → API, o painel de alertas e atendimentos e o ensaio;
   - o que foi verificado e o plano de testes em bancada;
   - custo do sistema: quanto custa equipar um quarto (hub e pulseira), por grupo, e o que pesa;
   - conclusões e apêndices (esquema completo, pinos, lista de materiais com o custo item por item,
@@ -193,6 +195,8 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
   em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
+- **MER da Seção 12:** vem do submódulo (`interface/banco/relatorio/mer_postgres.tex`); sem ele (`git submodule
+  update --init`), sai um aviso no lugar da figura.
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 

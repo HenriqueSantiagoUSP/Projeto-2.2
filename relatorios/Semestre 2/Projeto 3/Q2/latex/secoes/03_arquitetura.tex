@@ -7,7 +7,8 @@ O sistema tem três tipos de nó (Figura~\ref{fig:arquitetura}). A \textbf{pulse
 acelerômetro e o giroscópio, decide se houve queda e avisa o hub. O \textbf{hub do quarto}
 lê os sensores fixos, roda as regras de tempo, transforma tudo em mensagens MQTT e participa
 do barramento CAN da sala. A \textbf{central} recebe as mensagens, guarda o histórico,
-mostra o painel e manda as notificações.
+mostra os painéis e manda as notificações; num banco relacional, ela guarda o cadastro dos
+residentes e os alertas, com quem os atendeu (Seção~\ref{sec:banco}).
 
 \begin{figure}[H]
 \centering
@@ -24,8 +25,8 @@ Três princípios orientam a divisão:
         rodam no hub, que publica os alertas prontos. Isso é uma diretriz da disciplina, mas
         também uma escolha de robustez: o hub acende o LED de alerta mesmo sem rede, e a
         central pode ser trocada sem mexer nas placas.
-  \item \textbf{O MQTT é o contrato.} O painel, o banco, o notificador e, no futuro, um
-        backend e a nuvem consomem os mesmos tópicos. O formato de cada mensagem está num
+  \item \textbf{O MQTT é o contrato.} O painel, os bancos, o notificador e, no futuro, a
+        nuvem consomem os mesmos tópicos. O formato de cada mensagem está num
         documento único do projeto (\code{docs/protocolo.md}) e, em C, num componente
         compartilhado pelas duas placas (\code{protocol}).
   \item \textbf{Funciona sem internet.} Rede local, broker local e hora por NTP. Só o

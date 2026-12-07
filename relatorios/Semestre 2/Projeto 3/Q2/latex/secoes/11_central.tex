@@ -20,6 +20,8 @@ Telegraf & assina \code{idoso/\#} e grava cada mensagem no InfluxDB, com o site,
 InfluxDB & banco de séries temporais, com retenção de 30 dias \\
 Grafana & painel ``Quartos'', com seletor de quarto; o painel é versionado em JSON no repositório. Além do administrador, um usuário só de leitura é criado a cada subida da central, para mostrar o painel sem dar acesso de edição \\
 Notificador & programa em Python que assina \code{idoso/+/+/alerta} e envia cada alerta ao Telegram do cuidador \\
+PostgreSQL e API & banco relacional com o cadastro e os alertas, e a API REST que é a única porta de escrita dele (Seção~\ref{sec:banco}) \\
+Ponte & programa em Python que assina os alertas e os estados dos sensores e os entrega à API \\
 \midrule
 Simulador & programa em Python que faz o papel de um hub, para testar a central sem hardware \\
 \code{demo\_pulseira.py} & demonstração da pulseira com uma placa só, pela USB (Seção~\ref{sec:demo}) \\

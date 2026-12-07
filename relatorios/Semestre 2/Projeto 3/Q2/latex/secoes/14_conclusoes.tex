@@ -30,6 +30,7 @@ Interface sem fio e contrato MQTT & funcionando entre duas placas (pulseira $\to
 Detecção de queda embarcada & modelo no firmware, com paridade C $\times$ Python; provisório até os dados do pulso \\
 Regras e alertas no hub & prontas e testadas no computador \\
 Histórico, painel e notificação & funcionando com o simulador e com o hub real, numa DevKit; o alerta chega ao celular em 1,43\,s \\
+Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por uma ponte; painel de alertas e atendimentos; ensaiado ponta a ponta com o simulador, inclusive com a API e a ponte paradas \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -57,6 +58,6 @@ Histórico, painel e notificação & funcionando com o simulador e com o hub rea
         o módulo ESP32-S3 soldado no lugar da DevKit, ela também reduz o custo
         (Seção~\ref{sec:custo}).
   \item Na central: um servidor NTP local, para a ILPI funcionar sem internet; um painel para
-        a telemetria da pulseira; e um banco relacional (PostgreSQL) com residentes,
-        dispositivos, cuidadores e o ciclo de vida dos alertas.
+        a telemetria da pulseira; e, no banco relacional, o estado ``reconhecido'' do alerta
+        e o registro de cada mudança de estado (Seção~\ref{sec:banco}).
 \end{enumerate}

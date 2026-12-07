@@ -139,7 +139,9 @@ Tudo está no repositório do projeto:
 \begin{center}
 \url{https://github.com/HenriqueSantiagoUSP/Projeto-2.2}
 \end{center}
-Os comandos abaixo partem da raiz dele.
+O banco relacional vem de outro repositório do grupo, como submódulo; por isso, clone com
+\code{git clone --recursive} (ou rode \code{git submodule update --init} depois). Os comandos
+abaixo partem da raiz do repositório.
 
 \paragraph{Firmware} (ESP-IDF 6.0.1, alvo \code{esp32s3}). Os comandos rodam na pasta da
 placa: \code{firmware/room} para o hub e \code{firmware/gadget} para a pulseira.
@@ -175,10 +177,13 @@ sh firmware/hwtest/components/hwtest_checks/test_host/run_tests.sh
 \begin{lstlisting}
 cd interface
 copy .env.example .env     # e troque as senhas
-docker compose up -d       # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador
+docker compose up -d       # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador,
+                           # PostgreSQL, API (127.0.0.1:5001) e a ponte
 python simulador.py --host <IP da máquina> --senha <senha do hub>
 python -m unittest discover -s notificador
 python -m unittest discover -s grafana
+python -m unittest discover -s ponte
+python -m unittest discover -s banco_central
 python -m unittest test_demo_pulseira
 \end{lstlisting}
 

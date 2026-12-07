@@ -1,0 +1,200 @@
+%======================================================================
+\section{Banco de dados relacional e interface}\label{sec:banco}
+%======================================================================
+O InfluxDB guarda as séries que os painéis desenham, por 30 dias. O cuidado com o residente
+pede mais do que isso: quem mora em cada quarto, de quem é cada pulseira, quais alertas estão
+em aberto e quem atendeu cada um. Essas informações se relacionam e não podem expirar, então
+ficam num \textbf{banco relacional} (PostgreSQL), ao lado do InfluxDB.
+
+O banco foi desenvolvido na disciplina de Fundamentos de Software e Arquitetura, num
+repositório próprio do grupo, que entra no repositório do projeto como submódulo
+(\code{interface/banco}). Lá, controladores simulados faziam o papel dos hubs. Aqui, o banco foi
+ligado ao sistema: os alertas e as leituras vêm do MQTT, pela ponte da Seção~\ref{sec:ponte},
+e o cuidador acompanha e encerra os alertas.
+
+\subsection{Modelo de dados}
+
+São nove tabelas (Tabela~\ref{tab:banco_tabelas} e Figura~\ref{fig:mer}). As regras ficam no
+próprio banco, e não só no código:
+\begin{itemize}
+  \item \code{CHECK} com os tipos e os estados do protocolo do projeto: tipos de sensor e de
+        alerta, estados de porta, presença e alerta;
+  \item \code{UNIQUE} nas chaves naturais, que são o endereçamento dos tópicos MQTT: o
+        \code{site} da ILPI, o código do quarto dentro dela e o sensor por quarto, tipo e lugar;
+  \item no máximo uma estadia aberta por residente (índice único parcial) e um alerta por
+        quarto e identificador do hub;
+  \item instantes em \code{TIMESTAMPTZ}, gravados em UTC.
+\end{itemize}
+
+\begin{table}[H]
+\centering
+\caption{Tabelas do banco relacional.}
+\label{tab:banco_tabelas}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.0cm}@{}}
+\toprule
+Tabela & Guarda \\
+\midrule
+\code{ilpi} & a instituição; o \code{site} é o mesmo identificador dos tópicos (\code{butanta}) \\
+\code{quarto} & o código do quarto (o do tópico, \code{quarto101}) e a capacidade \\
+\code{sensor} & os sensores de cada quarto: tipo, lugar (\code{quarto}, \code{banheiro}) e modelo \\
+\code{idoso} & o residente e o quarto atual \\
+\code{historico\_quarto} & as estadias de cada residente, com as datas de entrada e de saída \\
+\code{pulseira} & o identificador da pulseira (3 últimos bytes do MAC) e o dono \\
+\code{cuidador} & os cuidadores de cada ILPI, com o identificador do Telegram \\
+\code{leitura} & o estado de uma porta ou da presença, ou a temperatura, com o instante \\
+\code{alerta} & tipo, estado, início, fim e detalhe; o residente, a pulseira e o cuidador que atendeu \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+% O MER é gerado no submódulo a partir do DDL (interface/banco/relatorio/gerar_mer.py): não diverge do esquema.
+\IfFileExists{../../../../../interface/banco/relatorio/mer_postgres.tex}{%
+  \resizebox{\linewidth}{!}{\input{../../../../../interface/banco/relatorio/mer_postgres.tex}}}{%
+  \fbox{\parbox{0.8\linewidth}{\centering MER: rode \code{git submodule update --init} na raiz do
+  repositório e compile de novo.}}}
+\caption{Modelo entidade-relacionamento do banco relacional, gerado do DDL. PK: chave primária;
+FK: chave estrangeira; UK e U1: únicos; N: aceita nulo.}
+\label{fig:mer}
+\end{figure}
+
+\subsection{API REST}
+
+Nenhum serviço grava direto no PostgreSQL: a única porta de escrita é uma API REST em Flask
+(Tabela~\ref{tab:banco_rotas}). Toda requisição leva uma chave no cabeçalho
+\code{X-API-Key}, e cada chave tem um papel. A de \textbf{administração} pode tudo. A do
+\textbf{controlador} só envia leituras e alertas, e é a que a ponte usa. A de \textbf{consulta}
+só lê. Sem chave, ou com uma chave errada, a resposta é 401; com uma chave válida fora do
+papel, 403. A ingestão é idempotente: um reenvio devolve 200 sem duplicar, e o encerramento
+de um alerta atualiza o mesmo registro. O residente do alerta é deduzido pela API: o dono da
+pulseira ou, se não houver pulseira, o único ocupante do quarto.
+
+\begin{table}[H]
+\centering
+\caption{Rotas principais da API do banco relacional.}
+\label{tab:banco_rotas}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.4cm}l@{}}
+\toprule
+Rota & Finalidade & Papel \\
+\midrule
+\code{POST /leituras}, \code{POST /alertas} & ingestão, idempotente; o alerta é criado no aviso e atualizado no encerramento & controlador \\
+\code{GET /alertas}, \code{GET /leituras} & consulta, com filtros & consulta \\
+\code{GET}, \code{POST}, \code{PUT}, \code{DELETE} de \code{/ilpis}, \code{/quartos}, \code{/sensores}, \code{/idosos}, \code{/pulseiras}, \code{/cuidadores} & cadastro; a transferência de quarto mantém o histórico & administração \\
+\code{POST /alertas/<id>/resolucao} & um cuidador da mesma ILPI encerra o alerta & administração \\
+\code{GET /relatorios/}: \code{alertas-ativos}, \code{atendimentos}, \code{temperatura} & alertas em aberto; atendimentos e tempo médio por cuidador; temperatura por quarto & consulta \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ponte do MQTT para a API}\label{sec:ponte}
+
+A ponte é um programa em Python que assina os alertas e os estados dos sensores de todos os
+quartos e os entrega à API (Figura~\ref{fig:banco_fluxo}). Ela reaproveita o controlador
+simulado da disciplina de Fundamentos, com o MQTT no lugar da simulação:
+\begin{itemize}
+  \item cada mensagem vira uma linha num SQLite do quarto (fila de envio) e é enviada com o
+        HTTPie;
+  \item se a API cai, a ponte guarda e tenta de novo depois de 10, 20, 40\,s, até 300\,s;
+  \item se a própria ponte cai, o broker guarda os alertas para ela (sessão persistente, QoS 1);
+  \item uma leitura repetida (a mesma mensagem entregue duas vezes, ou uma retida reenviada na
+        reconexão) não é gravada de novo.
+\end{itemize}
+
+A mensagem de encerramento de um alerta traz só a hora do fim, mas a API pede também o
+início. A fila do quarto guarda o início do aviso ativo e o reenvia no encerramento. O
+\code{detalhe} vai como JSON em texto, de onde o painel tira a P(queda). A pulseira real do
+protótipo é cadastrada a cada subida da central, por um serviço que a entrega a um residente
+do quarto do hub.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{diagramas/banco_fluxo}}
+\caption{Banco relacional na central: a ponte leva o MQTT à API, o Grafana lê o PostgreSQL e o
+cuidador encerra os alertas pela API.}
+\label{fig:banco_fluxo}
+\end{figure}
+
+\subsection{Interface: painel de alertas e atendimentos}
+
+A interface é um segundo painel no Grafana, ``Alertas e atendimentos'', que lê o PostgreSQL
+com um usuário só de leitura (Figura~\ref{fig:grafana_alertas}). Ele mostra:
+\begin{itemize}
+  \item quantos alertas estão em aberto, quantos foram atendidos por um cuidador no período, o
+        tempo médio de atendimento e quantas quedas o residente cancelou;
+  \item a tabela dos alertas em aberto, com o quarto, o residente, há quantos minutos e a
+        P(queda);
+  \item o desfecho dos alertas do período por tipo: em aberto, resolvido pelo hub, cancelado
+        pelo residente ou atendido por um cuidador;
+  \item os atendimentos por cuidador, com o tempo médio.
+\end{itemize}
+O cuidador encerra o alerta pela API, e o painel mostra o atendimento. O usuário
+\code{visitante} do Grafana vê o painel, mas não altera nada.
+
+% Captura: imagens/grafana_alertas (.png ou .jpg).
+\begin{figure}[H]
+\centering
+\fotoouespaco{grafana_alertas}{\linewidth}{captura do painel ``Alertas e atendimentos'' do Grafana}
+\caption{Painel ``Alertas e atendimentos'', com as duas rodadas do simulador de 07/12/2026 (dois
+quartos).}
+\label{fig:grafana_alertas}
+\end{figure}
+
+\subsection{Resultados}
+
+Em 07/12/2026, com a central em Docker, o simulador publicou no MQTT, no papel do hub, uma
+rodada com os principais tipos de alerta, e a ponte os levou ao banco
+(Tabela~\ref{tab:banco_resultados}):
+\begin{itemize}
+  \item uma queda cancelada pelo residente;
+  \item uma queda e um pedido de ajuda que ficaram em aberto, para um cuidador;
+  \item saída noturna, banheiro prolongado e temperatura alta, resolvidos depois pelo hub;
+  \item a pulseira sem sinal e a volta dela.
+\end{itemize}
+
+Os sete alertas chegaram ao PostgreSQL com o estado, o início e o fim certos, cerca de 2\,s depois
+de publicados (contados em segundos inteiros). Os alertas da pulseira chegaram com o residente,
+deduzido pela pulseira. Os do quarto ficaram sem residente, porque o quarto é duplo, e a API não
+adivinha quem foi.
+
+\begin{table}[H]
+\centering
+\caption{Ensaio do banco relacional com a central em Docker e o simulador (07/12/2026).}
+\label{tab:banco_resultados}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{10.2cm}@{}}
+\toprule
+Ensaio & Resultado \\
+\midrule
+Rodada normal & 7 de 7 alertas no banco, com estado, início, fim e residente certos; cerca de 2\,s da publicação à gravação; nenhuma rejeição \\
+API parada por $\sim$45\,s & a ponte guardou 8 itens e tentou de novo depois de 10, 20 e 40\,s; todos entregues na volta, sem duplicata \\
+Ponte parada & os 3 alertas publicados no intervalo chegaram quando ela voltou (sessão persistente) \\
+Conferência & a fila da ponte e o PostgreSQL com os mesmos 11 alertas e 21 leituras, todos confirmados \\
+Atendimento & 3 alertas encerrados por dois cuidadores pela API; encerrar de novo dá 409, e com a chave de consulta, 403; o relatório de atendimentos deu 3,1 e 3,7\,min em média \\
+Painel & as 8 consultas rodaram no Grafana; o \code{visitante} vê o painel e não consegue apagar a fonte de dados (403) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Uma segunda rodada, com os dois quartos ao mesmo tempo, cada um com a pulseira do seu
+residente, completou os dados do painel (Figura~\ref{fig:grafana_alertas}): 15 mensagens de
+alerta, nenhuma rejeitada, e mais dois atendimentos, cada um de um cuidador. No mesmo ensaio, o
+notificador mandou os alertas ao Telegram e o Telegraf os gravou no InfluxDB, como antes: a ponte
+é só mais um consumidor do MQTT. A lógica da ponte e o cadastro da pulseira
+real têm 19 testes no computador, que pegaram os erros plantados. A API e os bancos têm os
+testes do repositório de Fundamentos.
+
+Ainda não foi registrada uma queda da pulseira real chegando ao banco. A pulseira está
+cadastrada e vinculada a um residente do quarto do hub, então o caminho é o mesmo do
+simulador.
+
+O que dá para melhorar no banco:
+\begin{itemize}
+  \item o estado ``reconhecido'' (o cuidador viu e está a caminho) e o registro de cada
+        mudança de estado;
+  \item o dia do histórico em hora local, e não em UTC;
+  \item o estado do hub e da pulseira, que hoje fica só no InfluxDB;
+  \item o \code{detalhe} em \code{JSONB}.
+\end{itemize}

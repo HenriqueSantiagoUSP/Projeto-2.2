@@ -39,6 +39,7 @@ Mapa de pinos, chaves e MAC & pino repetido ou proibido e MAC mal escrito fazem 
 Modelo de queda & validação por pessoa na SisFall; paridade C $\times$ Python \\
 Central & os 5 serviços sobem; o broker recusa conexão anônima e senha errada; o simulador publicou estados e alertas, o InfluxDB gravou, as consultas do painel rodaram e o notificador formatou cada episódio \\
 Notificação no celular & três quedas do simulador chegaram pelo bot do Telegram; 1,43\,s do envio à notificação (meta: 5\,s) \\
+Banco relacional & ponta a ponta com o simulador: os alertas no PostgreSQL em $\sim$2\,s, sem perda com a API ou a ponte paradas; atendimento pela API e painel (Seção~\ref{sec:banco}) \\
 Duas placas por ESP-NOW & hub no Wi-Fi e no broker; pulseira achou o canal do hub; heartbeats no InfluxDB; \code{offline} em 91\,s (abaixo) \\
 Notificador e demonstração & 22 e 26 testes automáticos \\
 PCB v1 & \ercViolacoes{} violações de ERC e \drcErros{} erros de DRC; encaixe e ordem dos pinos no teste no papel 1:1 \\
