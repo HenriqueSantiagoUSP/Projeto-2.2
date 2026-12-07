@@ -1,5 +1,5 @@
 # Central of the monitoring system (docs/arquitetura.md, section Central):
-# broker, history, dashboards and Telegram notifications.
+# broker, history, dashboards, Telegram notifications and the relational database (with its API and bridge).
 #
 #   copy .env.example .env      (then change the passwords)
 #   docker compose up -d
@@ -20,6 +20,7 @@ services:
       MQTT_TELEGRAF_PASSWORD: ${MQTT_TELEGRAF_PASSWORD:?set it in .env}
       MQTT_NOTIFICADOR_PASSWORD: ${MQTT_NOTIFICADOR_PASSWORD:?set it in .env}
       MQTT_PAINEL_PASSWORD: ${MQTT_PAINEL_PASSWORD:?set it in .env}
+      MQTT_PONTE_PASSWORD: ${MQTT_PONTE_PASSWORD:?set it in .env}
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
       - ./mosquitto/acl:/mosquitto/config/acl:ro
@@ -58,7 +59,7 @@ services:
   grafana:
     image: grafana/grafana:11.3.0
     restart: unless-stopped
-    depends_on: [influxdb]
+    depends_on: [influxdb, postgres]
     ports:
       - "3000:3000"
     environment:
@@ -68,6 +69,8 @@ services:
       INFLUX_TOKEN: ${INFLUX_TOKEN}
       INFLUX_ORG: ${INFLUX_ORG:-ilpi}
       INFLUX_BUCKET: ${INFLUX_BUCKET:-monitoramento}
+      POSTGRES_DB: ${POSTGRES_DB:-ilpi}
+      GRAFANA_PG_PASSWORD: ${GRAFANA_PG_PASSWORD:?set it in .env}
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
@@ -99,7 +102,93 @@ services:
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
       TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
 
+  # ---------------------------------------------------------------------------------------------------------------
+  # Relational database: residents, rooms, wearables, caregivers and the alert life cycle (docs/arquitetura.md).
+  # The API and the schema come from interface/banco, a git submodule (the group's Fundamentos de Software work);
+  # the bridge feeds it from MQTT. Clone the project with --recursive, or: git submodule update --init
+  # ---------------------------------------------------------------------------------------------------------------
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ilpi}
+      POSTGRES_USER: ${POSTGRES_USER:-ilpi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+      GRAFANA_PG_PASSWORD: ${GRAFANA_PG_PASSWORD:?set it in .env}   # read by 02_leitura_grafana.sh
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./banco/sql/api_postgres.sql:/docker-entrypoint-initdb.d/01_api_postgres.sql:ro
+      - ./banco_central/02_leitura_grafana.sh:/docker-entrypoint-initdb.d/02_leitura_grafana.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # REST API in front of the database (banco/docs/api.md). Each key has a role: administration (everything),
+  # controller (only POST /leituras and /alertas, used by the bridge), query (only GET).
+  api:
+    build: ./banco/api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:5001:5000"     # 5001 on the host: the softwere repository's own compose uses 5000
+    environment:
+      API_KEY: ${API_KEY:?set it in .env}
+      API_KEY_CONTROLADOR: ${API_KEY_CONTROLADOR:-}
+      API_KEY_CONSULTA: ${API_KEY_CONSULTA:-}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-ilpi}
+      POSTGRES_USER: ${POSTGRES_USER:-ilpi}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/saude', timeout=3)"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  # One-shot, like grafana-visitante: registers the prototype's real wearable and gives it to a resident of the
+  # hub's room, so a real fall reaches the database with the right resident (banco_central/cadastro.py).
+  banco-cadastro:
+    image: python:3.12-slim
+    restart: "no"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_URL: http://api:5000
+      API_KEY: ${API_KEY:?set it in .env}
+      PULSEIRA_REAL: ${PULSEIRA_REAL:-}
+    volumes:
+      - ./banco_central/cadastro.py:/cadastro.py:ro
+    command: ["python", "-u", "/cadastro.py"]
+
+  # MQTT -> API bridge (ponte/ponte.py): the submodule's controller with MQTT in place of the simulation. A SQLite
+  # per room keeps what the API has not confirmed yet.
+  ponte:
+    build:
+      context: .
+      dockerfile: ponte/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      mosquitto:
+        condition: service_started
+      api:
+        condition: service_healthy
+    environment:
+      MQTT_HOST: mosquitto
+      MQTT_PASSWORD: ${MQTT_PONTE_PASSWORD:?set it in .env}
+      API_URL: http://api:5000
+      API_KEY: ${API_KEY_CONTROLADOR:-${API_KEY}}
+    volumes:
+      - ponte-data:/data
+
 volumes:
   mosquitto-data:
   influxdb-data:
   grafana-data:
+  postgres-data:
+  ponte-data:

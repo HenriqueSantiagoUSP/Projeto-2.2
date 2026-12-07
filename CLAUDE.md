@@ -31,7 +31,8 @@ futuro, nuvem.
 | `firmware/gadget/` | pulseira (ESP-IDF) |
 | `firmware/hwtest/` | teste de hardware da PCB (ESP-IDF): um binário que lê todas as peças da placa (hub e pulseira) e mostra na serial se cada uma funciona |
 | `firmware/common/` | componentes das duas placas: `pcb` (mapa de pinos da PCB única), `protocol` (contrato em C), `report` (quando publicar uma leitura periódica: envio por mudança), `rtos_util` (prioridades e núcleos), `sys_events` (event group), `net`, `mqtt_link`, `can`, `indicators` (LED; buzzer opcional, ausente na PCB atual) |
-| `interface/` | central em Docker Compose (Mosquitto, Telegraf, InfluxDB, Grafana, notificador) + `simulador.py`; `legado/` = demonstração de 18/09, só histórico |
+| `interface/` | central em Docker Compose (Mosquitto, Telegraf, InfluxDB, Grafana, notificador, PostgreSQL + API + ponte) + `simulador.py`; `legado/` = demonstração de 18/09, só histórico |
+| `interface/banco/` | **submódulo git**: o banco relacional (PostgreSQL, API Flask, controlador simulado) do trabalho de Fundamentos de Software, em repositório próprio. Não edite por aqui: mude lá e atualize o ponteiro |
 | `modelo/` | modelos de detecção de queda desenvolvidos no PC (Python 3.12 via `uv`): pipeline, atributos, AR, templates, DTW, classificadores, CNN, avaliação por pessoa; `resultados/resumo.md` tem os números |
 | `dados/` | SisFall e ensaios próprios (fora do git); só `dados/README.md` é versionado e descreve o conjunto |
 | `hardware/` | esquemáticos, PCB, mapa de pinos e conflitos conhecidos |
@@ -192,17 +193,28 @@ Pegadinhas dos firmwares:
 ## Central
 
 ```
+git submodule update --init  # uma vez por clone (ou clone com --recursive): traz interface/banco
 cd interface
 copy .env.example .env       # e troque as senhas
-docker compose up -d         # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador
+docker compose up -d         # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador, PostgreSQL, API (:5001), ponte
 python simulador.py --host <IP da máquina> --senha <MQTT_HUB_PASSWORD>
 python -m unittest discover -s notificador
 python -m unittest discover -s grafana          # visitante.py: o usuário de leitura do Grafana
+python -m unittest discover -s ponte            # ponte MQTT → API (precisa do submódulo e do Faker)
+python -m unittest discover -s banco_central    # cadastro.py: a pulseira real no banco
 python -m unittest test_demo_pulseira       # demo_pulseira.py (requirements-demo.txt para rodar a janela)
 ```
 
-Usuários do broker: `hub`, `pulseira` (MQTT opcional da pulseira), `telegraf`, `notificador`, `painel`; a ACL
-fica em `interface/mosquitto/acl` e as senhas no `.env`.
+Usuários do broker: `hub`, `pulseira` (MQTT opcional da pulseira), `telegraf`, `notificador`, `painel`, `ponte`; a
+ACL fica em `interface/mosquitto/acl` e as senhas no `.env`.
+
+**Banco relacional:** o PostgreSQL e a API vêm do submódulo `interface/banco` (contrato em
+`interface/banco/docs/api.md`, esquema em `interface/banco/sql/`). A ponte (`interface/ponte/ponte.py`) reaproveita
+o controlador do submódulo (`hub/banco_local.py`, `hub/envio.py`): um SQLite por quarto como fila, envio por
+HTTPie. A API fica em `127.0.0.1:5001` (o compose do repositório de Fundamentos usa a 5000), com chave por papel
+(`API_KEY` administração, `API_KEY_CONTROLADOR` só envia, `API_KEY_CONSULTA` só lê). O Grafana lê o PostgreSQL com o
+papel `grafana_leitura` (só `SELECT`). O repositório de Fundamentos tem regras próprias e não deve ser alterado a
+partir daqui.
 
 No Grafana, além do admin, o usuário de leitura `visitante` (senha `visitante`, papel Viewer) é criado ou
 atualizado a cada `docker compose up` pelo serviço `grafana-visitante`, que termina em seguida

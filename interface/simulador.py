@@ -16,7 +16,7 @@ Uso
     pip install paho-mqtt                                   # uma única vez
     python simulador.py --senha <MQTT_HUB_PASSWORD do .env>
     python simulador.py --senha ... --intervalo-temp 5      # demonstração mais dinâmica
-    python simulador.py --senha ... --quarto quarto102      # um segundo quarto
+    python simulador.py --senha ... --quarto quarto102 --pulseira d4e5f6   # um segundo quarto, com a pulseira dele
 
 Comandos (digite e tecle ENTER)
 -------------------------------
@@ -52,7 +52,7 @@ ENVIO_MAX_S = 300            # s — ...ou a cada 5 min, como sinal de vida (doc
 PORTA_INTERVALO = (20, 60)   # s — uma porta muda de estado em intervalos aleatórios nesta faixa
 PRESENCA_INTERVALO = (8, 30) # s — idem para a presença
 PORTAS = ("quarto", "banheiro")
-PULSEIRA = "a1b2c3"          # id = 3 últimos bytes do MAC da pulseira
+PULSEIRA = "a1b2c3"          # padrão de --pulseira: id = 3 últimos bytes do MAC da pulseira
 
 CONFIG_PADRAO = {
     "noite": {"inicio": "22:00", "fim": "06:00"},
@@ -71,6 +71,13 @@ def agora_ms():
     return int(time.time() * 1000)
 
 
+def pulseira_valida(texto):
+    """--pulseira: 6 hexadecimais minúsculos, como no tópico pulseira/<id> e no banco relacional."""
+    if len(texto) != 6 or any(c not in "0123456789abcdef" for c in texto):
+        raise argparse.ArgumentTypeError("use os 3 últimos bytes do MAC, em hexadecimal minúsculo (ex.: d4e5f6)")
+    return texto
+
+
 def hora():
     return time.strftime("%H:%M:%S")
 
@@ -79,6 +86,7 @@ class Simulador:
     def __init__(self, args):
         self.args = args
         self.base = f"idoso/{args.site}/{args.quarto}"
+        self.pulseira = args.pulseira                     # a pulseira do residente deste quarto
         self.temp = TEMP_INICIAL
         self.temp_enviada = None                          # o último valor publicado, e quando
         self.temp_enviada_em = 0.0
@@ -86,7 +94,10 @@ class Simulador:
         self.presente = False
         self.bateria_mv = 4100
         self.pulseira_mudo = False
-        self.seq_pulseira = 0                             # o seq das mensagens da pulseira nomeia o alerta
+        # O seq das mensagens da pulseira nomeia o alerta (<pulseira>-<seq>). Como no firmware (protocolo.md §3),
+        # começa num valor aleatório a cada execução: duas rodadas não repetem o id de uma queda, que o banco
+        # relacional recusaria como "já existe com outro início".
+        self.seq_pulseira = random.randrange(1 << 16)
         self.ultimo_da_pulseira = None                    # (id, tipo) da última queda ou ajuda ainda ativa
         self.abertos = {}                                 # id -> alerta ativo (exceto os da pulseira)
         self.config = json.loads(json.dumps(CONFIG_PADRAO))
@@ -162,7 +173,7 @@ class Simulador:
         if self.pulseira_mudo:
             return
         self.bateria_mv = max(3300, self.bateria_mv - random.randint(0, 3))
-        self.publicar(f"pulseira/{PULSEIRA}", {
+        self.publicar(f"pulseira/{self.pulseira}", {
             "estado": "online",
             "bateria_mV": self.bateria_mv,
             "rssi": random.randint(-78, -48),
@@ -175,21 +186,21 @@ class Simulador:
         if cmd in ("", "a"):
             # Como na pulseira: o cancelamento vale para o último alerta dela, queda ou ajuda.
             self.seq_pulseira += 1
-            id_ = f"{PULSEIRA}-{self.seq_pulseira}"
+            id_ = f"{self.pulseira}-{self.seq_pulseira}"
             if cmd == "":
                 a2 = round(random.uniform(6.3, 12.0), 2)
                 prob = round(random.uniform(0.75, 1.0), 2)   # acima do limiar do Random Forest (0,73)
                 self.ultimo_da_pulseira = (id_, "queda")
-                self.alerta(id_, "queda", "ativo", f"pulseira/{PULSEIRA}", {"a2": a2, "prob": prob})
+                self.alerta(id_, "queda", "ativo", f"pulseira/{self.pulseira}", {"a2": a2, "prob": prob})
             else:
                 self.ultimo_da_pulseira = (id_, "ajuda")
-                self.alerta(id_, "ajuda", "ativo", f"pulseira/{PULSEIRA}")
+                self.alerta(id_, "ajuda", "ativo", f"pulseira/{self.pulseira}")
         elif cmd == "c":
             if self.ultimo_da_pulseira is None:
                 print("  (nenhuma queda ou pedido de ajuda aberto para cancelar)")
             else:
                 id_, tipo = self.ultimo_da_pulseira
-                self.alerta(id_, tipo, "cancelado", f"pulseira/{PULSEIRA}")
+                self.alerta(id_, tipo, "cancelado", f"pulseira/{self.pulseira}")
                 self.ultimo_da_pulseira = None
         elif cmd in ("s", "b", "t"):
             tipo, origem, detalhe = {
@@ -206,16 +217,16 @@ class Simulador:
             self.abertos.clear()
         elif cmd == "o":
             self.pulseira_mudo = not self.pulseira_mudo
-            id_ = f"pulseira_offline-{PULSEIRA}-{epoch_s}"
-            detalhe = {"pulseira": PULSEIRA, "ultimo_contato_s": 90}
+            id_ = f"pulseira_offline-{self.pulseira}-{epoch_s}"
+            detalhe = {"pulseira": self.pulseira, "ultimo_contato_s": 90}
             if self.pulseira_mudo:
-                self.abertos["offline"] = ("pulseira_offline", f"pulseira/{PULSEIRA}", detalhe)
-                self.publicar(f"pulseira/{PULSEIRA}", {"estado": "offline"})
-                self.alerta(id_, "pulseira_offline", "ativo", f"pulseira/{PULSEIRA}", detalhe)
+                self.abertos["offline"] = ("pulseira_offline", f"pulseira/{self.pulseira}", detalhe)
+                self.publicar(f"pulseira/{self.pulseira}", {"estado": "offline"})
+                self.alerta(id_, "pulseira_offline", "ativo", f"pulseira/{self.pulseira}", detalhe)
                 self.offline_id = id_
             else:
                 self.abertos.pop("offline", None)
-                self.alerta(self.offline_id, "pulseira_offline", "resolvido", f"pulseira/{PULSEIRA}", detalhe)
+                self.alerta(self.offline_id, "pulseira_offline", "resolvido", f"pulseira/{self.pulseira}", detalhe)
                 self.heartbeat()
         elif cmd == "q":
             self.encerrar.set()
@@ -332,6 +343,8 @@ def parse_args():
                    help="senha do usuário hub (padrão: variável MQTT_HUB_PASSWORD)")
     p.add_argument("--site", default="butanta", help="instituição no tópico (padrão: butanta)")
     p.add_argument("--quarto", default="quarto101", help="quarto no tópico (padrão: quarto101)")
+    p.add_argument("--pulseira", default=PULSEIRA, type=pulseira_valida,
+                   help=f"id da pulseira do residente (3 últimos bytes do MAC; padrão: {PULSEIRA})")
     p.add_argument("--intervalo-temp", type=float, default=60.0,
                    help="segundos entre leituras de temperatura (padrão: 60, como o hub); cada uma só é "
                         "publicada se mudou 0,2 °C ou se já faz 5 min")

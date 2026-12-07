@@ -159,8 +159,11 @@ Princípios que definem a ordem:
     - retreinar com os dados do pulso;
     - decidir a atualização do modelo (OTA). Ver [`pendencias.md`](pendencias.md).
 - **Backend + banco relacional:** residentes, quartos, dispositivos, cuidadores, alertas com ciclo de vida
-  (ativo → reconhecido → resolvido) e auditoria. O banco final é **PostgreSQL**. O esquema foi prototipado em SQLite
-  em 2026-11-10, na atividade de Fundamentos de Software (ver [`pendencias.md`](pendencias.md)).
+  (ativo → reconhecido → resolvido) e auditoria.
+  - **Na central desde 2026-12-07:** PostgreSQL + API REST (submódulo `interface/banco`, do trabalho de Fundamentos
+    de Software) e a ponte MQTT → API; o cuidador resolve o alerta pela API, e o Grafana mostra os atendimentos.
+  - **Falta:** o estado "reconhecido" e a auditoria das transições, o estado do hub e da pulseira e as outras
+    melhorias listadas em [`pendencias.md`](pendencias.md) (Central).
 - **Nuvem:** bridge do Mosquitto local para um broker na nuvem com TLS e credenciais por dispositivo. O sistema
   local continua funcionando sem internet.
 - **App ou web do cuidador,** com reconhecimento de alertas.

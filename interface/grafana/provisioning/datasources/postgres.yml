@@ -1,0 +1,18 @@
+# The central's relational database (PostgreSQL) as a Grafana data source, created on start. It logs in with the
+# read-only role grafana_leitura (banco_central/02_leitura_grafana.sh): the dashboards read, only the API writes.
+apiVersion: 1
+
+datasources:
+  - name: PostgreSQL
+    uid: postgres
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: postgres:5432
+    user: grafana_leitura
+    jsonData:
+      database: ${POSTGRES_DB}
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: false
+    secureJsonData:
+      password: ${GRAFANA_PG_PASSWORD}

@@ -11,7 +11,8 @@ está em [`estado.md`](estado.md).
 ```
                 ESP-NOW (criptografado, ACK + reenvio)       MQTT/TCP 1883               ┌─▶ Telegraf ─▶ InfluxDB ─▶ Grafana
 Pulseira ─────────────────────────────────────────▶ Hub ─────────────────────▶ Mosquitto ─┼─▶ notificador ─▶ Telegram
-                                                     │                                    └─▶ (futuro) backend, nuvem
+                                                     │                                    ├─▶ ponte ─▶ API ─▶ PostgreSQL
+                                                     │                                    └─▶ (futuro) nuvem
                                                      └── CAN 250 kbit/s ◀──▶ demais módulos da sala
 ```
 
@@ -32,7 +33,7 @@ simulador (`interface/simulador.py`).
 | MQTT/TCP (hub, serviços) | porta `1883`; `8883` com TLS quando houver nuvem |
 | MQTT/WebSocket (navegador) | porta `9001` |
 | Autenticação | usuário e senha por cliente + ACL por tópico (`interface/mosquitto/acl`); senhas no `interface/.env`, fora do git |
-| Usuários | `hub` (publica tudo do quarto, lê `config/desejada`), `pulseira` (publica só `pulseira/<id>/telemetria`, `pulseira/<id>/mqtt` e `alerta`), `telegraf` (lê tudo), `notificador` (lê `alerta`), `painel` (lê tudo, escreve `config/desejada`) |
+| Usuários | `hub` (publica tudo do quarto, lê `config/desejada`), `pulseira` (publica só `pulseira/<id>/telemetria`, `pulseira/<id>/mqtt` e `alerta`), `telegraf` (lê tudo), `notificador` (lê `alerta`), `painel` (lê tudo, escreve `config/desejada`), `ponte` (lê `alerta`, `porta/<id>`, `presenca` e `temperatura`, para o banco relacional) |
 | Endereço nas placas | `menuconfig` → MQTT (o mesmo menu nas duas); keepalive de 30 s (o Last Will sai até ~45 s após a placa cair) |
 
 ### Hierarquia

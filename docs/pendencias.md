@@ -31,8 +31,18 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       conferidas de novo;
     - as fotos: a PCB montada (Figura 18) e os dois prints do bot (Figura 35). A do serial do ESP-NOW saiu do
       plano por decisão do grupo, e o bloco comentado foi apagado.
-  - **Falta só a revisão do grupo.** Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é
-    a placa 2 em 1, não uma pulseira pronta).
+  - **Avaliação do professor (2026-12-07):** "finalizar o relatório com os resultados e desenvolvimentos do banco
+    de dados e da interface". Feito no mesmo dia: Seção 12 nova ("Banco de dados relacional e interface": modelo
+    com o MER do submódulo, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
+    Tabela 27, as conclusões e o Apêndice D ajustados (80 páginas).
+  - **Falta:**
+    - opcional: refazer o print do painel "Alertas e atendimentos" (Figura 39) com o painel corrigido em
+      2026-12-07 (sem o texto de tabela vazia nas células e sem os zeros nas barras) e trocar
+      `imagens/grafana_alertas.png`;
+    - a revisão do grupo.
+
+    Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é a placa 2 em 1, não uma pulseira
+    pronta).
 - [ ] **Apresentação** (o grupo monta nesta semana, a de 07/12; o prazo e o que ela pede ainda não estão em
   [`relatorios/README.md`](../relatorios/README.md)). Do plano de fechar antes dela os resultados medidos:
   - pronto: o Telegram (1,43 s), os dois prints do bot, a foto da placa montada e o `hwtest` nas duas placas,
@@ -246,23 +256,20 @@ Tudo isto já está no código e compila; falta rodar na placa.
   mais tempo.
 - [ ] **Estado atual do painel com o hub de verdade:** conferir, no ensaio do Q3, que os estados aparecem logo
   depois que o hub conecta e que somem ("sem leitura") quando ele cai. Só foi testado com dados sintéticos.
-- [ ] **Banco relacional da central**, para integrar com a interface. O banco final vai ser PostgreSQL.
-  - **Protótipo:** a atividade de Fundamentos de Software em SQLite (`C:\Users\henri\dev\tarefa python sql`,
-    repositório do grupo) já tem um esquema de 9 tabelas, revisado em 2026-11-10:
-    - tabelas: ilpi, cuidador, quarto, idoso, gadget, sensor, evento_sensor, historico_quarto e alerta;
-    - DAOs, dados do Faker e consultas com JOIN;
-    - o README de lá resume as decisões para levar ao PostgreSQL.
-  - **Decisões já tomadas:**
-    - ids gerados pelo banco, com `RETURNING`;
-    - ids externos em TEXT (MAC, `id` do alerta no MQTT, `site`, código do quarto);
-    - datas em ISO 8601 e instantes em UTC (`DATE`/`TIMESTAMPTZ` no PostgreSQL);
-    - `historico_quarto` em períodos, com no máximo um quarto atual por idoso;
-    - alerta com `estado`, `inicio`, `fim` e o cuidador que atendeu; `UNIQUE(id_quarto, id_mqtt)`.
-  - **Falta decidir:**
-    - o que fica no banco e o que continua só no InfluxDB (proposta: cadastro, alertas e mudanças de estado no
-      banco; séries de 30 s no InfluxDB);
-    - o estado "reconhecido" no ciclo do alerta e a tabela de transições (auditoria);
-    - quem grava: um consumidor MQTT em Python, como o notificador.
+- [ ] **Banco relacional: melhorias** (a integração foi feita em 2026-12-07; ver Concluído). No repositório de
+  Fundamentos (submódulo `interface/banco`), **só depois da entrega de lá em 09/12**, e depois atualizar o ponteiro do
+  submódulo:
+  - `alerta.detalhe` em `JSONB` (hoje `TEXT`; o painel converte com `::jsonb`);
+  - o estado "reconhecido" (o cuidador viu e está indo) e uma tabela de transições (auditoria); hoje "resolvido"
+    mistura "a condição acabou" (hub) e "um cuidador atendeu", separados só pelo `id_cuidador`;
+  - "ocupantes do alerta" e o histórico pelo dia em UTC: entre 21h e 24h em São Paulo, o dia UTC já é o seguinte;
+  - o estado do hub e da pulseira (online/offline, bateria, rssi, atividade), hoje só no InfluxDB;
+  - retenção ou expurgo das leituras no PostgreSQL;
+  - filtro `id_origem` em `GET /alertas` (liga o alerta do banco ao do MQTT e do Telegram);
+  - chave por dispositivo, com revogação; TLS se a API sair da máquina.
+
+  No projeto: a fila de envio da ponte guarda o que já foi enviado para sempre (como o controlador); um expurgo
+  das linhas enviadas antigas evitaria o SQLite crescer sem fim.
 
 ## Dados e avaliação
 
@@ -309,6 +316,29 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 ## Concluído
 
 O mais recente no topo.
+
+- [x] **2026-12-07 — Banco relacional na central** (pedido do professor na avaliação do Q2: os resultados do banco
+  de dados e da interface). O trabalho de Fundamentos de Software (PostgreSQL + API Flask) entrou como submódulo
+  (`interface/banco`); o projeto ganhou a ponte MQTT → API (`interface/ponte`), o cadastro da pulseira real
+  (`banco-cadastro`), o papel só de leitura e o painel "Alertas e atendimentos" no Grafana. Decisões em
+  [`decisoes.md`](decisoes.md), *Banco relacional na central*.
+  - Verificado:
+    - testes no PC: ponte 12 e cadastro 7, com dois erros plantados na ponte pegos;
+    - na central em Docker, com o simulador: os 7 alertas de uma rodada (queda cancelada, queda e ajuda ativas,
+      saída noturna, banheiro, temperatura, pulseira sem sinal) no PostgreSQL com o estado, o início, o fim e o
+      residente certos, ~2 s depois de publicados; nenhuma rejeição;
+    - API parada por ~45 s: a ponte esperou 10, 20 e 40 s e entregou os 8 pendentes na volta; ponte parada: os 3
+      alertas do intervalo chegaram quando ela voltou (sessão persistente); SQLite da ponte igual ao PostgreSQL
+      (11 alertas, 21 leituras, todos enviados);
+    - cuidador: três alertas resolvidos pela API (200), resolver de novo dá 409, com a chave de consulta 403; o
+      relatório de atendimentos com 3,1 e 3,7 min em média;
+    - Grafana: a fonte PostgreSQL com o papel só de leitura ("Database Connection OK"), as 8 consultas do painel
+      rodando pelo próprio Grafana, o `visitante` abre o painel e não apaga a fonte (403);
+    - notificador e Telegraf sem erro no mesmo ensaio;
+    - segunda rodada com os dois quartos ao mesmo tempo, cada um com a sua pulseira (`simulador.py --pulseira`,
+      novo): 15 mensagens de alerta sem rejeição e mais dois atendimentos, para o painel ter os dois quartos.
+  - Não verificado: uma queda da pulseira real, pelo hub, chegando ao banco (a pulseira `471180` está cadastrada e
+    vinculada a um residente do `quarto101`).
 
 - [x] **2026-12-07 — PCB v1 montada e conferida com o `hwtest`.** As duas placas foram soldadas pelo grupo,
   iguais e com todas as peças (foto na Seção 6 do relatório do Q2).

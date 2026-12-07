@@ -13,10 +13,10 @@ decisões em [`decisoes.md`](decisoes.md).
 ## Visão geral
 
 ```
-Pulseira ──ESP-NOW──▶ Hub do quarto ──MQTT──▶ Mosquitto ─┬─▶ Telegraf ─▶ InfluxDB ─▶ Grafana
-(detecta a queda)     (regras de tempo, alertas,          ├─▶ notificador ─▶ Telegram (cuidador)
-                       LED de status)                     └─▶ futuro: backend + banco ─ nuvem via bridge
-                          └── CAN ◀──▶ módulos da sala
+Pulseira ──ESP-NOW──▶ Hub do quarto ──MQTT──▶ Mosquitto ─┬─▶ Telegraf ─▶ InfluxDB ────┐
+(detecta a queda)     (regras de tempo, alertas,          ├─▶ notificador ─▶ Telegram  ├─▶ Grafana
+                       LED de status)                     ├─▶ ponte ─HTTP─▶ API ─▶ PostgreSQL
+                          └── CAN ◀──▶ módulos da sala    └─▶ futuro: nuvem via bridge
 ```
 
 Princípios:
@@ -220,18 +220,30 @@ Wearable, mais os menus comuns Network (Wi-Fi), MQTT e CAN bus (TWAI) quando os 
 
 | Peça | Função |
 |---|---|
-| Mosquitto | broker com usuário/senha e ACL (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`) |
+| Mosquitto | broker com usuário/senha e ACL (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`, `ponte`) |
 | Telegraf | grava todos os tópicos MQTT no InfluxDB, sem código. Cada mensagem vira um ponto, por isso o hub só publica o que mudou ([`protocolo.md`](protocolo.md) §1, *Envio por mudança*) |
 | InfluxDB | séries temporais, retenção de 30 dias |
-| Grafana | painel "Quartos", com seletor de quarto: estado atual (só o que chegou na conexão atual do hub), histórico e alertas; versionado em JSON. Usuário de leitura `visitante`, criado a cada `up` pelo serviço `grafana-visitante` |
+| Grafana | painel "Quartos" (InfluxDB), com seletor de quarto: estado atual (só o que chegou na conexão atual do hub), histórico e alertas. Painel "Alertas e atendimentos" (PostgreSQL): alertas em aberto, desfecho, atendimentos por cuidador. Os dois versionados em JSON. Usuário de leitura `visitante`, criado a cada `up` pelo serviço `grafana-visitante` |
 | Notificador (Python) | assina `idoso/+/+/alerta` e envia ao Telegram do cuidador |
+| PostgreSQL | **banco relacional**: ILPIs, quartos, sensores, residentes e histórico de quarto, pulseiras, cuidadores, leituras e alertas com o ciclo de vida (ativo → resolvido pelo hub, cancelado pelo residente ou atendido por um cuidador). Esquema em `interface/banco/sql/api_postgres.sql` |
+| API REST (Flask) | a única porta de escrita do PostgreSQL: ingestão idempotente, cadastro, resolução de alertas por cuidador, relatórios. Chave por papel (administração, controlador, consulta). Contrato em `interface/banco/docs/api.md` |
+| Ponte (Python) | assina os alertas e os estados dos sensores e os entrega à API: um SQLite por quarto como fila de envio, envio com HTTPie e espera crescente se a API cair. É o controlador do submódulo com o MQTT no lugar da simulação |
 | Simulador (Python) | faz o papel de um hub, para testar a central sem hardware |
+
+O PostgreSQL, a API e o esquema vêm do **submódulo `interface/banco`**: o trabalho do grupo em Fundamentos de
+Software e Arquitetura (repositório próprio), que desenhou o banco relacional deste sistema. O projeto acrescenta a
+ponte, o cadastro da pulseira real (`banco-cadastro`) e o painel. O **InfluxDB** fica com as séries que os painéis
+desenham (30 dias); o **PostgreSQL** fica com o cadastro, os alertas e quem os atendeu, que precisam de relações e
+não expiram. As leituras de estado vão aos dois: no relacional, elas servem aos relatórios da API (temperatura por
+quarto, últimas leituras), e o envio por mudança mantém o volume pequeno. Decisões em
+[`decisoes.md`](decisoes.md), *Banco relacional na central*.
 
 Ainda falta um servidor NTP local, para os hubs terem hora quando a ILPI estiver sem internet. A demonstração
 de 18/09 (painel HTML e formato antigo) fica em `interface/legado/`, só como histórico.
 
 **Futuro** ([roadmap](roadmap.md)):
-- backend + PostgreSQL: residentes, quartos, dispositivos, cuidadores e alertas com ciclo de vida;
+- no banco relacional: o estado "reconhecido" do alerta (o cuidador viu e está indo) e a auditoria das
+  transições; o estado do hub e da pulseira; `detalhe` em JSONB (ver [`pendencias.md`](pendencias.md), Central);
 - nuvem via bridge do Mosquitto com TLS;
 - app ou web do cuidador;
 - OTA;

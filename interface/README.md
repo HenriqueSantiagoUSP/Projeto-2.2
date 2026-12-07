@@ -15,8 +15,11 @@ hubs (ou simulador.py) ──MQTT 1883──▶ Mosquitto ─┬─▶ Telegraf 
 | Mosquitto | `mosquitto/` | broker com usuário e senha por cliente e ACL por tópico |
 | Telegraf | `telegraf/telegraf.conf` | grava todos os tópicos `idoso/#` no InfluxDB, sem código |
 | InfluxDB | (`docker-compose.yml`) | séries temporais, retenção de 30 dias |
-| Grafana | `grafana/` | painel "Quartos": estado atual e histórico, com seletor de quarto |
+| Grafana | `grafana/` | painel "Quartos" (InfluxDB): estado atual e histórico, com seletor de quarto; painel "Alertas e atendimentos" (PostgreSQL) |
 | Notificador | `notificador/` | assina `idoso/+/+/alerta` e envia ao Telegram |
+| PostgreSQL + API | `banco/` (submódulo git) | banco relacional (residentes, quartos, pulseiras, cuidadores, leituras, alertas e atendimento) e a API REST em Flask que é a única porta de escrita dele (seção 8) |
+| Ponte | `ponte/` | assina os alertas e os estados dos sensores e os entrega à API, com fila em SQLite (seção 8) |
+| Cadastro | `banco_central/` | papel só de leitura do Grafana no PostgreSQL; cadastro da pulseira real (`banco-cadastro`) |
 | Simulador | `simulador.py` | faz o papel de um hub, para testar sem hardware |
 | Demonstração | `demo_pulseira.py` | uma placa só pela USB: o modelo de queda ao vivo e, opcionalmente, no papel do hub (seção 2) |
 | Legado | `legado/` | a demonstração de 18/09/2026 (painel HTML, formato antigo), só como histórico |
@@ -26,10 +29,11 @@ hubs (ou simulador.py) ──MQTT 1883──▶ Mosquitto ─┬─▶ Telegraf 
 Requer Docker (Docker Desktop no Windows; no Raspberry Pi, `docker` + `docker compose`).
 
 ```powershell
+git submodule update --init # uma vez por clone (ou clone com --recursive): traz interface/banco
 cd interface
-copy .env.example .env      # depois troque TODAS as senhas no .env
-docker compose up -d
-docker compose ps           # os 5 serviços devem aparecer "running" (o grafana-visitante roda e termina)
+copy .env.example .env      # depois troque TODAS as senhas e chaves no .env
+docker compose up -d        # na primeira vez, constrói as imagens da API e da ponte
+docker compose ps           # 8 serviços "running" (o grafana-visitante e o banco-cadastro rodam e terminam)
 ```
 
 | Endereço | O quê |
@@ -38,8 +42,9 @@ docker compose ps           # os 5 serviços devem aparecer "running" (o grafana
 | `localhost:9001` | MQTT sobre WebSocket |
 | http://localhost:3000 | Grafana (admin: `GRAFANA_ADMIN_*` do `.env`; só leitura: `visitante` / `visitante`, ou `GRAFANA_VISITANTE_*`) |
 | http://localhost:8086 | InfluxDB (usuário e senha `INFLUX_ADMIN_*` do `.env`) |
+| http://127.0.0.1:5001 | API do banco relacional (cabeçalho `X-API-Key`; seção 8). Só na própria máquina |
 
-Os usuários do broker são fixos (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`), porque o arquivo
+Os usuários do broker são fixos (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`, `ponte`), porque o arquivo
 `mosquitto/acl` se refere a eles; só as senhas vêm do `.env`. Trocou uma senha? `docker compose restart mosquitto`.
 O usuário `pulseira` só existe para o MQTT opcional da pulseira e só pode publicar a própria telemetria e o alerta.
 
@@ -95,7 +100,8 @@ anda mais depressa):
 | `q` | encerra |
 
 Abra o Grafana (painel **Quartos**) e acompanhe; os alertas aparecem na tabela e nos logs do notificador
-(`docker compose logs -f notificador`). Um segundo quarto: rode outro simulador com `--quarto quarto102`.
+(`docker compose logs -f notificador`). Um segundo quarto: rode outro simulador com `--quarto quarto102 --pulseira d4e5f6` (a pulseira do residente de lá
+no cadastro do banco relacional; sem ela, as quedas do 102 sairiam com a pulseira `a1b2c3`, do 101).
 
 ### Demonstração com uma placa só
 
@@ -219,8 +225,13 @@ No PowerShell 5.1, escape as aspas internas com `\"`.
 ```powershell
 python -m unittest discover -s notificador     # lógica do notificador
 python -m unittest discover -s grafana         # o usuário de leitura (visitante.py), com uma API falsa
+python -m unittest discover -s ponte           # a ponte: mapeamento das mensagens e banco local (precisa do Faker)
+python -m unittest discover -s banco_central   # o cadastro da pulseira real (cadastro.py), com uma API falsa
 python -m unittest test_demo_pulseira          # leitura da serial, filtro e alerta do demo_pulseira.py
 ```
+
+Os testes da API e dos bancos ficam no submódulo (`banco/`, com o `uv`): `cd banco; uv run pytest`
+(instruções em `banco/README.md`).
 
 ## 7. Problemas comuns
 
@@ -235,3 +246,54 @@ python -m unittest test_demo_pulseira          # leitura da serial, filtro e ale
 | Topo do painel em "sem leitura", com o histórico embaixo | o hub está offline: presença, portas, pulseira e temperatura do topo só valem para o que chegou na conexão atual do hub (e a temperatura, nos últimos 15 min) | ligue o hub (ou o simulador); os estados voltam assim que ele conecta, porque ele republica todos ao conectar |
 | Um tópico chega ao broker (`mosquitto_sub` mostra), mas não ao InfluxDB | o consumidor do Telegraf usa sessão persistente: o broker guarda as assinaturas antigas, e o Telegraf não assina os tópicos novos | ao mudar os `topics` de um consumidor no `telegraf.conf`, troque também o `client_id` dele e `docker compose restart telegraf` |
 | Hub não conecta | IP, usuário ou senha errados no `menuconfig`, ou firewall | veja o log do hub e `docker compose logs mosquitto`; libere a porta 1883 |
+| `docker compose up` falha em `banco/api` ("path not found") | o clone não trouxe o submódulo | `git submodule update --init` na raiz do projeto |
+| `docker compose up` reclama de `POSTGRES_PASSWORD`, `API_KEY` ou `MQTT_PONTE_PASSWORD` | `.env` criado antes do banco relacional | acrescente as variáveis do bloco "Relational database" do `.env.example` ao `.env` |
+| A API não sobe: "chaves iguais" no log | duas das `API_KEY*` com o mesmo valor | cada papel precisa de uma chave diferente |
+| Na ponte, `rejeitado (HTTP 400): pulseira não cadastrada` ou `sensor não cadastrado` | o hub publica uma pulseira ou uma porta que o banco não conhece | a pulseira real vai em `PULSEIRA_REAL` no `.env` (e `docker compose up -d` de novo); outras pulseiras e portas, pelo cadastro da API (seção 8) |
+| O painel "Alertas e atendimentos" dá erro de login no PostgreSQL | a `GRAFANA_PG_PASSWORD` mudou depois que o banco foi criado (ela só é aplicada na criação) | `docker compose exec postgres psql -U ilpi -d ilpi -c "ALTER ROLE grafana_leitura PASSWORD '<nova>'"` |
+
+## 8. Banco relacional
+
+O PostgreSQL guarda o que precisa de relações e não pode expirar: as ILPIs, os quartos e seus sensores, os
+residentes e o histórico de quarto de cada um, as pulseiras e seus donos, os cuidadores, as leituras e os
+**alertas, com o ciclo de vida** (ativo → resolvido pelo hub, cancelado pelo residente ou atendido por um
+cuidador). O InfluxDB continua com as séries dos painéis.
+
+```
+hub (MQTT) ─▶ Mosquitto ─▶ ponte ─ SQLite por quarto (fila) ─ HTTPie ─▶ API Flask ─▶ PostgreSQL ◀─ Grafana (só leitura)
+                                                                         ▲
+                                              cuidador (HTTPie, Postman) ┘  POST /alertas/<id>/resolucao
+```
+
+- **O banco e a API** são o trabalho do grupo em Fundamentos de Software e Arquitetura, trazido como submódulo
+  (`banco/`, repositório próprio). O contrato da API está em [`banco/docs/api.md`](banco/docs/api.md), e o
+  esquema em [`banco/sql/api_postgres.sql`](banco/sql/api_postgres.sql). O cadastro inicial (ILPI Butantã, quartos
+  101 e 102 com os sensores do hub, residentes fictícios, cuidadores, a pulseira `a1b2c3` do simulador) é criado
+  pela própria API ao subir.
+- **A ponte** ([`ponte/ponte.py`](ponte/ponte.py)) assina `alerta`, `porta/<id>`, `presenca` e `temperatura` e
+  entrega tudo à API. Se a API cair, ela guarda no SQLite (volume `ponte-data`) e tenta de novo em 10, 20, 40… até
+  300 s; com a ponte parada, o broker guarda os alertas para ela (sessão persistente).
+- **A pulseira real:** ponha o MAC dela em `PULSEIRA_REAL` no `.env` (os 3 últimos bytes, como no tópico
+  `pulseira/<id>`). O serviço `banco-cadastro` a cadastra e a entrega a um residente do `quarto101`.
+- **As chaves** da API têm papéis: `API_KEY` (administração, tudo), `API_KEY_CONTROLADOR` (só envia; a ponte usa)
+  e `API_KEY_CONSULTA` (só lê).
+- **O painel** "Alertas e atendimentos" (pasta Monitoramento do Grafana) lê o PostgreSQL com o papel só de
+  leitura `grafana_leitura`: alertas em aberto, desfecho dos alertas do período e tempo de atendimento por
+  cuidador.
+
+**Exemplos** (o HTTPie já está no contêiner da ponte; da máquina, qualquer cliente HTTP serve). O
+`--ignore-stdin` impede o HTTPie de ler a entrada padrão como corpo, o que trocaria o GET por um POST. Os alertas em
+aberto e os relatórios, com a chave de consulta:
+
+```powershell
+$e = Get-Content .env | ConvertFrom-StringData
+docker compose exec ponte http --ignore-stdin api:5000/relatorios/alertas-ativos "X-API-Key:$($e.API_KEY_CONSULTA)"
+docker compose exec ponte http --ignore-stdin api:5000/relatorios/atendimentos "X-API-Key:$($e.API_KEY_CONSULTA)"
+docker compose exec ponte http --ignore-stdin api:5000/cuidadores id_ilpi==1 "X-API-Key:$($e.API_KEY_CONSULTA)"
+```
+
+Um cuidador atende o alerta 7 (chave de administração):
+
+```powershell
+docker compose exec ponte http --ignore-stdin POST api:5000/alertas/7/resolucao id_cuidador:=2 "X-API-Key:$($e.API_KEY)"
+```

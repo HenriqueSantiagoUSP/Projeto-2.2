@@ -79,6 +79,54 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-07 — banco relacional na central e no relatório (pedido do professor)
+
+- **Pedido:** a avaliação do Q2 pediu os resultados do banco de dados e da interface. O banco relacional estava no
+  repositório do trabalho de Fundamentos de Software (PostgreSQL, API Flask, controladores simulados), sem ligação
+  com o sistema. Avaliado: coerente com o protocolo, bem testado; as melhorias listadas em `pendencias.md` (Central)
+  não bloqueiam a integração. O usuário escolheu submódulo, painel no Grafana e entrega na semana que vem.
+- **Feito:**
+  - submódulo `interface/banco` (commit `ab4fcf2` daquele repositório, sem mudança nele);
+  - **central:** serviços `postgres` (DDL do submódulo + papel `grafana_leitura`), `api` (em `127.0.0.1:5001`, porque
+    o compose de Fundamentos usa a 5000), `ponte` e `banco-cadastro`; usuário `ponte` no broker; variáveis novas no
+    `.env.example` e, com valores aleatórios, no `.env` local; `.dockerignore` para o contexto da ponte;
+  - **ponte** (`interface/ponte/ponte.py`): reaproveita `hub/banco_local.py` e `hub/envio.py` do submódulo; um
+    SQLite por quarto; mapeamento puro testável; deduplicação de leituras repetidas e retidas;
+  - **cadastro** (`interface/banco_central/cadastro.py`): a pulseira real (`PULSEIRA_REAL=471180`) entregue a um
+    residente do `quarto101`;
+  - **Grafana:** fonte PostgreSQL e painel "Alertas e atendimentos" (8 quadros, SQL dos relatórios da API);
+  - **simulador:** o `seq` da pulseira começa aleatório, como no firmware, para duas rodadas não repetirem o `id`
+    da queda;
+  - **docs:** arquitetura, protocolo, decisões, roadmap, `CLAUDE.md`, `interface/README.md` (seção 8),
+    pendências;
+  - **relatório:** Seção 12 nova, diagramas da arquitetura e do fluxo da ponte, resumo, tabela da central,
+    Tabela 27, conclusões, Apêndice D.
+- **Verificado:**
+  - testes no PC: ponte 12 e cadastro 7, todos passando; dois erros plantados na ponte (sem deduplicação; sem
+    tirar a pulseira da `origem`) pegos; testes do submódulo: 125 passaram, e os 64 de integração foram pulados
+    (pedem um PostgreSQL próprio);
+  - central em Docker com o simulador (detalhes em `pendencias.md`, Concluído): rodada normal, API parada, ponte
+    parada, atendimento pela API e painel; o PostgreSQL bateu com a fila da ponte (11 alertas, 21 leituras);
+  - os exemplos HTTPie do `interface/README.md` rodados: sem terminal, o HTTPie leu a entrada padrão e trocou o GET
+    por POST (403 com a chave de consulta); os exemplos ganharam `--ignore-stdin`;
+  - relatório: `pdflatex` duas vezes, 80 páginas, sem erros, sem referência indefinida e sem *overfull*; nenhum
+    parágrafo cortado (as 4 suspeitas do verificador são células de tabela); páginas novas conferidas na imagem.
+- **Segunda rodada, para o painel:** dois simuladores ao mesmo tempo, `quarto101` com a pulseira `a1b2c3` e
+  `quarto102` com a `d4e5f6`. O `simulador.py` ganhou a opção `--pulseira`: com a pulseira fixa, as quedas do 102
+  sairiam com a pulseira do residente do 101. Resultado: 15 mensagens de alerta, nenhuma rejeitada pela ponte; dois
+  atendimentos pela API (a queda do 101 e a ajuda do 102, por dois cuidadores); a última queda do 102 ficou em aberto
+  para a captura. A legenda da Figura 39 e o texto dos resultados citam as duas rodadas.
+- **Captura do painel:** o usuário mandou o print, que entrou como `imagens/grafana_alertas.png` (Figura 39). Ele
+  mostrou três defeitos do painel, corrigidos depois do print:
+  - a mensagem de tabela vazia ("nenhum alerta…") aparecia em cada célula sem valor, porque o Grafana aplica o
+    `noValue` célula a célula; virou um traço;
+  - o gráfico de barras escrevia "0" nos trechos zerados (agora nulos, com `NULLIF`);
+  - o eixo de valores repetia números (0 0 1 1 1…); foi escondido, porque os números já vão nas barras.
+
+  O Grafana recarregou o painel sozinho (versão 2), e as consultas rodam. O print na figura é o de antes da
+  correção.
+- **Não verificado:** uma queda da pulseira real chegando ao banco.
+
 ### 2026-12-07 — as duas PCBs passaram no `hwtest`; relatório fechado
 
 - **Informado pelo usuário:** o `hwtest` rodou nas duas placas montadas, e as duas passaram. A foto do serial do

@@ -1,0 +1,825 @@
+{
+  "uid": "alertas",
+  "title": "Alertas e atendimentos",
+  "description": "Banco relacional da central (PostgreSQL): alertas do MQTT gravados pela ponte e atendimentos dos cuidadores pela API. O painel Quartos (InfluxDB) mostra o estado e as séries de cada quarto.",
+  "tags": [
+    "ilpi",
+    "postgresql"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 0,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [
+    {
+      "title": "Quartos",
+      "type": "link",
+      "url": "/d/quartos",
+      "icon": "dashboard"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Alertas em aberto",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS valor FROM alerta WHERE estado = 'ativo'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "description": "Alertas ainda ativos, de qualquer data: esperam um cuidador (POST /alertas/<id>/resolucao)."
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Atendidos por cuidador",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS valor FROM alerta WHERE estado = 'resolvido' AND id_cuidador IS NOT NULL AND $__timeFilter(fim)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "green"
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "description": "Alertas encerrados por um cuidador no período."
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Tempo médio de atendimento",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT avg(extract(epoch FROM fim - inicio)) AS valor FROM alerta WHERE estado = 'resolvido' AND id_cuidador IS NOT NULL AND $__timeFilter(fim)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "noValue": "0",
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "description": "Do início do alerta até o cuidador encerrá-lo, nos atendidos no período."
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Cancelados pelo residente",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT count(*) AS valor FROM alerta WHERE estado = 'cancelado' AND $__timeFilter(inicio)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "description": "Quedas e pedidos de ajuda cancelados com dois toques no botão da pulseira (\"estou bem\")."
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Alertas em aberto",
+      "description": "Mesma consulta do relatório GET /relatorios/alertas-ativos da API, com a P(queda) dada pela pulseira.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.inicio, (extract(epoch FROM now() - a.inicio) / 60)::int AS minutos_aberto, il.nome AS ilpi, q.codigo AS quarto, coalesce(i.nome, '—') AS idoso, a.tipo, a.id_pulseira, CASE WHEN pg_input_is_valid(a.detalhe, 'jsonb') AND jsonb_typeof(a.detalhe::jsonb -> 'prob') = 'number' THEN (a.detalhe::jsonb ->> 'prob')::numeric END AS prob, a.id_alerta\n  FROM alerta a\n  JOIN quarto q USING (id_quarto)\n  JOIN ilpi il USING (id_ilpi)\n  LEFT JOIN idoso i ON i.id_idoso = a.id_idoso\n WHERE a.estado = 'ativo'\n ORDER BY a.inicio DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "inicio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Início"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "minutos_aberto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Em aberto (min)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ilpi"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ILPI"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "quarto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Quarto"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idoso"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Residente"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tipo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tipo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id_pulseira"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pulseira"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prob"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P(queda)"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id_alerta"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Id na API"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 6,
+      "type": "barchart",
+      "title": "Alertas do período, por tipo e desfecho",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 12
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT tipo,\n       NULLIF(count(*) FILTER (WHERE estado = 'ativo'), 0) AS \"em aberto\",\n       NULLIF(count(*) FILTER (WHERE estado = 'resolvido' AND id_cuidador IS NOT NULL), 0) AS \"atendido por cuidador\",\n       NULLIF(count(*) FILTER (WHERE estado = 'resolvido' AND id_cuidador IS NULL), 0) AS \"resolvido pelo hub\",\n       NULLIF(count(*) FILTER (WHERE estado = 'cancelado'), 0) AS \"cancelado pelo residente\"\n  FROM alerta WHERE $__timeFilter(inicio)\n GROUP BY tipo ORDER BY tipo"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "axisPlacement": "hidden"
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "em aberto"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "atendido por cuidador"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "resolvido pelo hub"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cancelado pelo residente"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "xField": "tipo",
+        "orientation": "horizontal",
+        "stacking": "normal",
+        "showValue": "auto",
+        "barWidth": 0.7,
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "table",
+      "title": "Atendimentos por cuidador (no período)",
+      "description": "Mesma consulta do relatório GET /relatorios/atendimentos da API, limitada ao período.",
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 12
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT c.nome AS cuidador, il.nome AS ilpi, count(*) AS alertas,\n       round(avg(extract(epoch FROM a.fim - a.inicio) / 60), 1) AS minutos_em_media\n  FROM alerta a\n  JOIN cuidador c USING (id_cuidador)\n  JOIN ilpi il ON il.id_ilpi = c.id_ilpi\n WHERE a.estado = 'resolvido' AND $__timeFilter(a.fim)\n GROUP BY c.nome, il.nome\n ORDER BY alertas DESC, c.nome"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cuidador"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cuidador"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ilpi"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ILPI"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alertas"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Alertas atendidos"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "minutos_em_media"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tempo médio (min)"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Alertas do período",
+      "gridPos": {
+        "h": 10,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "postgres"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "postgres"
+          },
+          "editorMode": "code",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT a.inicio, il.nome AS ilpi, q.codigo AS quarto, coalesce(i.nome, '—') AS idoso, a.tipo,\n       CASE WHEN a.estado = 'ativo' THEN 'em aberto' WHEN a.estado = 'cancelado' THEN 'cancelado pelo residente' WHEN a.id_cuidador IS NOT NULL THEN 'atendido por cuidador' ELSE 'resolvido pelo hub' END AS desfecho,\n       a.fim, round(extract(epoch FROM coalesce(a.fim, now()) - a.inicio) / 60) AS minutos,\n       c.nome AS cuidador, CASE WHEN pg_input_is_valid(a.detalhe, 'jsonb') AND jsonb_typeof(a.detalhe::jsonb -> 'prob') = 'number' THEN (a.detalhe::jsonb ->> 'prob')::numeric END AS prob, a.id_origem\n  FROM alerta a\n  JOIN quarto q USING (id_quarto)\n  JOIN ilpi il USING (id_ilpi)\n  LEFT JOIN idoso i ON i.id_idoso = a.id_idoso\n  LEFT JOIN cuidador c ON c.id_cuidador = a.id_cuidador\n WHERE $__timeFilter(a.inicio)\n ORDER BY a.inicio DESC\n LIMIT 200"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "noValue": "—"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "inicio"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Início"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ilpi"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "ILPI"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "quarto"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Quarto"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "idoso"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Residente"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "tipo"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Tipo"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "desfecho"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Desfecho"
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background"
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "em aberto": {
+                        "text": "em aberto",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "atendido por cuidador": {
+                        "text": "atendido por cuidador",
+                        "color": "green",
+                        "index": 1
+                      },
+                      "resolvido pelo hub": {
+                        "text": "resolvido pelo hub",
+                        "color": "blue",
+                        "index": 2
+                      },
+                      "cancelado pelo residente": {
+                        "text": "cancelado pelo residente",
+                        "color": "purple",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "fim"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Fim"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "minutos"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duração (min)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "cuidador"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Cuidador"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "prob"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "P(queda)"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "id_origem"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Id no hub"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

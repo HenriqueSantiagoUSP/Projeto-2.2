@@ -10,6 +10,7 @@ mosquitto_passwd -b "$PASSWD" pulseira "$MQTT_PULSEIRA_PASSWORD"
 mosquitto_passwd -b "$PASSWD" telegraf "$MQTT_TELEGRAF_PASSWORD"
 mosquitto_passwd -b "$PASSWD" notificador "$MQTT_NOTIFICADOR_PASSWORD"
 mosquitto_passwd -b "$PASSWD" painel "$MQTT_PAINEL_PASSWORD"
+mosquitto_passwd -b "$PASSWD" ponte "$MQTT_PONTE_PASSWORD"
 
 # The broker drops to the mosquitto user before reading the file.
 chown mosquitto:mosquitto "$PASSWD"

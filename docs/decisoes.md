@@ -27,7 +27,7 @@ relatório final, que precisa justificar as mudanças. Revisão feita em 2026-10
 | Enlaces | ESP-NOW (pulseira → hub), MQTT/Wi-Fi (hub → central), CAN (hub ↔ sala); na pulseira, MQTT direto opcional (reserva da queda) e CAN só de bancada | [`protocolo.md`](protocolo.md) |
 | Onde se processa | queda na pulseira; regras de tempo e alertas no hub (diretriz da disciplina) | [`arquitetura.md`](arquitetura.md) |
 | Detecção de queda | pipeline na pulseira: filtro de 20 Hz → gatilho causal (picos de \|a\| ≥ 2,0 g) → janela de −1,0 a +0,8 s → 23 atributos no tempo → **Random Forest** (regressão logística como opção). Treinado na SisFall (cintura, ±8 g): **provisório até retreinar com os dados do pulso** | seção "Pipeline de queda na pulseira" abaixo |
-| Central | Mosquitto + Telegraf + InfluxDB + Grafana + notificador Telegram; banco relacional PostgreSQL (protótipo em SQLite, 2026-11-10); futuro: nuvem | [`roadmap.md`](roadmap.md), [`pendencias.md`](pendencias.md) |
+| Central | Mosquitto + Telegraf + InfluxDB + Grafana + notificador Telegram; banco relacional PostgreSQL com a API REST e a ponte MQTT → API (desde 2026-12-07, do submódulo `interface/banco`); futuro: nuvem | seção "Banco relacional na central" abaixo |
 | Firmware | C com componentes ESP-IDF **v6.0.1**, FreeRTOS, ESP32-S3 DevKitC-1; segue os slides de `aulas/`; componentes comuns em `firmware/common/` | [`CLAUDE.md`](../CLAUDE.md) |
 | Portas | até 8 por hub (uma por nibble CAN), cada uma com papel (`saida`, `banheiro`, `outra`) | [`protocolo.md`](protocolo.md) |
 | Pinos | a confirmar na PCB nova | [`hardware/README.md`](../hardware/README.md) |
@@ -295,6 +295,28 @@ quando a queda não foi detectada ou quando é outra situação.
 | Arquivos renomeados: `interface/demo_pulseira.py` (e o teste), `modelo/experimentos/09_exportar_pulseira.py` e `11_svm_pulseira.py`, `modelo/resultados/pulseira.json` e `svm_pulseira.json` | idem |
 | O código C continua em inglês: `firmware/gadget`, `wearable`, o menu "Wearable" | regra do projeto (código e comentários em inglês) |
 | Os materiais já entregues do Q1 (`relatorios/Semestre 2/Projeto 3/Q1/`) e o `interface/legado/` ficam como foram entregues, com "vestível" | são registro do que foi entregue; reescrevê-los separaria o fonte do PDF entregue |
+
+## Banco relacional na central (2026-12-07)
+
+Pedido do professor na avaliação do Q2: "finalizar o relatório com os resultados e desenvolvimentos do banco de dados e
+da interface". O banco relacional foi desenhado no trabalho de Fundamentos de Software e Arquitetura (repositório
+próprio do grupo, com entrega em 09/12): PostgreSQL com 9 tabelas, API REST em Flask com chave por papel e
+controladores simulados que enviam por HTTPie. Faltava ligá-lo ao sistema de verdade.
+
+| Decisão | Por quê |
+|---|---|
+| O repositório de Fundamentos entra como **submódulo git** em `interface/banco`, fixo num commit, sem cópia do código | o código e o histórico continuam no repositório da disciplina; o projeto só aponta para ele e acrescenta o que é dele (ponte, cadastro, painel). Para clonar: `git clone --recursive` |
+| O repositório de Fundamentos **não muda** para a integração | o contrato de ingestão (`POST /leituras`, `POST /alertas`) já usa os valores do `protocolo.md` (tipos, estados, `site`/`quarto`/`lugar` como chave natural, MAC da pulseira). Melhorias nele ficam para depois da entrega de 09/12 (pendências, Central) |
+| **Ponte MQTT → API** (`interface/ponte`) que reaproveita o controlador do submódulo (`hub/banco_local.py` e `hub/envio.py`), com o MQTT no lugar da simulação | o controlador já tem a fila de envio no SQLite, a deduplicação, a rejeição definitiva dos 4xx e a espera crescente; e o upsert de alerta guarda o início do aviso ativo, que a API exige também no encerramento (a mensagem de encerramento do MQTT só traz a hora do fim) |
+| Um SQLite por quarto (`/data/<site>__<quarto>.db`) | o banco local do controlador é de um hub só (tabela `hub` com uma linha) |
+| Sessão MQTT persistente (`client_id` fixo), como o notificador | com a ponte parada, o broker guarda os alertas (QoS 1) e os entrega na volta |
+| A ponte confere a leitura antes de gravar: igual (sensor, instante, valor) não entra; retida reentregue com o mesmo valor da última também não | o controlador dá um UUID novo a cada leitura; o broker reenvia as mensagens retidas a cada nova assinatura, e uma placa sem hora não tem `ts` |
+| O `detalhe` do alerta vai como JSON em texto | a coluna do PostgreSQL é `TEXT`; o painel lê a P(queda) com `::jsonb`, protegido por `pg_input_is_valid` (o cadastro de demonstração tem detalhes em texto livre) |
+| Leituras de estado (portas, presença, temperatura) vão também ao PostgreSQL, além do InfluxDB | os relatórios da API usam (temperatura por quarto, últimas leituras do quarto); com o envio por mudança, são ~1000 linhas por dia por quarto. Os alertas e o atendimento só existem no relacional. Fecha a pendência "o que fica no banco e o que fica no InfluxDB" |
+| O cadastro inicial é o da própria API (`flask popular`: ILPI Butantã, quartos 101 e 102, sensores do hub, pulseira `a1b2c3` do simulador); o serviço `banco-cadastro` acrescenta a pulseira real (`PULSEIRA_REAL`) e a entrega a um residente do quarto do hub | sem cadastro, a API recusa o alerta (400); com dono, o alerta da pulseira real chega com o residente certo |
+| A interface é um painel novo no Grafana ("Alertas e atendimentos"), que lê o PostgreSQL com um papel **só de leitura** (`grafana_leitura`); o cuidador resolve o alerta pela API | é uma exceção ao "tudo passa pela API" do trabalho de Fundamentos, aceita para relatórios: o Grafana não escreve, e a API continua sendo a única porta de escrita. Reaproveita o Grafana e o usuário `visitante`, sem uma aplicação nova |
+| API publicada em `127.0.0.1:5001` | o compose do repositório de Fundamentos usa a 5000; os dois podem rodar juntos |
+| O `simulador.py` começa o `seq` da pulseira num valor aleatório, como o firmware (`protocolo.md` §3) | começando em 0, duas rodadas repetiam o `id` das quedas (`a1b2c3-1`), e a API recusaria a segunda como "já existe com outro início" |
 
 ## Usuário de leitura no Grafana (2026-11-27)
 
