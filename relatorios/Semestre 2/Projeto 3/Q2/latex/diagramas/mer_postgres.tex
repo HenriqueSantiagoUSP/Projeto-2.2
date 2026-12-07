@@ -1,0 +1,24 @@
+% Gerado por gerar_mer.py (esta pasta) a partir de interface/banco/sql/: não edite à mão.
+\begin{tikzpicture}[tabela/.style={draw, rectangle, inner sep=1.5pt, anchor=north, fill=white, font=\scriptsize}, fk/.style={-{Stealth[length=4pt]}, draw=black!55, thin}]
+\node[tabela] (ilpi) at (8.4,0.0) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{ilpi}}\\ \hline \underline{id\_ilpi} & integer & PK\\ nome & text & \\ site & text & UK\\ endereco & text & \\\end{tabular}};
+\node[tabela] (cuidador) at (2.6,-2.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{cuidador}}\\ \hline \underline{id\_cuidador} & integer & PK\\ id\_ilpi & integer & FK\\ nome & text & \\ telegram\_id & text & UK, N\\\end{tabular}};
+\node[tabela] (quarto) at (8.4,-2.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{quarto}}\\ \hline \underline{id\_quarto} & integer & PK\\ id\_ilpi & integer & U1, FK\\ codigo & text & U1\\ capacidade & integer & \\\end{tabular}};
+\node[tabela] (sensor) at (14.2,-2.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{sensor}}\\ \hline \underline{id\_sensor} & integer & PK\\ id\_quarto & integer & U1, FK\\ tipo & text & U1\\ lugar & text & U1\\ modelo & text & \\\end{tabular}};
+\node[tabela] (alerta) at (2.6,-5.2) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{alerta}}\\ \hline \underline{id\_alerta} & integer & PK\\ id\_origem & text & U1\\ id\_quarto & integer & U1, FK\\ tipo & text & \\ estado & text & \\ inicio & timestamptz & \\ fim & timestamptz & N\\ detalhe & text & N\\ id\_idoso & integer & FK, N\\ id\_pulseira & text & FK, N\\ id\_cuidador & integer & FK, N\\ recebido\_em & timestamptz & \\ atualizado\_em & timestamptz & \\\end{tabular}};
+\node[tabela] (idoso) at (8.4,-5.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{idoso}}\\ \hline \underline{id\_idoso} & integer & PK\\ nome & text & \\ data\_nascimento & date & \\ id\_quarto & integer & FK, N\\\end{tabular}};
+\node[tabela] (leitura) at (14.2,-5.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{leitura}}\\ \hline \underline{id\_leitura} & bigint & PK\\ id\_origem & uuid & UK\\ id\_sensor & integer & FK\\ ocorrido\_em & timestamptz & \\ recebido\_em & timestamptz & \\ estado & text & N\\ valor & double precision & N\\\end{tabular}};
+\node[tabela] (historico_quarto) at (8.4,-8.4) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{historico\_quarto}}\\ \hline \underline{id\_registro} & integer & PK\\ id\_idoso & integer & FK\\ id\_quarto & integer & FK\\ data\_entrada & date & \\ data\_saida & date & N\\\end{tabular}};
+\node[tabela] (pulseira) at (2.6,-10.6) {\begin{tabular}{@{}l l l@{}}\multicolumn{3}{c}{\textbf{pulseira}}\\ \hline \underline{id\_pulseira} & text & PK\\ id\_idoso & integer & FK, UK, N\\\end{tabular}};
+\draw[fk] (cuidador) -- (ilpi);
+\draw[fk] (quarto) -- (ilpi);
+\draw[fk] (sensor) -- (quarto);
+\draw[fk] (alerta) -- (quarto);
+\draw[fk] (alerta) -- (idoso);
+\draw[fk] (alerta) -- (pulseira);
+\draw[fk] (alerta) -- (cuidador);
+\draw[fk] (idoso) -- (quarto);
+\draw[fk] (leitura) -- (sensor);
+\draw[fk] (historico_quarto) -- (idoso);
+\draw[fk] (historico_quarto.east) -- ++(0.45,0) |- ([yshift=5pt]quarto.south east);
+\draw[fk] (pulseira.east) -- ++(0.9,0) |- ([yshift=6pt]idoso.west);
+\end{tikzpicture}

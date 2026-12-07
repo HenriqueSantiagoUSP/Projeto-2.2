@@ -195,8 +195,9 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
   em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
-- **MER da Seção 12:** vem do submódulo (`interface/banco/relatorio/mer_postgres.tex`); sem ele (`git submodule
-  update --init`), sai um aviso no lugar da figura.
+- **MER da Seção 12:** `diagramas/mer_postgres.tex`, gerado do DDL do submódulo por `Q2/latex/gerar_mer.py`, que
+  reaproveita o gerador de lá com um caminho próprio para a seta pulseira → idoso (em linha reta, ela passava por
+  cima da tabela `alerta`). Rode de novo se o esquema mudar.
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 

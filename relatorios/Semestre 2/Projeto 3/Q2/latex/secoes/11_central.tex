@@ -18,7 +18,7 @@ Serviço & Função \\
 Mosquitto & broker MQTT com usuário e senha por cliente e ACL por tópico (Seção~\ref{sec:mqtt}) \\
 Telegraf & assina \code{idoso/\#} e grava cada mensagem no InfluxDB, com o site, o quarto e o identificador como \textit{tags}; sem código próprio \\
 InfluxDB & banco de séries temporais, com retenção de 30 dias \\
-Grafana & painel ``Quartos'', com seletor de quarto; o painel é versionado em JSON no repositório. Além do administrador, um usuário só de leitura é criado a cada subida da central, para mostrar o painel sem dar acesso de edição \\
+Grafana & painel ``Quartos'', com seletor de quarto, e o painel ``Alertas e atendimentos'' do banco relacional (Seção~\ref{sec:banco}), os dois versionados em JSON no repositório. Além do administrador, um usuário só de leitura é criado a cada subida da central, para mostrar o painel sem dar acesso de edição \\
 Notificador & programa em Python que assina \code{idoso/+/+/alerta} e envia cada alerta ao Telegram do cuidador \\
 PostgreSQL e API & banco relacional com o cadastro e os alertas, e a API REST que é a única porta de escrita dele (Seção~\ref{sec:banco}) \\
 Ponte & programa em Python que assina os alertas e os estados dos sensores e os entrega à API \\
@@ -47,8 +47,9 @@ conectado.
 \begin{figure}[H]
 \centering
 \fotoouespaco{grafana_quartos}{0.95\linewidth}{captura do painel ``Quartos'' do Grafana com dados do hub (ou do simulador)}
-\caption{Painel ``Quartos'' no Grafana, com 15 minutos do simulador: uma queda, um pedido de
-ajuda, uma saída noturna e uma temperatura alta, já resolvidas as duas últimas.}
+\caption{Painel ``Quartos'' no Grafana, com 20 minutos do simulador no papel do hub do quarto 101
+(07/12/2026): uma queda cancelada pelo residente, um pedido de ajuda ainda em aberto, uma saída
+noturna e uma temperatura alta (o quarto acima do limite de 28\,°C), resolvidas pelo hub.}
 \label{fig:grafana}
 \end{figure}
 
@@ -67,15 +68,15 @@ pelo Telegram. Ele foi feito para não perder alertas:
         programa.
 \end{itemize}
 
-Na rodada com o simulador da Figura~\ref{fig:grafana}, a última queda virou esta mensagem:
+Na rodada da Figura~\ref{fig:grafana}, a queda das 18:36 virou esta mensagem:
 \begin{lstlisting}
 ALERTA: Queda detectada
 Quarto quarto101 (butanta)
-Pico de |a|²: 6.33 g²; confiança do modelo: 76 %
-17/11 21:42:17
+Pico de |a|²: 8.63 g²; confiança do modelo: 94 %
+07/12 18:36:38
 \end{lstlisting}
-O cancelamento e a resolução chegam do mesmo jeito, com o estado no lugar de ``ALERTA''. Nessa
-rodada o bot ainda não existia, e o notificador só imprimiu a mensagem no log.
+O cancelamento pelo residente, 15\,s depois, chegou do mesmo jeito, com ``Cancelado pelo
+residente'' no lugar de ``ALERTA''; a resolução de um alerta do quarto vem com ``Resolvido''.
 
 O bot do Telegram se chama ``Alerta Quarto''. O perfil dele (Figura~\ref{fig:telegram_perfil})
 mostra a foto, o nome, o usuário e a bio: alertas de queda, pedido de ajuda e rotina dos quartos,

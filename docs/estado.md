@@ -79,6 +79,29 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-07 — Figura 34 (painel "Quartos") refeita com dados novos
+
+- **Pedido:** atualizar a captura do painel "Quartos" no relatório, como a do painel de alertas.
+- **Simulador:** o comando `t` publicava o alerta de 29,4 °C, mas a série de temperatura ficava presa em
+  19–26 °C, e o gráfico contradizia o alerta. Agora `t` aquece o quarto (28,6–30,2 °C) e `r` o deixa esfriar
+  0,3 °C por leitura. Conferido com um publicador falso: acima de 28 °C enquanto quente; de volta a ~26 °C depois.
+- **Roteiro** (simulador no quarto101 por 45 min, em segundo plano, com temperatura a cada 5 s e pulseira a cada
+  60 s): queda cancelada, pedido de ajuda em aberto, saída noturna e temperatura alta resolvidas pelo hub.
+- **Painel "Quartos":** o primeiro print mostrou a tabela de alertas cortando a 7ª linha (a queda com a P(queda))
+  e o eixo da bateria repetindo valores (4,10 V duas vezes). A tabela subiu de 8 para 10 linhas de grade e a
+  bateria ganhou 3 casas decimais. Conferido no navegador como `visitante` antes do segundo print.
+- **Relatório:** o segundo print entrou como Figura 34, com a legenda nova; a mensagem do notificador da Seção 11.2
+  passou a ser a da queda da figura (07/12 18:36:38, P = 0,94); a tabela da central cita os dois painéis. 80
+  páginas, sem erros, sem *overfull* nem parágrafo cortado.
+- **MER (Figura 37), apontado pelo usuário:** a seta `pulseira` → `idoso` passava por cima da tabela `alerta`. O
+  relatório passou a usar `diagramas/mer_postgres.tex`, gerado por `Q2/latex/gerar_mer.py`: ele importa o gerador do
+  submódulo (mesmas posições, mesma leitura do DDL) e só acrescenta um caminho para essa seta, que sai pela direita
+  da pulseira, sobe pelo vão entre `alerta` e `historico_quarto` e entra em `idoso` pela esquerda. O submódulo não
+  mudou; o MER gerado difere do de lá só nessa linha (conferido com `diff`). O relatório do repositório de
+  Fundamentos tem o mesmo defeito (pendências, Central). Conferido na imagem da página; o relatório também deixou
+  de depender do submódulo para compilar.
+- **Simulador parado** a pedido do usuário (a tarefa em segundo plano e o processo do simulador).
+
 ### 2026-12-07 — banco relacional na central e no relatório (pedido do professor)
 
 - **Pedido:** a avaliação do Q2 pediu os resultados do banco de dados e da interface. O banco relacional estava no

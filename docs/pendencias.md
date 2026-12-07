@@ -36,7 +36,8 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     com o MER do submódulo, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
     Tabela 27, as conclusões e o Apêndice D ajustados (80 páginas).
   - A Figura 39 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
-    com os nomes dos tipos).
+    com os nomes dos tipos). A Figura 34 (painel "Quartos") foi refeita em 2026-12-07 com uma rodada nova do
+    simulador, e a mensagem do notificador na Seção 11.2 é a da queda dessa rodada.
   - **Falta só a revisão do grupo.**
 
     Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é a placa 2 em 1, não uma pulseira
@@ -264,7 +265,10 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - o estado do hub e da pulseira (online/offline, bateria, rssi, atividade), hoje só no InfluxDB;
   - retenção ou expurgo das leituras no PostgreSQL;
   - filtro `id_origem` em `GET /alertas` (liga o alerta do banco ao do MQTT e do Telegram);
-  - chave por dispositivo, com revogação; TLS se a API sair da máquina.
+  - chave por dispositivo, com revogação; TLS se a API sair da máquina;
+  - no MER do relatório de lá (`relatorio/gerar_mer.py`), a seta `pulseira` → `idoso` passa por cima da tabela
+    `alerta`. No relatório do Q2 isso já foi contornado (`Q2/latex/gerar_mer.py`, com um caminho próprio para a
+    seta); lá, o mesmo caminho entra em `CAMINHOS_POSTGRES`. Fica com o grupo decidir se corrige antes da entrega.
 
   No projeto: a fila de envio da ponte guarda o que já foi enviado para sempre (como o controlador); um expurgo
   das linhas enviadas antigas evitaria o SQLite crescer sem fim.

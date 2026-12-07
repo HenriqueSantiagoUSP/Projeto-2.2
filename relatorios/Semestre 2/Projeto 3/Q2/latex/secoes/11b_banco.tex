@@ -50,11 +50,8 @@ Tabela & Guarda \\
 
 \begin{figure}[H]
 \centering
-% O MER é gerado no submódulo a partir do DDL (interface/banco/relatorio/gerar_mer.py): não diverge do esquema.
-\IfFileExists{../../../../../interface/banco/relatorio/mer_postgres.tex}{%
-  \resizebox{\linewidth}{!}{\input{../../../../../interface/banco/relatorio/mer_postgres.tex}}}{%
-  \fbox{\parbox{0.8\linewidth}{\centering MER: rode \code{git submodule update --init} na raiz do
-  repositório e compile de novo.}}}
+% Gerado do DDL do submódulo por gerar_mer.py (nesta pasta), com o gerador de lá: não diverge do esquema.
+\resizebox{\linewidth}{!}{\input{diagramas/mer_postgres}}
 \caption{Modelo entidade-relacionamento do banco relacional, gerado do DDL. PK: chave primária;
 FK: chave estrangeira; UK e U1: únicos; N: aceita nulo.}
 \label{fig:mer}
