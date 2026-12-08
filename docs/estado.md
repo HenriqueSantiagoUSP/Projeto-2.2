@@ -37,13 +37,20 @@ simulador, inclusive com a API e a ponte paradas; falta uma queda da pulseira re
 
 **S2 P3:**
 - **Q1 (modelos):** entregue e apresentado.
-- **Q2 (relatório, 17/11):** entregue como primeira versão; a versão final está pronta (88 páginas, com o banco
-  relacional pedido na avaliação) e falta a revisão do grupo.
+- **Q2 (relatório, 17/11):** entregue como primeira versão. A versão final está pronta, com 96 páginas, e tem:
+  - o banco relacional pedido na avaliação;
+  - desde 2026-12-08, a instituição parceira, o caráter social e o que faltava dos enunciados (revisão
+    bibliográfica, critérios, ferramentas, topologias, parâmetros dos sensores, contribuições e LGPD).
+
+  Falta a revisão do grupo.
 - **Q3 (24/11):** a comunicação sem fio com os sensores, em duas DevKits sem a PCB. Está preparada, com o roteiro
   em [`relatorios/Semestre 2/Projeto 3/Q3/`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>):
   apresentado em 2026-11-24.
-- **Próxima apresentação:** o grupo monta na semana de 07/12 ([`pendencias.md`](pendencias.md)). O Telegram, as
-  fotos do Q2 e o teste das PCBs ficaram prontos antes.
+- **Apresentação final** (semana de 07/12): 15 min de slides e ~5 min de demonstração nas PCBs. Os slides e o
+  roteiro estão prontos desde 2026-12-08, em
+  [`relatorios/Semestre 2/Projeto 3/Final/`](<../relatorios/Semestre 2/Projeto 3/Final/roteiro-apresentacao.md>).
+  Antes do dia faltam gravar o hub e a pulseira nas PCBs e fazer o ensaio da demonstração
+  ([`pendencias.md`](pendencias.md)).
 
 **Modelo de queda:**
 - **2026-11-09 (S2 P3 Q1):** o pipeline e 22 métodos foram desenvolvidos e comparados **no PC**
@@ -85,6 +92,286 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-08 — slide 15: o print do Telegram legível
+
+- **Pedido:** no slide 15, o print do Telegram estava pequeno demais para ser lido projetado. As saídas
+  propostas eram recortar e ampliar, mudar de slide ou tirar.
+- **Feito:**
+  - o print foi recortado no próprio LaTeX (`trim` e `clip`, sem cópia da imagem): ficaram as duas últimas
+    mensagens, a saída noturna e a queda detectada com a confiança do modelo. O PNG não tem dpi gravado, então
+    1 px = 1 bp no recorte;
+  - novo layout: à esquerda, três tópicos e o recorte na largura da coluna, com o texto quase do tamanho dos
+    tópicos; à direita, o painel do Grafana, um pouco maior que antes;
+  - a fala do slide 15 aponta o Grafana à direita e as mensagens à esquerda. "Não perde alertas" virou trecho de
+    corte, e a fala ficou em 43 s.
+- **Verificado:** slides com `pdflatex` duas vezes, sem erros e sem *overfull*; o slide 15 conferido na imagem; a
+  fala total com ~15,0 min.
+
+### 2026-12-08 — slide 18: espaço entre os quadros
+
+- **Pedido:** os três quadros do slide 18 ("No computador", "Central, sem placa", "Nas placas") estavam quase
+  colados.
+- **Feito:**
+  - as colunas passaram de 32 % para 30 % da largura, o que deixa ~5 % de vão entre os quadros;
+  - uma `minipage` de 2,2 cm dá aos três a mesma altura, já que o texto quebra de forma diferente em cada um.
+- **Verificado:** `pdflatex` duas vezes, sem erros e sem *overfull*. O slide foi conferido na imagem: os quadros
+  estão separados, têm a mesma altura e a tabela de metas não encosta no rodapé.
+
+### 2026-12-08 — apresentação final sem "o que falta" nem "próximos passos"
+
+- **Pedido:** tirar da apresentação o que falta e os próximos passos, porque o projeto termina nela, e realocar o
+  tempo para outros tópicos.
+- **Feito nos slides:**
+  - **slide 18:** o quadro "Falta medir" virou a tabela "Meta conferida". Ela mostra:
+    - o alerta no celular em 1,43 s (meta ≤ 5 s);
+    - os 11 de 11 alertas no banco com a API ou a ponte paradas;
+    - 200 Hz por 16 min;
+    - o offline em 91 s (regra de 90 s);
+  - **slide 19, agora "Conclusões":** a coluna "Próximos passos" deu lugar às "Contribuições" (as do relatório), e
+    "Situação" virou "Resultados";
+  - **slide 14:** o quadro "Provisório" virou "Limitação" ("Treinado na cintura, não no pulso"). O modelo continua
+    apresentado como provisório na fala, como pede o `CLAUDE.md`.
+- **Feito no roteiro:**
+  - a fala dos slides 14, 18 e 19 sem "falta" nem "próximos passos";
+  - as respostas sobre o LED e a bateria e a nota da demonstração, sem prometer trabalho futuro ("fora do
+    escopo");
+  - o tempo liberado foi para as metas conferidas, as contribuições e o detalhe da classificação na placa (2 ms e
+    paridade, que eram trecho de corte);
+  - os tempos-alvo e a tabela de blocos refeitos.
+- **Não mexido:** o relatório continua com os próximos passos, porque o enunciado do relatório final (S1 P3) pede
+  os desdobramentos.
+- **Verificado:**
+  - slides com `pdflatex` duas vezes, sem erros e sem *overfull*, com 21 slides;
+  - os slides 14, 18 e 19 conferidos na imagem;
+  - a fala: ~1.950 palavras, ~15,0 min (14,0 sem os trechos ✂);
+  - nenhuma menção a "falta" ou "próximos passos" nos slides.
+
+### 2026-12-08 — apresentação final: os slides acompanham o relatório revisado
+
+- **Pedido:** saber se os slides foram atualizados e o que faltava neles. O grupo escolheu incluir a revisão
+  bibliográfica e as escolhas técnicas. O retorno para a ILPI e a LGPD não entraram nos slides.
+- **Feito:**
+  - **slide 5 novo, "O que a literatura mostra":**
+    - as três abordagens de detecção (vestível e ambiente usados; câmera descartada pela privacidade);
+    - limiar × classificador;
+    - quedas simuladas e o sensor na cintura;
+    - as fontes no pé do slide;
+  - **slide 7 (sensores):** os critérios (sem câmera, 3,3 V, baixo consumo, varejo);
+  - **slide 13 (sem fio):** "Escolhido sobre HTTP, WebSocket e CoAP" e "Topologia: duas estrelas, sem malha";
+  - **custo:** o slide saiu, para manter o tempo, e o custo virou um tópico nas conclusões (slide 19);
+  - **roteiro:**
+    - a fala do slide 5;
+    - a renumeração dos slides 5 a 17 antigos para 6 a 18;
+    - a fala dos slides alterados;
+    - para manter o tempo, cortes de detalhe: as regras de pinos, a lista de componentes, a frase do envio por
+      mudança;
+    - a tabela de blocos;
+    - a nota do slide 18 (antigo 17).
+  - `pendencias.md` e o índice de `relatorios/` acompanharam.
+- **Verificado:**
+  - slides com `pdflatex` duas vezes, sem erros e sem *overfull*, ainda com 21 slides;
+  - os slides 5, 7, 13 e 19 conferidos na imagem;
+  - a fala: ~1.960 palavras, ~15,1 min a 130 palavras/min (13,9 sem os trechos ✂).
+
+### 2026-12-08 — revisão de coerência depois das seções novas do relatório
+
+- **Pedido:** conferir no relatório e no repositório se algo deixou de ser atualizado com as mudanças do dia
+  (instituição, caráter social, revisão bibliográfica, critérios, ferramentas, topologias, parâmetros, LGPD).
+- **Como:**
+  - um script no scratchpad (`conferir_relatorio.py`) procura no relatório números de seção, tabela, figura e
+    apêndice escritos à mão, confere citações contra referências e `\ref` contra `\label`;
+  - busca no repositório inteiro por números de seção, figura, tabela e página do relatório;
+  - leitura das seções que deveriam citar as partes novas.
+- **Achado e corrigido no relatório:**
+  - a Tabela 11 ("Por que cada sensor") não era citada no texto;
+  - os comentários com "Seção 12" para o banco, que agora é a 13: `main.tex`, `gerar_mer.py` e três diagramas. Nos
+    comentários de código, a seção passou a ser citada pelo arquivo;
+  - o cabeçalho do `main.tex` não citava as partes novas;
+  - estas partes passaram a citar as seções novas:
+    - o resumo cita a instituição e a revisão;
+    - os requisitos partem da demanda da instituição (Tabela 1);
+    - os sensores remetem aos critérios;
+    - na linha do tempo, a ILPI aparece como instituição parceira;
+    - o custo é ligado ao caráter social;
+    - as limitações do banco apontam a proteção dos dados.
+- **Achado e corrigido no repositório:**
+  - `relatorios/README.md`: "MER da Seção 12" passou para a seção do banco (hoje a 13);
+  - `pendencias.md`: "seção de verificação (hoje a 13)" passou para 14;
+  - `decisoes.md`, nas inconsistências entre relatórios:
+    - três linhas novas: a instituição, a estatística de quedas e a sensibilidade pela posição do sensor;
+    - duas linhas velhas corrigidas: os pinos "a confirmar", hoje o mapa da PCB v1 conferido, e o SQLite, hoje a
+      fila da ponte;
+  - o README da raiz não citava a instituição parceira;
+  - `CLAUDE.md`: a regra do relatório final, com a estrutura do enunciado do S1 P3, a instituição, a conferência
+    contra todos os enunciados e as referências conferíveis;
+  - **slide 2:** a estatística da OMS, como no relatório, e a fala ajustada para caber no tempo.
+- **Não mexido:** as tabelas antigas que nunca foram citadas no texto, como as de dispositivos, de tópicos, do que foi
+  verificado e de pinos. Isso já era assim antes do dia.
+- **Verificado:**
+  - relatório: `pdflatex` duas vezes, 96 páginas, sem erros, sem referência indefinida e sem *overfull*;
+  - os verificadores: os mesmos 3 falsos positivos de célula de tabela, nenhum float colado no texto;
+  - o script: nenhum número escrito à mão; as 28 referências citadas; nenhum `\ref` sem rótulo;
+  - slides sem erros e sem *overfull*, com o slide 2 conferido na imagem; a fala com ~15,1 min;
+  - os links dos arquivos alterados, e todos os arquivos editados em LF.
+
+### 2026-12-08 — relatório final: revisão de completude contra os enunciados
+
+- **Pedido:** verificar se mais nada ficou de fora do relatório e, depois, incluir tudo o que foi achado.
+- **Como:**
+  - o texto de todos os enunciados dos dois semestres;
+  - a estrutura sugerida para o relatório final no enunciado do S1 P3: tema, revisão bibliográfica, materiais e
+    métodos com critérios, resultados e conclusões com as contribuições;
+  - o relatório final do S1 (`Projeto3.pdf`), o do S1 P2 e a entrega do S2 P1, Q1, confrontados com o
+    relatório atual.
+- **Faltavam:**
+  - a revisão bibliográfica;
+  - a comparação das interfaces e dos protocolos (S2 P1, Q1);
+  - os critérios de seleção;
+  - os ambientes computacionais (S1 P1, Q4);
+  - as topologias alternativas e o papel de cada nó (S2 P1, Q3);
+  - os parâmetros dos sensores consolidados (S1 P2, Q1 e Q2).
+
+  Como opcionais, as contribuições técnicas e a LGPD.
+- **Feito:**
+  - **Seção 2 nova, "Revisão bibliográfica" (`secoes/01b_revisao.tex`):**
+    - quedas e o cuidado nas ILPIs: os 28 a 35 % da OMS e os cuidadores mínimos por grau da RDC 283;
+    - detecção de queda: as fases (Noury), as três famílias (Mubashir, Igual), limiar (Bourke) × classificador, os
+      dados (SisFall);
+    - redes de sensores e protocolos (Akyildiz, Al-Fuqaha, RFCs): a tabela de protocolos vem da entrega de agosto;
+    - condicionamento (Pallàs-Areny e Webster) e tempo real (Barry).
+  - **Arquitetura:**
+    - a Tabela 7 (estrela × ponto a ponto × malha), o porquê de não usar malha e o papel de cada nó;
+    - "Ambientes computacionais", com as versões tiradas do repositório;
+    - o parágrafo do MQTT aponta a tabela de protocolos.
+  - **Sensores:** "Critérios de seleção" (os do S1, atualizados), o porquê de cada sensor (com o SW-420 que saiu
+    em março) e "Parâmetros elétricos e funcionais" (folhas de dados, o S1 P2 e a caracterização do LM35).
+  - **Introdução:** a estatística da OMS em "O problema", o parágrafo "Proteção dos dados" (LGPD) e a organização
+    com as seções novas.
+  - **Conclusões:** "Contribuições técnicas".
+  - 13 referências novas; o relatório tem 28.
+- **Não usado:**
+  - o que o relatório do S1 atribuía a fontes que não deu para conferir: a estatística de 30 % e 50 %, e "81 % na
+    coxa e 25 % na cintura";
+  - versões das bibliotecas do modelo, que não se conferem com facilidade.
+- **Efeito:** as seções do relatório a partir da 2 subiram um número, e as tabelas também. As citações de número em
+  `pendencias.md` ganharam uma nota.
+- **Verificado:**
+  - `pdflatex` duas vezes, 96 páginas, sem erros, sem referência indefinida e sem *overfull*;
+  - os verificadores: 3 falsos positivos de célula de tabela e nenhum float colado no texto;
+  - as páginas novas conferidas na imagem, com as tabelas de protocolos e de topologias enxugadas para não deixar
+    um vão no fim da página.
+- **Para o grupo conferir antes da entrega:** as 13 referências novas, em especial os números da RDC 283 (cuidadores
+  por grau) e da OMS.
+
+### 2026-12-08 — relatório final: a instituição parceira e o caráter social
+
+- **Pedido:** o relatório não falava da instituição nem do caráter social do projeto. A disciplina pede isso desde o
+  S1 P1, Q2: a instituição externa contatada, com o perfil, as atividades e a demanda.
+- **Causa:**
+  - o relatório foi montado pela lista do enunciado do Q2 do S2 P3 (sensores, condicionamento, CAN, sem fio,
+    placa), que não fala da instituição;
+  - o índice de `relatorios/` só guardava da entrega de março o "cenário". A instituição virou uma frase em "O
+    problema";
+  - o relatório final do S1 (`Projeto3.pdf`) tinha essa parte, com a foto.
+- **Feito:** só com o que está documentado (S1 P1, quesitos 1 e 2, e `Projeto3.pdf`). O grupo confirmou que não
+  houve outro contato com a ILPI.
+  - **Introdução, Seção 1.2 "A instituição parceira":**
+    - perfil (filantrópica, 60+ anos, vulnerabilidade social, CREAS) e endereço;
+    - residentes: ~60, graus I e II, com a definição da RDC 283/2005 da Anvisa (referência nova);
+    - atividades e a demanda (o turno da noite);
+    - a foto da fachada.
+  - **Seção 1.3 "O caráter social do projeto":** os benefícios (tempo até o socorro, autonomia e dignidade, carga
+    noturna, baixo custo e independência, registro do cuidado). A Tabela 1 liga cada situação da instituição à
+    resposta do sistema, aos requisitos e às seções.
+  - A introdução ("O que este relatório cobre", "Organização") e o resumo, com uma frase e a palavra-chave
+    "extensão universitária".
+  - **Conclusões, Seção 15.3 "O retorno para a instituição":** apresentar o protótipo, ajustar as regras com os
+    cuidadores, um piloto com consentimento, treinar a equipe.
+  - A foto passou de `Final/apresentacao/imagens/` para `Q2/latex/imagens/`; os slides a acham pelo
+    `\graphicspath`.
+  - **Slide 3:** o quadro "O sistema precisa ser" virou "Caráter social", e a fala do roteiro acompanhou.
+- **Não usado:** a estatística de quedas do relatório do S1 (30 % e 50 %), atribuída lá a um artigo sobre
+  classificação de detectores. Não deu para conferir essa fonte.
+- **Efeito:** com a Figura 1 e a Tabela 1 novas, as figuras e tabelas seguintes subiram uma unidade. As citações
+  de número em `pendencias.md` (Figuras 19, 35, 36 e 43) foram corrigidas, e o relatório foi a 90 páginas.
+- **Verificado:**
+  - relatório: `pdflatex` duas vezes, 90 páginas, sem erros, sem referência indefinida e sem *overfull*;
+  - os dois verificadores como antes (os 4 falsos positivos de célula de tabela; nenhum float colado no texto);
+  - as páginas 3, 7 a 9 e 80 conferidas na imagem;
+  - slides compilados sem erros e sem *overfull*, e o slide 3 conferido na imagem;
+  - a fala com ~15,1 min.
+
+### 2026-12-08 — apresentação final: slides só com tópicos
+
+- **Pedido:** os slides estavam poluídos de texto. Neles vão só os tópicos; o resto é a fala de quem apresenta.
+- **Feito:**
+  - os 19 slides de conteúdo reescritos em tópicos curtos (até 6 por slide, sem frases), mantendo os diagramas e
+    as figuras. A classe do Beamer passou de 10pt para 11pt;
+  - **tabelas:** as de sensores, regras e metas ficaram só com nome e valor;
+  - **custo:** a tabela por grupo saiu, e ficaram os três valores (hub, pulseira, quarto) e o que pesa;
+  - **verificação:** as contagens de testes viraram totais (1.208 verificações no firmware, 77 testes da central,
+    30 do modelo);
+  - **roteiro:** a fala não mudou e já cobria os detalhes que saíram dos slides. Ganhou uma linha dizendo que os
+    slides têm só tópicos;
+  - a preferência (slides só com tópicos, a explicação na fala) foi para a memória do assistente.
+- **Verificado:**
+  - `pdflatex` duas vezes, sem erros e sem *overfull*;
+  - os 21 slides renderizados e conferidos na imagem. Isso pegou quebras de linha nos slides 7, 16 e 19,
+    corrigidas;
+  - os totais conferidos com a tabela de testes do relatório.
+
+### 2026-12-08 — apresentação final sem os slides de reserva
+
+- **Pedido:** tirar os slides de reserva e a frase "Perguntas?" do slide final.
+- **Feito:**
+  - saíram os 9 slides de reserva, e com eles o pacote `appendixnumberbeamer`;
+  - o slide final ficou só com "Obrigado" e o link do repositório. O PDF tem 21 slides.
+  - **Roteiro:** a seção dos slides de reserva virou "Perguntas prováveis", com as mesmas respostas curtas e sem
+    apontar slides.
+  - `relatorios/README.md` e `pendencias.md` acompanharam.
+- **Verificado:**
+  - `pdflatex` duas vezes, sem erros e sem *overfull*; o slide final conferido na imagem;
+  - o tempo da fala, de novo por script (~15 min);
+  - os links do roteiro.
+
+### 2026-12-08 — slides e roteiro da apresentação final
+
+- **Pedido:** os slides da apresentação final e o roteiro com o que dizer em cada um.
+  - O formato: 15 min de slides, depois uma demonstração do projeto funcionando e a PCB em exposição.
+  - O conteúdo: completo como o relatório, das motivações e da instituição aos detalhes técnicos, mostrando como
+    tudo se encaixa.
+  - **Respostas do grupo:** a demonstração roda nas PCBs montadas e dura uns 5 min; o roteiro não divide as falas
+    entre os integrantes.
+- **Feito:** em `relatorios/Semestre 2/Projeto 3/Final/`:
+  - **`apresentacao/main.tex`:** Beamer 16:9, com o tema do Q1.
+    - 21 slides: capa; o problema; a ILPI Butantã; objetivos e metas; arquitetura; sensores; condicionamento; PCB;
+      firmware; regras; CAN; sem fio; queda; central; banco; o caminho de uma queda; verificação; custo;
+      conclusões; demonstração; "Obrigado".
+    - 9 slides de reserva para as perguntas, que não contam na numeração principal.
+    - Os diagramas, as figuras e os números vêm do relatório final por `\input` e `\graphicspath`, sem cópia.
+      Três diagramas foram desenhados só para os slides: os riscos, os estados do alerta e o caminho de uma
+      queda.
+    - A foto da fachada da ILPI foi extraída da entrega dos quesitos 1 e 2 do S1 P1, com `pdfimages`.
+  - **`roteiro-apresentacao.md`:**
+    - a fala de cada slide, com o tempo-alvo, o acumulado e os trechos que dá para cortar;
+    - as perguntas prováveis, com o slide de reserva e a resposta curta;
+    - a demonstração nas PCBs: a preparação, a montagem, a sequência de 5 min (a placa, a porta e o PIR, a queda até
+      o celular, o alerta no banco, o atendimento pela API) e os planos B.
+  - O roteiro avisa que o hub e a pulseira ainda não foram gravados nas PCBs, e que o ensaio é obrigatório.
+  - `relatorios/README.md`, `pendencias.md` e `CLAUDE.md` apontam para a pasta nova.
+- **Achado na conferência:** no slide do banco, os "~2 s" valiam para os 11 alertas do ensaio. Corrigido: valem para
+  a rodada normal; com a API ou a ponte paradas, os alertas chegaram depois, sem perda nem duplicata.
+- **Verificado:**
+  - `pdflatex` duas vezes, sem erros e sem *overfull*;
+  - os 30 slides renderizados com `pdftoppm` e conferidos um a um. Isso pegou:
+    - conteúdo cortado no pé de seis slides;
+    - a tabela de sensores sumida: um grupo `{...}` logo depois do título vira subtítulo no Beamer;
+    - dois diagramas do relatório ilegíveis no tamanho do slide;
+  - os números conferidos com o relatório final;
+  - o tempo da fala por script: ~1.960 palavras, ~15 min a 130 palavras/min; a demonstração soma 5 min;
+  - os links do roteiro conferidos por script.
+- **Não verificado:** nada da demonstração rodou nas PCBs.
 
 ### 2026-12-07 — repositório de Fundamentos: o item do submódulo corrigido
 

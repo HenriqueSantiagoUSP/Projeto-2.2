@@ -1,0 +1,126 @@
+%======================================================================
+\section{Revisão bibliográfica}\label{sec:revisao}
+%======================================================================
+Esta seção reúne o referencial em que o projeto se apoia: as quedas em idosos e o cuidado nas
+ILPIs, os métodos de detecção de queda, as redes de sensores com os protocolos que levam os
+dados até quem os usa, e as técnicas de condicionamento de sinais e de tempo real usadas nas
+placas.
+
+\subsection{Quedas em idosos e o cuidado nas ILPIs}
+
+Segundo a Organização Mundial da Saúde, de 28 a 35\,\% das pessoas com 65 anos ou mais caem a
+cada ano, e a proporção sobe para 32 a 42\,\% acima dos 70 anos~\cite{oms}. As quedas estão
+entre as principais causas de lesão nessa idade. Prevenir a queda é uma frente; a outra, que é
+a deste projeto, é encurtar o tempo entre a queda e a chegada de alguém.
+
+Nas ILPIs, a RDC 283/2005 da Anvisa~\cite{rdc283} classifica os residentes pelo grau de
+dependência (Seção~\ref{sec:instituicao}) e fixa o número mínimo de cuidadores por grau: para o
+grau I, um cuidador para cada 20 idosos, com carga de 8 horas por dia; para o grau II, um para
+cada 10 idosos, por turno. Numa instituição em que a maioria é de grau I e II, como a ILPI
+Butantã, a equipe da noite é pequena justamente quando os residentes estão sozinhos nos
+quartos. É essa lacuna que o monitoramento automático ajuda a cobrir.
+
+\subsection{Detecção automática de quedas}
+
+\paragraph{As fases da queda.} Uma queda pode ser descrita em quatro fases~\cite{noury}: a
+pré-queda, com a atividade normal; a fase crítica, do desequilíbrio ao impacto, em que o corpo
+fica em queda livre e $\amag$ cai abaixo de 1\,g; a pós-queda, com a pessoa parada, em geral
+deitada; e a recuperação, quando ela consegue se levantar ou é socorrida. Os atributos usados
+na pulseira medem essas fases: a queda livre antes do pico, o impacto, a quietude e a mudança
+de inclinação depois (Seção~\ref{sec:queda}).
+
+\paragraph{As abordagens.} As revisões da área separam os sistemas em três famílias: os
+vestíveis, com acelerômetro e giroscópio no corpo; os de sensores no ambiente, como piso,
+infravermelho e vibração; e os de visão, com câmeras~\cite{mubashir,igual}. As câmeras
+expõem a intimidade do residente; os sensores de ambiente precisam ser instalados em cada
+cômodo e só veem o que acontece ali; os vestíveis são baratos e funcionam em qualquer lugar,
+mas dependem de a pessoa usá-los, o que torna o conforto e a aceitação parte do
+problema~\cite{igual}. O projeto combina as duas primeiras famílias e dispensa a terceira: a
+pulseira detecta a queda, e os sensores do quarto alimentam as regras de rotina.
+
+\paragraph{Os métodos.} Os primeiros detectores vestíveis comparam $\amag$ com limiares: um
+pico acima de um limiar superior, às vezes combinado com um mínimo abaixo de um limiar inferior,
+que marca a queda livre~\cite{bourke}. São simples e baratos, mas também disparam em atividades
+com picos fortes, como correr e sentar com força. A alternativa é olhar uma janela de sinal em
+volta do pico, extrair atributos dela e decidir com um classificador treinado, como a regressão
+logística, o SVM ou o Random Forest~\cite{breiman}. O Q1~\cite{q1} comparou os dois caminhos,
+e o segundo foi para a pulseira (Seção~\ref{sec:queda}).
+
+\paragraph{Os dados.} Treinar e avaliar um detector exige quedas gravadas, e as bases públicas,
+como a SisFall~\cite{sisfall}, usam quedas simuladas por voluntários sobre colchões, ao lado de
+atividades do dia a dia de jovens e idosos. A falta de quedas reais de idosos é uma limitação
+comum da área~\cite{igual}. A posição do sensor também muda o sinal: a SisFall foi gravada na
+cintura, e a pulseira vai no pulso. Por isso o modelo da pulseira é provisório até ser
+retreinado com dados do pulso.
+
+\subsection{Redes de sensores e protocolos}
+
+\paragraph{Redes de sensores.} Uma rede de sensores sem fio é um conjunto de nós com sensores,
+processamento e rádio, que entregam o que medem a um nó coletor~\cite{akyildiz}. As topologias
+mais comuns são a estrela, em que cada nó fala direto com um nó central; o enlace ponto a ponto,
+entre dois nós; e a malha, em que os nós repassam as mensagens uns dos outros, o que amplia o
+alcance à custa de mais saltos e mais complexidade. Nas redes cabeadas, o RS-485 com Modbus
+depende de um mestre que pergunta a cada escravo; o CAN é multimestre, resolve as colisões pela
+prioridade do identificador sem perder a mensagem mais prioritária e faz o CRC e a confirmação
+em hardware~\cite{iso11898}.
+
+\paragraph{O rádio do ESP32-S3.} O chip oferece o Wi-Fi como estação ou ponto de acesso, o
+Bluetooth LE, o ESP-NOW, que manda quadros curtos direto a um endereço MAC, sem associação a
+uma rede~\cite{espnow}, e o ESP-WIFI-MESH, uma malha montada sobre o Wi-Fi~\cite{espidf}. A
+escolha entre eles para cada enlace está na Seção~\ref{sec:enlaces}, e a da topologia, na
+Seção~\ref{sec:topologia}.
+
+\paragraph{Interfaces abertas para os dados.} Uma interface aberta é baseada em padrões
+públicos, e qualquer cliente autorizado a usa, sem depender de fabricante nem de
+linguagem~\cite{alfuqaha}. Para levar os dados dos sensores a quem os consome, há quatro opções
+principais (Tabela~\ref{tab:protocolos}): o MQTT, de publicação e assinatura através de um
+\textit{broker}~\cite{mqtt}; o HTTP, de requisição e resposta, base das APIs REST~\cite{http};
+o WebSocket, um canal bidirecional persistente sobre TCP~\cite{websocket}; e o CoAP, de
+requisição e resposta sobre UDP, para dispositivos restritos~\cite{coap}.
+
+\begin{table}[H]
+\centering
+\caption{Protocolos abertos para disponibilizar os dados dos sensores (comparação feita no
+Projeto 1 deste semestre).}
+\label{tab:protocolos}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.7cm}@{}}
+\toprule
+Critério & MQTT & HTTP (REST) & WebSocket & CoAP \\
+\midrule
+Modelo & publica e assina & requisição e resposta & bidirecional & requisição e resposta \\
+Transporte & TCP & TCP & TCP & UDP \\
+Envio na hora do evento & sim & não: o cliente consulta & sim & sim (observação) \\
+Confirmação de entrega & QoS 1 e 2 & a resposta & não & mensagem confirmável \\
+Vários consumidores & sim, pelo \textit{broker} & não & não & não \\
+Estado retido & sim & só se o servidor guardar & não & não \\
+Aviso de nó desconectado & sim (\textit{Last Will}) & não & não & não \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sobre esses protocolos há ferramentas abertas de ingestão e visualização, como o
+\textit{broker} Mosquitto, o Node-RED, o InfluxDB com o Grafana e o ThingsBoard. Na comparação
+do Projeto 1 deste semestre, o MQTT ficou pelo envio na hora, pela confirmação de entrega e pelo
+desacoplamento: o hub publica uma vez, e o painel, os bancos e o notificador recebem cada um a sua
+cópia, cada um no seu ritmo. É o protocolo entre o hub e a central (Seção~\ref{sec:mqtt}). O
+HTTP ficou para a API do banco relacional (Seção~\ref{sec:banco}), em que o modelo de requisição e
+resposta é o natural: cadastrar, consultar, encerrar um alerta.
+
+\subsection{Condicionamento de sinais e sistemas de tempo real}
+
+\paragraph{Condicionamento.} Condicionar um sinal é adaptá-lo à entrada do conversor A/D:
+amplificá-lo para ocupar a faixa do conversor, filtrar o que está fora da banda de interesse,
+inclusive antes da amostragem, contra o \textit{aliasing}, ajustar o nível e proteger a
+entrada~\cite{pallas}. O amplificador não inversor, com ganho $G = 1 + R_2/R_1$, tem alta
+impedância de entrada e não carrega o sensor. Amplificadores operacionais cuja faixa de modo
+comum inclui o terra, como o LM358, funcionam com alimentação simples e dispensam a fonte
+negativa~\cite{lm358}. São as escolhas da Seção~\ref{sec:condicionamento}.
+
+\paragraph{Tempo real.} Um sistema operacional de tempo real divide o firmware em tarefas com
+prioridades, e o escalonador preemptivo põe para rodar a tarefa pronta de maior
+prioridade~\cite{freertos}. As tarefas trocam dados por filas e se coordenam por semáforos,
+mutexes e grupos de eventos; as interrupções devem ser curtas e passar o trabalho a uma tarefa.
+No ESP32-S3, o ESP-IDF traz o FreeRTOS em versão para os dois núcleos, e cada tarefa pode ser
+fixada num deles~\cite{espidf}. Essas são as regras do firmware das duas placas
+(Seção~\ref{sec:tasks}).

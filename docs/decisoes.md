@@ -515,7 +515,10 @@ O relatório final deve usar a coluna "Vale hoje".
 | Critério de queda | 2,5 g por 100 ms; queda livre + impacto + giroscópio; a² > 6,25 g²; cascata de 4 estágios com rede neural | gatilho de 2,0 g + Random Forest na pulseira (2026-11-11), provisório até os dados do pulso |
 | Wi-Fi do hub | AP+STA (S2 P1) | STA com `WIFI_PS_NONE` |
 | Onde rodam as regras | ESP32 (S1 P1), Node-RED na central (S2 P1) | hub (ESP32) |
-| Banco de dados | InfluxDB (S1 P1), "SQLite ou InfluxDB" (S2 P1) | InfluxDB para as séries; banco relacional em PostgreSQL. O SQLite é só o protótipo da atividade de Fundamentos de Software (2026-11-10), de onde vêm o esquema e as decisões de tipos |
+| Banco de dados | InfluxDB (S1 P1), "SQLite ou InfluxDB" (S2 P1) | InfluxDB para as séries; banco relacional em PostgreSQL, com API e ponte (2026-12-07). O SQLite é só a fila de envio da ponte, um arquivo por quarto, vinda do controlador do trabalho de Fundamentos de Software |
 | Versão do MQTT | 3.1.1 (S1 P1 RI03); o código antigo incluía o cliente MQTT 5 | 3.1.1 (decidido na implementação) |
 | Placa | ESP32 DevKit V1 (S1 P1) | ESP32-S3 DevKitC-1 |
-| Pinos | três mapas diferentes | a confirmar na PCB nova |
+| Pinos | três mapas diferentes | o da PCB v1 (`firmware/common/pcb/include/pcb_pins.h`), fabricada e conferida com o `hwtest` em 2026-12-07 |
+| Instituição e caráter social | seção própria, com perfil, atividades e demanda (S1 P1 Q2, S1 P3); uma frase só no Q2 até 2026-12-08 | Seções 1.2 e 1.3 do relatório final, com a demanda ligada ao sistema (Tabela 1) e a proteção dos dados |
+| Estatística de quedas | 30 % acima de 65 anos e 50 % acima de 80 (S1 P3), atribuída a um artigo sobre classificação de detectores (Noury et al.) | 28 a 35 % acima de 65 anos e 32 a 42 % acima de 70, do relatório da OMS (2007), no relatório final desde 2026-12-08 |
+| Sensibilidade pela posição do sensor | 81 % na coxa e 25 % na cintura (S1 P3, atribuída a um TCC) | fora do relatório final: não deu para conferir a fonte |

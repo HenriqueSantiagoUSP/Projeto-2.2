@@ -97,6 +97,14 @@ futuro, nuvem.
   núcleo explícito, ISR mínima, filtro de glitch, calibração do ADC, recuperação de bus-off, ESP-DSP. Slide novo
   em `aulas/`: acrescente a linha no índice.
 - Requisito de enunciado em conflito com `docs/` ou com o código: aponte o conflito antes de seguir.
+- **Relatório final** (o Q2 do S2 P3):
+  - segue a estrutura sugerida no enunciado do S1 P3: tema e objetivos, revisão bibliográfica, materiais e métodos
+    com os critérios de escolha, resultados, conclusões com as contribuições;
+  - mantém a instituição parceira e o caráter social do projeto (S1 P1, Q2).
+
+  Ao revisá-lo, confira os pedidos de **todos** os enunciados dos dois semestres, não só os do Q2. Referência nova
+  só de trabalho que existe e com o que ele de fato diz; o que não der para conferir fica de fora (ver as
+  inconsistências entre relatórios em `docs/decisoes.md`).
 
 ## Firmware (ESP-IDF 6.0.1, alvo `esp32s3`)
 
@@ -136,6 +144,9 @@ Demonstração com duas placas (Q3: pulseira → ESP-NOW → hub → MQTT): rote
   `firmware/room`.
 - **Pulseira:** o perfil de demonstração em `-B build/dupla`, com o MAC do hub no `menuconfig`.
 - O Wi-Fi, o broker, os MACs e as chaves ficam no `menuconfig` de cada pasta de build.
+
+Apresentação final (slides e demonstração nas PCBs montadas: hub com todos os sensores em `-B build/pcb`, pulseira
+em `build/dupla`): roteiro em `relatorios/Semestre 2/Projeto 3/Final/roteiro-apresentacao.md`.
 
 Teste de hardware da PCB recém-soldada (todas as peças, uma gravação, painel na serial; os dois cabos: a USB-C da
 PCB para o 5 V e a USB "UART" da DevKit para a serial): `cd firmware/hwtest` e `idf.py -p COMx build flash monitor`

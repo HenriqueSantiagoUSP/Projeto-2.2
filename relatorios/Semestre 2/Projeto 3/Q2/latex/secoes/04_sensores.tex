@@ -5,7 +5,8 @@
 
 O hub usa três sensores fixos no quarto, e a pulseira usa um sensor inercial e um botão
 (Tabela~\ref{tab:sensores}). Todos são módulos comuns e baratos, escolhidos no primeiro
-semestre e caracterizados no Projeto 2 daquele semestre; o que mudou desde então foi a faixa
+semestre pelos critérios da Seção~\ref{sec:criterios} e caracterizados no Projeto 2 daquele
+semestre; o que mudou desde então foi a faixa
 do acelerômetro (Seção~\ref{sec:mpu}) e a forma de ligar cada um à placa nova.
 
 \begin{table}[H]
@@ -28,6 +29,67 @@ MC-38 (até 8) & porta aberta ou fechada & --- & contato seco ao GND & 11, 12 (9
 \midrule
 \multicolumn{6}{@{}l}{\textit{As duas}} \\
 LED WS2812 da DevKit & (atuador) estado e alertas & --- & RMT, 1 fio & 38 ou 48 & 3,3\,V \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%----------------------------------------------------------------------
+\subsection{Critérios de seleção}\label{sec:criterios}
+
+Os sensores foram escolhidos no primeiro semestre por estes critérios, em ordem de prioridade:
+\begin{enumerate}
+  \item \textbf{Cobrir as situações de risco sem câmera:} a queda (aceleração e rotação no
+        corpo), as portas, a presença e a temperatura do quarto
+        (Tabela~\ref{tab:demanda}).
+  \item \textbf{Compatibilidade com o ESP32-S3:} sinais de 3,3\,V e interfaces que o chip tem
+        (I²C, ADC1 e GPIO), sem conversor de nível.
+  \item \textbf{Faixa e resolução que atendam aos requisitos:} $\pm$8\,g para o impacto não
+        saturar (RF01) e resolução de 0,1\,°C na temperatura (RNF10).
+  \item \textbf{Baixo consumo:} os sensores somam menos de 5\,mA, pouco perto da ESP32-S3 com o
+        rádio ligado. Isso importa na pulseira, que roda a bateria.
+  \item \textbf{Disponibilidade e custo:} módulos comuns no varejo, com folha de dados; um
+        quarto inteiro custa cerca de R\$\,\custoKit{} (Seção~\ref{sec:custo}).
+\end{enumerate}
+A Tabela~\ref{tab:porque_sensores} resume por que cada sensor foi escolhido.
+
+\begin{table}[H]
+\centering
+\caption{Por que cada sensor foi escolhido.}
+\label{tab:porque_sensores}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{12.0cm}@{}}
+\toprule
+Sensor & Por que este \\
+\midrule
+MPU-6050 & acelerômetro e giroscópio de 3 eixos num só chip, com faixas configuráveis, filtro interno e uma FIFO que permite amostrar a 200\,Hz sem depender do laço do firmware; interface I²C. Ele substituiu o sensor de vibração SW-420 da proposta de março, que só indicaria um impacto, sem a orientação e a forma do sinal que separam a queda de uma atividade \\
+LM35DZ & saída linear em graus Celsius (10\,mV/°C), calibrada de fábrica, com pouco autoaquecimento. É o sensor analógico do sistema e o que passa pelo condicionamento (Seção~\ref{sec:condicionamento}) \\
+HC-SR501 & percebe a presença pelo movimento, sem câmera, com alcance para o quarto inteiro; sensibilidade e tempo ajustáveis e saída digital de 3,3\,V, ligada direto ao GPIO \\
+MC-38 & contato seco, sem alimentação, barato e robusto: na porta vão só o ímã e o reed, com um par de fios até o hub \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Parâmetros elétricos e funcionais}\label{sec:parametros}
+
+A Tabela~\ref{tab:parametros} consolida os parâmetros de cada sensor como ele é usado no
+projeto: a alimentação e o consumo, a faixa e a resolução, a exatidão e o tempo de resposta.
+Os valores vêm das folhas de dados~\cite{mpu6050,lm35,hcsr501} e, no LM35, da caracterização
+do primeiro semestre (Seção~\ref{sec:lm35}).
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros elétricos e funcionais dos sensores, como usados no projeto.}
+\label{tab:parametros}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{4.4cm}@{}}
+\toprule
+Sensor & Alimentação e consumo & Faixa e resolução & Exatidão e resposta \\
+\midrule
+MPU-6050 (GY-521) & 3,3\,V, pelo regulador do módulo; $\sim$3,9\,mA com os dois sensores ligados & $\pm$8\,g, com 1/4096\,g; $\pm$500\,°/s, com 1/65,5\,°/s (16 bits) & filtro interno de 44\,Hz, com atraso de $\sim$4,9\,ms; 200\,Hz marcados pelo oscilador do sensor \\
+LM35DZ com o LM358 & 5\,V; o LM35 consome menos de 60\,µA & 0 a 57\,°C (limite do ADC); \lmResolComGanho\,°C por contagem & desvio RMS de \lmResRmsCadeia\,°C em torno da curva da cadeia (máximo de \lmResMaxCadeia\,°C); acompanha o ar em minutos \\
+HC-SR501 & 5\,V; $\sim$65\,µA em repouso & movimento até $\sim$7\,m, num cone de $\sim$110°; saída digital & 60\,s para estabilizar ao ligar; tempo da saída alta ajustável por trimpot \\
+MC-38 & passivo: só a corrente do \textit{pull-up} com a porta fechada & fecha com o ímã a até $\sim$25\,mm & comuta em menos de 1\,ms, com repique (\textit{debounce} de 50\,ms) \\
+Botão & passivo, com \textit{pull-up} & apertado ou solto & \textit{debounce} de 30\,ms \\
 \bottomrule
 \end{tabular}
 \end{table}

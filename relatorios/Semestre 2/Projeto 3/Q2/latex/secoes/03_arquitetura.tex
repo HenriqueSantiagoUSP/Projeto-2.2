@@ -83,18 +83,21 @@ Complexidade & média: confiabilidade por nossa conta & baixa & alta; disputa o 
 \end{table}
 
 \paragraph{Hub $\to$ central: MQTT.} Vários consumidores ao mesmo tempo, estado retido para
-quem conecta depois, \textit{Last Will} para saber que um hub caiu e QoS por criticidade.
+quem conecta depois, \textit{Last Will} para saber que um hub caiu e QoS por criticidade. A
+comparação com o HTTP, o WebSocket e o CoAP está na Tabela~\ref{tab:protocolos}.
 
 \paragraph{CAN.} Exigência da disciplina: integra o hub aos módulos dos outros grupos na
 sala. Não é caminho até a central. A pulseira também tem CAN, mas só em bancada, para
 testes; a pulseira de verdade não tem transceptor.
 
-\subsection{Topologia}
+\subsection{Topologia}\label{sec:topologia}
 
 A rede sem fio forma duas estrelas (Figura~\ref{fig:topologia}): em cada quarto, a pulseira
 fala só com o seu hub por ESP-NOW; e os hubs se associam ao ponto de acesso da ILPI como
-estações Wi-Fi, chegando à central por MQTT. O barramento CAN liga os hubs aos módulos dos
-outros grupos, com terminação de 120\,$\Omega$ nas duas pontas.
+estações Wi-Fi, chegando à central por MQTT. Hoje cada hub aceita uma pulseira, e a estrela do
+quarto é um enlace ponto a ponto; com mais pulseiras no mesmo quarto, ela cresce sem mudar de
+forma. O barramento CAN liga os hubs aos módulos dos outros grupos, com terminação de
+120\,$\Omega$ nas duas pontas.
 
 \begin{figure}[H]
 \centering
@@ -103,6 +106,36 @@ outros grupos, com terminação de 120\,$\Omega$ nas duas pontas.
 barramento CAN da sala.}
 \label{fig:topologia}
 \end{figure}
+
+\paragraph{Por que estrela, e não malha.} A Tabela~\ref{tab:topologias} compara as três
+topologias para a rede sem fio. A malha (no ESP32, o ESP-WIFI-MESH~\cite{espidf}) só se pagaria
+se o Wi-Fi da instituição não chegasse a todos os quartos: os hubs repassariam o tráfego uns dos
+outros, com mais saltos até a central e um nó raiz que, se cair, isola os demais. Os hubs ficam
+na tomada, dentro do alcance do ponto de acesso, e a estrela entrega cada alerta num salto. Na
+pulseira, uma malha exigiria manter o rádio associado, o que gasta a bateria.
+
+\begin{table}[H]
+\centering
+\caption{Topologias para a rede sem fio.}
+\label{tab:topologias}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Critério & Estrela (escolhida) & Ponto a ponto & Malha \\
+\midrule
+Saltos até a central & um & um & vários \\
+Alcance & o do nó central & o do enlace & maior, pelos repasses \\
+Complexidade & baixa & baixa & alta: rotas, nó raiz \\
+Falha de um nó & só ele sai do ar & o enlace cai & o nó raiz é crítico \\
+Uso no projeto & ESP-NOW no quarto; Wi-Fi até a central & hoje, no quarto & não usada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{O papel de cada nó.} A pulseira é um nó cliente: só envia, ao seu hub. O hub é o nó
+central da estrela do quarto, recebe a pulseira e roda as regras; na rede Wi-Fi, é cliente do
+ponto de acesso e do \textit{broker}. A central é o nó central da rede Wi-Fi: recebe tudo pelo
+\textit{broker} e distribui aos serviços.
 
 \subsection{Como o projeto chegou aqui}\label{sec:evolucao}
 
@@ -118,7 +151,7 @@ resume as entregas e o que mudou em cada uma.
 \toprule
 Quando & Entrega & Decisão marcante \\
 \midrule
-mar/26 & S1 P1 & ILPI Butantã como cenário; Modbus RTU sobre RS-485 com um Raspberry Pi mestre; Mosquitto, InfluxDB, Grafana e Telegram; queda = 2,5\,g por 100\,ms \\
+mar/26 & S1 P1 & ILPI Butantã como instituição parceira e cenário; Modbus RTU sobre RS-485 com um Raspberry Pi mestre; Mosquitto, InfluxDB, Grafana e Telegram; queda = 2,5\,g por 100\,ms \\
 mai/26 & S1 P2 & ESP32-S3-DevKitC-1; LM35 calibrado (22 pontos) e LM358 com G = 5,5; 18 ensaios do MPU-6050 \\
 jul/26 & S1 P3 & CAN no lugar do RS-485; PCB de face simples com todos os sensores; firmware em C \\
 ago/26 & S2 P1 & MQTT como interface aberta; CAN validado com o professor (28/08); hub e pulseira \\
@@ -133,3 +166,32 @@ As mudanças de maior impacto foram: o RS-485 deu lugar ao CAN, que a disciplina
 pedir; as regras saíram de um Node-RED na central e foram para o hub; a pulseira deixou o
 Wi-Fi e a alimentação por USB e passou a usar ESP-NOW; e o limiar fixo de queda virou só o
 gatilho de um classificador.
+
+\subsection{Ambientes computacionais}\label{sec:ferramentas}
+
+A Tabela~\ref{tab:ferramentas} reúne as ferramentas usadas em cada parte do projeto, com as
+versões. São todas abertas ou gratuitas, e as que rodam na central ficam em contêineres, com a
+versão fixada no arquivo do Docker Compose.
+
+\begin{table}[H]
+\centering
+\caption{Ambientes computacionais e ferramentas.}
+\label{tab:ferramentas}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.8cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Parte & Ferramenta & Uso \\
+\midrule
+Plataforma & ESP32-S3-DevKitC-1 & as duas placas \\
+Firmware & C com o ESP-IDF 6.0.1 (FreeRTOS, Wi-Fi, ESP-NOW, MQTT, TWAI) e a biblioteca ESP-DSP & as duas placas e o teste de hardware \\
+Testes no computador & gcc (MSYS2) & a lógica pura do firmware, contra os vetores do Python \\
+Placa & KiCad 10.0.6 e o \code{kicad-cli} & esquema, layout, visualização 3D, ERC e DRC, Gerber e furação \\
+Simulação & simulador SPICE & o condicionamento do LM35, no primeiro semestre \\
+Modelo de queda & Python 3.12 com o \code{uv}: NumPy, scikit-learn, statsmodels, PyTorch & os 22 métodos do Q1 e o modelo exportado para a pulseira \\
+Central & Docker Compose: Mosquitto 2.0.20, Telegraf 1.32, InfluxDB 2.7, Grafana 11.3.0, PostgreSQL 17 & \textit{broker}, histórico, painéis e banco relacional \\
+Serviços da central & Python 3.12: Flask 3.1 com gunicorn, psycopg 3, paho-mqtt e HTTPie & API, ponte, notificador e cadastro \\
+Ensaios & Python com pyserial e matplotlib; Postman & a demonstração com uma placa; os testes da API \\
+Documentação & Git e GitHub; LaTeX (TikZ e circuitikz) & versões, relatórios e apresentações \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -14,11 +14,11 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 
 - [ ] **Q2 (17/11):** relatório com sensores, condicionamento de sinais, interface CAN, interface sem fio e a
   placa desenvolvida (primeira interação de entrega).
-  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/` (88 páginas desde 2026-12-07, com
-    os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica de alarmes falsos
-    desde 2026-11-17).
+  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/`. Tem 96 páginas desde 2026-12-08.
+    Desde 2026-11-17 traz os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica
+    de alarmes falsos.
   - **Atualizado em 2026-12-07** para a entrega final:
-    - o texto com o ensaio de 24/11 e o Telegram: o resumo, a Seção 11.2, a seção de verificação (hoje a 13:
+    - o texto com o ensaio de 24/11 e o Telegram: o resumo, a Seção 11.2, a seção de verificação (hoje a 14:
       duas linhas na tabela do que foi verificado, os parágrafos "Duas placas por ESP-NOW" e "Notificação no
       celular", o teste da placa montada com o `hwtest` no plano) e as conclusões;
     - a Seção 11.2 com o perfil do bot e uma figura de dois prints; a Seção 6 com as placas montadas e uma
@@ -29,7 +29,7 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       Apêndice D), o eco do CAN confirmado na placa (Seção 8), o "sem leitura" do painel e o usuário de leitura
       do Grafana (Seção 11), as placas montadas com todas as peças (Seção 14) e as contagens de testes
       conferidas de novo (números de seção de hoje, com o banco na 12);
-    - as fotos: a PCB montada (Figura 18) e os dois prints do bot (Figura 35). A do serial do ESP-NOW saiu do
+    - as fotos: a PCB montada (hoje a Figura 19) e os dois prints do bot (hoje a Figura 36). A do serial do ESP-NOW saiu do
       plano por decisão do grupo, e o bloco comentado foi apagado.
   - **Avaliação do professor (2026-12-07):** "finalizar o relatório com os resultados e desenvolvimentos do banco
     de dados e da interface". Feito no mesmo dia: Seção 12 nova ("Banco de dados relacional e interface": modelo
@@ -40,21 +40,55 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     a ponte com o MER do SQLite e o diagrama de sequência, os quadros do painel, os testes e os 11 alertas do
     ensaio. Por fim, uma revisão de coerência levou o banco ao resto do relatório: resumo, introdução, requisitos
     novos (RF21, RF22, RNF15), arquitetura, testes, broker, verificação e conclusões.
-  - A Figura 42 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
-    com os nomes dos tipos). A Figura 34 (painel "Quartos") foi refeita em 2026-12-07 com uma rodada nova do
+  - A Figura 43 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
+    com os nomes dos tipos). A Figura 35 (painel "Quartos") foi refeita em 2026-12-07 com uma rodada nova do
     simulador, e a mensagem do notificador na Seção 11.2 é a da queda dessa rodada.
+  - **A instituição e o caráter social (2026-12-08, pedido do grupo):** o relatório só citava a ILPI Butantã numa
+    frase. A introdução ganhou:
+    - a Seção 1.2, "A instituição parceira": perfil, residentes (os graus de dependência pela RDC 283 da Anvisa),
+      atividades, a demanda e a foto da fachada;
+    - a Seção 1.3, "O caráter social do projeto", com a Tabela 1, que liga a demanda da instituição à resposta do
+      sistema, aos requisitos e às seções.
+
+    As conclusões ganharam "O retorno para a instituição", e o resumo, uma frase. Tudo saiu das entregas do
+    primeiro semestre: não houve outro contato com a ILPI. Com a figura e a tabela novas no começo, a numeração das
+    figuras e das tabelas seguintes subiu uma unidade.
+  - **Revisão de completude contra os enunciados dos dois semestres (2026-12-08):** entrou o que faltava do que
+    a disciplina pede:
+    - a **revisão bibliográfica**, numa Seção 2 nova: quedas e o cuidado nas ILPIs (a estatística da OMS e os
+      cuidadores mínimos da RDC 283), detecção de queda, redes de sensores e protocolos (com a tabela MQTT ×
+      HTTP × WebSocket × CoAP do S2 P1, Q1), condicionamento e tempo real;
+    - **na arquitetura:** as topologias comparadas (estrela, ponto a ponto, malha) e o papel de cada nó (S2 P1,
+      Q3), e os ambientes computacionais (S1 P1, Q4);
+    - **nos sensores:** os critérios de seleção e a tabela consolidada de parâmetros elétricos e funcionais (S1
+      P2, Q1 e Q2);
+    - **nas conclusões:** as contribuições técnicas;
+    - **no caráter social:** a proteção dos dados (LGPD).
+
+    São 13 referências novas, todas para o grupo conferir antes da entrega. Com a Seção 2 nova, as seções
+    seguintes subiram um número (o banco é a 13, a verificação a 14, o custo a 15, as conclusões a 16), e as
+    tabelas também. Os números de seção citados acima, neste item, são os da época de cada mudança.
   - **Falta só a revisão do grupo.**
 
     Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é a placa 2 em 1, não uma pulseira
     pronta).
-- [ ] **Apresentação** (o grupo monta nesta semana, a de 07/12; o prazo e o que ela pede ainda não estão em
-  [`relatorios/README.md`](../relatorios/README.md)). Do plano de fechar antes dela os resultados medidos:
-  - pronto: o Telegram (1,43 s), os dois prints do bot, a foto da placa montada e o `hwtest` nas duas placas,
-    todos no relatório;
-  - falta: o que der da bancada abaixo (uma queda da pulseira por ESP-NOW até o celular é o resultado que mais
-    falta mostrar) e os slides.
-
-  Quando houver enunciado, acrescentar a seção no índice de `relatorios/`.
+- [ ] **Apresentação final** (semana de 07/12): 15 min de slides, depois ~5 min de demonstração nas PCBs, com a
+  placa em exposição. O formato veio do grupo; o enunciado do Projeto 3 não fala dela. A data ainda não está
+  registrada.
+  - Prontos em 2026-12-08, em `relatorios/Semestre 2/Projeto 3/Final/`:
+    - os slides (`apresentacao/main.tex`);
+    - o roteiro, com a fala de cada slide, a demonstração e os planos B (`roteiro-apresentacao.md`).
+  - **Falta, antes do dia:**
+    - gravar o hub e a pulseira nas PCBs. Liga-se aos itens "Hub gravado e conferido" e "Pulseira gravada e
+      conferida", abaixo;
+    - preencher o `PULSEIRA_REAL` no `.env`;
+    - fazer o ensaio completo do roteiro. A queda da pulseira real até o celular e o banco ainda não foi vista: é
+      o item "Queda real da pulseira até o banco relacional".
+  - Depois do ensaio, se a queda chegar ao banco, acrescentar "queda real até o banco" ao quadro "Nas placas" do
+    slide 18.
+  - O projeto termina nesta apresentação: os slides não têm "o que falta" nem "próximos passos" (decisão do grupo
+    em 2026-12-08). O relatório mantém os próximos passos, que o enunciado do relatório final pede.
+  - A revisão dos slides pelo grupo.
 
 ## Agora: verificação em bancada
 
@@ -333,6 +367,38 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 ## Concluído
 
 O mais recente no topo.
+
+- [x] **2026-12-08 — Slides e roteiro da apresentação final**, em `relatorios/Semestre 2/Projeto 3/Final/`.
+  - **Slides** (Beamer 16:9, com o tema da apresentação do Q1): 21 slides para os 15 min. Vão da motivação e da
+    ILPI Butantã aos sensores, ao condicionamento, à PCB, ao firmware, às regras, ao CAN, ao sem fio, à detecção de
+    queda, à central e ao banco, e terminam no caminho de uma queda, na verificação, no custo e nas conclusões.
+  - No mesmo dia, a pedido do grupo:
+    - saíram os 9 slides de reserva para as perguntas e o "Perguntas?" do slide final. As respostas curtas
+      continuam no roteiro;
+    - os slides acompanharam o relatório revisado:
+      - a estatística da OMS no slide 2;
+      - o "Caráter social" no slide 3;
+      - o slide 5 novo, "O que a literatura mostra";
+      - os critérios dos sensores;
+      - no slide do sem fio, as alternativas ao MQTT e a topologia.
+
+      O slide do custo saiu, e o custo virou um tópico nas conclusões. Continuam 21 slides e ~15 min de fala;
+    - os slides foram reescritos só com tópicos curtos, figuras e diagramas (a classe passou a 11pt). A explicação
+      fica na fala do roteiro.
+  - Os diagramas, as figuras e os números vêm do relatório final por `\input` e `\graphicspath`, sem cópia. A foto
+    da fachada da ILPI veio da entrega do S1 P1 (quesitos 1 e 2); desde 2026-12-08 ela fica no relatório
+    (`Q2/latex/imagens/`), que também a usa.
+  - **Roteiro:** a fala de cada slide, com o tempo-alvo e o que cortar se atrasar, e as respostas às perguntas
+    prováveis. A demonstração nas PCBs tem a preparação, a montagem, a sequência de 5 min e os planos B.
+  - Verificado:
+    - `pdflatex` duas vezes, sem erros e sem *overfull*;
+    - os slides renderizados e conferidos um a um na imagem (os 30 da primeira versão; depois, o slide final);
+    - os números conferidos com o relatório final;
+    - a fala contada por script: ~1.960 palavras, ~15 min a 130 palavras/min (~13,5 min sem os trechos
+      marcados para cortar); a sequência da demonstração soma 5 min;
+    - os links do roteiro conferidos por script.
+  - Não verificado: a demonstração nas PCBs. O hub e a pulseira ainda não foram gravados nelas (item acima, em
+    Entregas).
 
 - [x] **2026-12-07 — Banco relacional: só a parte que roda no projeto** (pedido do grupo: o submódulo trazia o
   repositório de Fundamentos inteiro, com o relatório e o enunciado de outra disciplina). O submódulo saiu, e

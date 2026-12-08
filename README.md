@@ -3,6 +3,12 @@
 Rede de sensores para o monitoramento contínuo e não invasivo de idosos em Instituições de Longa Permanência
 (ILPIs). Projeto das disciplinas Projeto Integrativo 2 e 3 da Escola Politécnica da USP.
 
+A instituição parceira é a ILPI Butantã (Dom Paulo Evaristo Arns), filantrópica, em São Paulo, com cerca de 60
+residentes. A demanda dela é acompanhar os residentes no turno da noite, com poucos cuidadores. A resposta do projeto
+é uma tecnologia de baixo custo, sem câmera, que preserva a autonomia de quem ainda se cuida. O perfil da instituição
+e o caráter social do projeto estão nas Seções 1.2 e 1.3 do relatório final
+([`relatorios/Semestre 2/Projeto 3/Q2/latex/main.pdf`](<relatorios/Semestre 2/Projeto 3/Q2/latex/main.pdf>)).
+
 - **Hub do quarto** (ESP32-S3):
   - presença (HC-SR501), temperatura (LM35DZ) e portas (reed switch MC-38, quantas forem necessárias);
   - roda as regras de alerta (saída noturna, banheiro, inatividade, temperatura);

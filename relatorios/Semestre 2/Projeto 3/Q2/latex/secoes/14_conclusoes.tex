@@ -35,6 +35,27 @@ Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por
 \end{tabular}
 \end{table}
 
+\subsection{Contribuições técnicas}
+
+Além do protótipo, o projeto deixa soluções que valem para outros sistemas parecidos:
+\begin{itemize}
+  \item \textbf{Uma PCB para duas funções}, com o mapa de pinos escrito uma vez e conferido na
+        compilação: pino repetido, proibido ou reservado faz o build falhar
+        (Seção~\ref{sec:pcb}).
+  \item \textbf{Detecção de queda embarcada com paridade}: o pipeline com o Random Forest roda no
+        ESP32-S3 em poucos milissegundos, e o código C é gerado do mesmo Python que treina o
+        modelo e conferido contra ele, janela a janela (Seção~\ref{sec:queda}).
+  \item \textbf{Um contrato único de mensagens}, para o MQTT, o CAN e o ESP-NOW, documentado e
+        compilado nas duas placas (Seções~\ref{sec:can} e~\ref{sec:semfio}).
+  \item \textbf{Entrega garantida da queda pelo ESP-NOW}: confirmação, descoberta de canal,
+        reenvio até entregar e descarte da repetida (Seção~\ref{sec:espnow}).
+  \item \textbf{Regras de alerta em C puro}, testadas no computador, com cada alerta publicado
+        uma vez só, como um episódio (Seção~\ref{sec:firmware}).
+  \item \textbf{Uma central com bancos que se completam}: as séries para os painéis e um banco
+        relacional que não perde nem duplica alertas, com a API e a ponte paradas
+        (Seção~\ref{sec:banco}).
+\end{itemize}
+
 \subsection{Limitações}
 
 \begin{itemize}
@@ -43,6 +64,20 @@ Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por
         medição de bateria.
   \item A cobertura do ESP-NOW fica limitada ao raio do hub; o corredor e as áreas comuns
         estão fora do escopo desta fase.
+\end{itemize}
+
+\subsection{O retorno para a instituição}
+
+O protótipo responde às situações que preocupam a ILPI Butantã (Tabela~\ref{tab:demanda}): a
+queda, o pedido de ajuda, a saída noturna, o banheiro, a inatividade e a temperatura chegam ao
+celular do cuidador, sem câmera e com peças de baixo custo. Para que ele chegue de fato à
+instituição, os passos com ela são:
+\begin{itemize}
+  \item apresentar o protótipo e os resultados à coordenação e aos cuidadores;
+  \item ajustar com os cuidadores os tempos das regras (saída noturna, banheiro, inatividade)
+        à rotina da casa. O hub aceita os novos valores por MQTT, sem regravar o firmware;
+  \item um piloto num quarto, com o consentimento dos residentes e da instituição;
+  \item treinar a equipe no bot do Telegram e no painel de atendimentos.
 \end{itemize}
 
 \subsection{Próximos passos}

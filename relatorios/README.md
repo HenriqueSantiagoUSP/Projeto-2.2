@@ -173,9 +173,22 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 [`Q2/latex/main.pdf`](<Semestre 2/Projeto 3/Q2/latex/main.pdf>).
 - **Layout:** o mesmo do Q1 (capa, contracapa, `figuras/`, `imagens/`, `tabelas/`). Um arquivo por seção em
   `secoes/` e os diagramas em TikZ e circuitikz em `diagramas/`.
-- **Conteúdo** (~88 páginas):
-  - requisitos e arquitetura;
-  - sensores, com a caracterização do LM35 e do MPU-6050;
+- **Conteúdo** (~96 páginas):
+  - a instituição parceira (ILPI Butantã: perfil, residentes, atividades, demanda) e o caráter social do projeto,
+    com:
+    - a tabela que liga a demanda dela ao sistema;
+    - a proteção dos dados (LGPD).
+
+    Entrou em 2026-12-08, a partir das entregas do primeiro semestre. O retorno para a instituição está nas
+    conclusões;
+  - revisão bibliográfica (desde 2026-12-08):
+    - quedas e ILPIs (OMS, RDC 283);
+    - detecção de queda;
+    - redes de sensores e protocolos, com a comparação MQTT × HTTP × WebSocket × CoAP;
+    - condicionamento e tempo real;
+  - requisitos e arquitetura, com as topologias comparadas, o papel de cada nó e os ambientes computacionais;
+  - sensores, com os critérios de seleção, a tabela de parâmetros elétricos e funcionais e a caracterização do
+    LM35 e do MPU-6050;
   - condicionamento do LM35 (circuito, simulação, validação, filtro RC) e condicionamento digital;
   - PCB v1 (pinos, alimentação, esquema, layout, regras, ERC/DRC);
   - firmware e testes no PC;
@@ -197,14 +210,14 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
     - os testes, o ensaio alerta por alerta e as limitações;
   - o que foi verificado e o plano de testes em bancada;
   - custo do sistema: quanto custa equipar um quarto (hub e pulseira), por grupo, e o que pesa;
-  - conclusões e apêndices (esquema completo, pinos, lista de materiais com o custo item por item,
-    reprodução).
+  - conclusões, com as contribuições técnicas e o retorno para a instituição;
+  - apêndices: esquema completo, pinos, lista de materiais com o custo item por item, reprodução.
 - **Geração:** gráficos, tabelas, números (`tabelas/numeros.tex`) e exportações da PCB saem de
   `modelo/experimentos/12_relatorio_q2.py`. Compila com `pdflatex main.tex`, duas vezes.
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
   em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
-- **MER da Seção 12:** `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
+- **MER da seção do banco relacional** (hoje a 13): `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
   gerados dos DDL de `interface/banco/sql` por `Q2/latex/gerar_mer.py`. Ele traz o gerador do relatório de
   Fundamentos (de onde veio o banco), com dois ajustes:
   - caminhos próprios para as setas pulseira → idoso (em linha reta, passava por cima da tabela `alerta`) e
@@ -224,3 +237,31 @@ central.
 - **Perfis de firmware:**
   - `firmware/room/sdkconfig.demo.defaults`: só o PIR;
   - na pulseira, o perfil de demonstração com o MAC do hub, no build `build/dupla`.
+
+**Apresentação final** (semana de 07/12/2026). O enunciado do Projeto 3 não fala dela; o formato veio do grupo:
+15 min de slides, depois ~5 min de demonstração nas PCBs, com a placa em exposição.
+- **Slides:** [`Final/apresentacao/main.tex`](<Semestre 2/Projeto 3/Final/apresentacao/main.tex>), com o PDF em
+  [`Final/apresentacao/main.pdf`](<Semestre 2/Projeto 3/Final/apresentacao/main.pdf>).
+  - Beamer 16:9, com o tema do Q1: 21 slides, só com tópicos, figuras e diagramas (a explicação fica no roteiro).
+  - Conteúdo, das motivações aos resultados:
+    - o problema (com a estatística da OMS) e a ILPI Butantã, com o caráter social;
+    - objetivos e metas;
+    - o que a literatura mostra (revisão bibliográfica);
+    - arquitetura;
+    - sensores (com os critérios), condicionamento e PCB;
+    - firmware, regras, CAN, sem fio (com as alternativas ao MQTT e a topologia) e queda;
+    - central e banco relacional;
+    - o caminho de uma queda, a verificação com as metas conferidas, e as conclusões (resultados com o custo,
+      contribuições e limitações).
+
+    Sem "o que falta" nem "próximos passos": o projeto termina nesta apresentação.
+  - Os diagramas, as figuras e os números vêm do relatório final (`Q2/latex`) por `\input` e `\graphicspath`, sem
+    cópia: basta recompilar se o relatório mudar. A foto da ILPI (`Q2/latex/imagens/ilpi_butanta.jpg`) veio da entrega dos
+    quesitos 1 e 2 do S1 P1.
+  - Compila com `pdflatex main.tex`, duas vezes.
+- **Roteiro:** [`Final/roteiro-apresentacao.md`](<Semestre 2/Projeto 3/Final/roteiro-apresentacao.md>), com:
+  - a fala de cada slide, com o tempo e os cortes possíveis;
+  - as perguntas prováveis;
+  - a demonstração nas PCBs: preparação, montagem, a sequência de 5 min e os planos B.
+- **Antes do dia:** gravar o hub e a pulseira nas PCBs e ensaiar a demonstração
+  ([`docs/pendencias.md`](../docs/pendencias.md)).

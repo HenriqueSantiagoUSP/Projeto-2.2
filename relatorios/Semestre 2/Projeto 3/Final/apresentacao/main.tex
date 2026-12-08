@@ -1,0 +1,689 @@
+% ============================================================
+%  Projeto Integrativo 3 — Projeto 3: apresentação final
+%  Monitoramento não invasivo de idosos em ILPIs
+%  Escola Politécnica da USP
+%
+%  15 min de slides, seguidos da demonstração nas PCBs (~5 min).
+%  Os slides têm só tópicos, figuras e diagramas; a explicação fica na fala.
+%  Roteiro da fala e da demonstração: ../roteiro-apresentacao.md
+%
+%  Reaproveita, sem copiar, o relatório final (../../Q2/latex): os diagramas TikZ
+%  (diagramas/), as figuras e fotos (figuras/, imagens/) e os números
+%  (tabelas/numeros.tex). Se o relatório mudar, basta recompilar. A foto da ILPI
+%  (imagens/ilpi_butanta.jpg, do relatório) veio da entrega dos quesitos 1 e 2 do
+%  Projeto 1 do primeiro semestre.
+%
+%  Compile com `pdflatex main.tex`, duas vezes.
+% ============================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{icomma}
+\usepackage{booktabs,makecell,array,tabularx}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,shapes.multipart,fit,calc,backgrounds,
+                decorations.pathreplacing}
+\usepackage[siunitx,european resistors,american inductors]{circuitikz}
+
+% O relatório final: figuras, fotos, diagramas e números
+\newcommand{\relatorio}{../../Q2/latex}
+\graphicspath{{../../Q2/latex/}}
+\input{../../Q2/latex/tabelas/numeros.tex}
+
+% --- Cores: as do relatório ---
+\definecolor{uspblue}{RGB}{0,84,166}
+\definecolor{lightblue}{RGB}{220,235,248}
+\definecolor{corhub}{RGB}{42,120,214}
+\definecolor{corvest}{RGB}{235,104,52}
+\definecolor{corcentral}{RGB}{27,175,122}
+\definecolor{corambas}{RGB}{98,80,214}
+\definecolor{cinza}{RGB}{137,135,129}
+\definecolor{tinta}{HTML}{0B0B0B}
+\definecolor{tinta2}{HTML}{52514E}
+\definecolor{mudo}{HTML}{898781}
+
+% --- Tema próprio, o mesmo da apresentação do Q1 ---
+\setbeamercolor{structure}{fg=uspblue}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{alerted text}{fg=corvest}
+\setbeamercolor{frametitle}{fg=white,bg=uspblue}
+\setbeamercolor{block title}{fg=white,bg=uspblue}
+\setbeamercolor{block body}{bg=lightblue}
+\setbeamercolor{block title alerted}{fg=white,bg=corvest}
+\setbeamercolor{block body alerted}{bg=corvest!10}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{itemize subitem}[triangle]
+\setbeamertemplate{enumerate items}[default]
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=3.6ex,dp=1.4ex,leftskip=0.6cm,rightskip=0.6cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+  \vspace{0.05cm}
+}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1.1ex,leftskip=0.6cm,rightskip=0.6cm]{normal text}%
+    \tiny\color{mudo}EPUSP -- Projeto Integrativo 3 \,$\cdot$\, Apresentação final \,$\cdot$\,
+    Monitoramento não invasivo de idosos em ILPIs\hfill\insertframenumber/\inserttotalframenumber
+  \end{beamercolorbox}}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.1em}
+\setbeamersize{text margin left=0.6cm, text margin right=0.6cm}
+
+% --- Macros (as do relatório, que os diagramas usam) ---
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\amag}{|a|}
+\newcommand{\wmag}{|\omega|}
+\newcommand{\nota}[1]{{\footnotesize\color{tinta2}#1}}
+\newcommand{\docentes}{Wesley Beccaro e Marco Isaías Alayo Chávez}
+% \diagrama{altura máxima}{arquivo}: um diagrama do relatório, reduzido para caber
+\newcommand{\diagrama}[2]{%
+  \begin{adjustbox}{max width=\linewidth, max totalheight=#1, center}%
+    \input{\relatorio/diagramas/#2}%
+  \end{adjustbox}}
+% Lista de tópicos: frases curtas, com um respiro entre elas
+\newenvironment{topicos}{\begin{itemize}\setlength{\itemsep}{0.5em}}{\end{itemize}}
+
+% Estilos dos diagramas: os do relatório e alguns só dos slides
+\tikzset{
+  bloco/.style={draw=#1, fill=#1!10, rounded corners=3pt, align=center, font=\footnotesize,
+                minimum height=0.9cm, inner sep=4pt, thick},
+  bloco/.default=uspblue,
+  seta/.style={-{Stealth[length=2.2mm]}, thick, draw=#1},
+  seta/.default=black!70,
+  rotulo/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center},
+  sem fio/.style={-{Stealth[length=2.2mm]}, thick, dashed, draw=#1},
+  sem fio/.default=black!70,
+  caixa/.style={bloco=#1, font=\small, minimum height=1.1cm, text width=2.5cm},
+  caixa/.default=uspblue,
+  etapa/.style={bloco=#1, font=\scriptsize, minimum height=1.2cm, text width=1.55cm, inner sep=3pt},
+  etapa/.default=corvest,
+  legenda/.style={font=\scriptsize, color=tinta2, align=center},
+  % Estilos com parâmetro ficam aqui: dentro de um frame, o #1 quebra o argumento do frame
+  risco/.style={bloco=#1, font=\normalsize\bfseries, text width=4.4cm, minimum height=0.85cm, anchor=north},
+  no/.style={bloco=#1, font=\small, minimum height=1.25cm, text width=2.7cm},
+}
+
+% Tabelas dos slides: linhas um pouco mais altas
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+
+% ============================================================
+%  1. Capa
+% ============================================================
+\begin{frame}[plain]
+  \centering
+  \vspace{0.1cm}
+  \includegraphics[height=1.4cm]{imagens/Logo-Escola-Politecnica.jpg}\\[0.12cm]
+  {\footnotesize\bfseries UNIVERSIDADE DE S\~AO PAULO \,--\, ESCOLA POLIT\'ECNICA}\\[0.35cm]
+  {\color{uspblue}\rule{0.82\paperwidth}{1.2pt}}\\[0.25cm]
+  {\LARGE\bfseries\color{uspblue} Monitoramento não invasivo de idosos em ILPIs}\\[0.2cm]
+  {\large Rede de sensores com detecção de queda na pulseira}\\[0.2cm]
+  {\color{uspblue}\rule{0.82\paperwidth}{1.2pt}}\\[0.35cm]
+  {\small Projeto Integrativo 3 \,--\, Projeto 3, apresentação final}\\[0.35cm]
+  {\footnotesize
+   \begin{tabular}{l@{\hspace{0.8cm}}l@{\hspace{0.8cm}}l}
+     Dimitri Garcia & Henrique Guimarães Margarido & Henrique Santiago \\
+     \color{tinta2}NUSP 16862224 & \color{tinta2}NUSP 5797753 & \color{tinta2}NUSP 16872729 \\
+   \end{tabular}}\\[0.3cm]
+  {\scriptsize\color{tinta2} Docentes: \docentes \quad$\cdot$\quad Dezembro de 2026}
+\end{frame}
+
+% ============================================================
+%  Contexto
+% ============================================================
+\begin{frame}{O problema}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \begin{topicos}
+        \item ILPI: poucos cuidadores
+        \item À noite, menos ainda
+        \item Riscos sem testemunha
+        \item Quedas: 28--35\,\% dos 65+ por ano (OMS)
+        \item O que importa: \textbf{tempo até o cuidador}
+      \end{topicos}
+      \vspace{0.3cm}
+      \begin{block}{Proposta}
+        Sensores + pulseira $\to$ aviso no celular\\
+        Sem câmera
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \node[risco=corvest] (q) at (0,0) {Queda};
+        \node[risco=corhub, below=0.2cm of q] (s) {Saída noturna};
+        \node[risco=corhub, below=0.2cm of s] (b) {Banheiro prolongado};
+        \node[risco=corhub, below=0.2cm of b] (i) {Inatividade};
+        \node[risco=corhub, below=0.2cm of i] (t) {Temperatura};
+        \node[legenda, below=0.2cm of t] {\textcolor{corvest}{$\blacksquare$} pulseira \quad
+              \textcolor{corhub}{$\blacksquare$} hub do quarto};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A instituição: ILPI Butantã}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.5\textwidth}
+      \includegraphics[width=\linewidth]{imagens/ilpi_butanta.jpg}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{topicos}
+        \item Filantrópica, São Paulo
+        \item $\sim$60 residentes, 60+ anos
+        \item Dependência grau I e II
+        \item Demanda: \textbf{o turno da noite}
+      \end{topicos}
+      \vspace{0.3cm}
+      \begin{block}{Caráter social}
+        Baixo custo $\cdot$ sem câmera\\
+        Autonomia dos residentes\\
+        Menos tempo até o socorro
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Objetivos e metas}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      \textbf{\color{uspblue}Objetivos}
+      \begin{topicos}
+        \item Sensores e condicionamento
+        \item Uma PCB para as duas placas
+        \item Rede CAN da sala
+        \item ESP-NOW e MQTT
+        \item Queda detectada na pulseira
+        \item Central e banco relacional
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \textbf{\color{uspblue}Metas}\\[0.15cm]
+      {\small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Queda $\to$ broker & $\le$ 500\,ms \\
+        Alerta $\to$ celular & $\le$ 5\,s \\
+        Quedas detectadas & $\ge$ 90\,\% \\
+        Alarmes falsos & $\le$ 1 por dia \\
+        Eventos perdidos & nenhum \\
+        Temperatura & $\pm$1\,°C \\
+        Sem internet & tudo, menos o Telegram \\
+        \bottomrule
+      \end{tabular}}\\[0.25cm]
+      \begin{alertblock}{Diretriz: processar na ESP32}
+        Queda na pulseira $\cdot$ regras no hub
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{O que a literatura mostra}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \textbf{\color{uspblue}Detecção de queda: três abordagens}\\[0.3cm]
+      \begin{tikzpicture}[ab/.style={font=\small, text width=3.3cm, minimum height=1.0cm, anchor=west,
+                                    align=left}]
+        \node[bloco=corvest, ab] (v) at (0,0) {\textbf{Vestível}\\acelerômetro no corpo};
+        \node[bloco=corhub, ab] (a) at (0,-1.45) {\textbf{Ambiente}\\portas, presença, piso};
+        \node[bloco=cinza, ab] (c) at (0,-2.9) {\textbf{Câmera}\\visão computacional};
+        \node[anchor=west, font=\small] at (v.east) {\;\textcolor{corcentral}{$\checkmark$} a pulseira};
+        \node[anchor=west, font=\small] at (a.east) {\;\textcolor{corcentral}{$\checkmark$} o hub do quarto};
+        \node[anchor=west, font=\small] at (c.east) {\;\textcolor{corvest}{$\times$} privacidade};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{topicos}
+        \item Limiar: simples, mas dispara ao correr
+        \item Classificador sobre a janela: menos alarmes
+        \item Bases públicas: quedas simuladas
+        \item Sensor na cintura, não no pulso
+      \end{topicos}
+      \vspace{0.3cm}
+      \nota{Mubashir et al. (2013); Igual et al. (2013); Bourke et al. (2007); SisFall (2017)}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+%  Arquitetura
+% ============================================================
+\begin{frame}{Arquitetura}
+  \diagrama{0.7\textheight}{arquitetura}
+  \vspace{0.3cm}
+  \centering
+  \textbf{\color{uspblue}Processamento na borda} \quad$\cdot$\quad
+  \textbf{\color{uspblue}MQTT como contrato} \quad$\cdot$\quad
+  \textbf{\color{uspblue}Funciona sem internet}
+\end{frame}
+
+% ============================================================
+%  Hardware
+% ============================================================
+\begin{frame}{Sensores}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.4\textwidth}
+      {\small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        \textcolor{corvest}{\textbf{Pulseira}} & \\
+        MPU-6050 & $\pm$8\,g, 200\,Hz \\
+        Botão & 2 toques $\cdot$ 3\,s \\
+        \midrule
+        \textcolor{corhub}{\textbf{Hub}} & \\
+        LM35DZ & temperatura \\
+        HC-SR501 & presença \\
+        MC-38 & portas (até 8) \\
+        \bottomrule
+      \end{tabular}}\\[0.4cm]
+      \textbf{\color{uspblue}Critérios}
+      \begin{topicos}
+        \item Sem câmera
+        \item 3,3\,V, interfaces do ESP32-S3
+        \item Baixo consumo, varejo
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figuras/fig_saturacao.png}\\[0.15cm]
+      \textbf{$\pm$2\,g satura:} queda $\approx$ corrida\\
+      \textbf{$\pm$8\,g:} 9,0\,g $\times$ 4,7\,g
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Condicionamento do LM35}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \diagrama{0.5\textheight}{circuito_lm35}
+      \vspace{0.2cm}
+      \includegraphics[width=\linewidth]{figuras/fig_lm35_faixa_adc.png}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{topicos}
+        \item Ganho 5,55: \lmOcupSemGanho\,\% $\to$ \lmOcupComGanho\,\%
+        \item Só 5\,V
+        \item Filtro RC: \rcFc\,Hz
+        \item Calibração da cadeia: \lmPontos{} pontos
+      \end{topicos}
+      \vspace{0.2cm}
+      \centering
+      $T = \dfrac{V - \lmBetaCadeia}{\lmAlfaCadeia}$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Uma PCB para o hub e a pulseira}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{imagens/pcb_montada.jpg}
+    \end{column}
+    \begin{column}{0.4\textwidth}
+      \begin{topicos}
+        \item Uma placa, dois firmwares
+        \item Nenhum pino compartilhado
+        \item KiCad, 2 camadas
+        \item ERC e DRC sem erros
+        \item JLCPCB, montada à mão
+        \item Teste de hardware: \textbf{as duas aprovadas}
+      \end{topicos}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+%  Firmware e comunicação
+% ============================================================
+\begin{frame}{Firmware: ESP-IDF 6.0.1 e FreeRTOS}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      {\small
+      \begin{tabular}{@{}lll@{}}
+        \toprule
+        & \textcolor{corhub}{\textbf{Hub}} & \textcolor{corvest}{\textbf{Pulseira}} \\
+        \midrule
+        \textbf{Núcleo 1} & sensores & amostragem \\
+        \textit{tempo real} & LM35 & botão \\
+        \midrule
+        \textbf{Núcleo 0} & regras e MQTT & ESP-NOW \\
+        \textit{rádio} & ESP-NOW, CAN & LED \\
+        & LED & \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{topicos}
+        \item Código em C, componentes comuns
+        \item Núcleo fixo, prioridades nomeadas
+        \item Filas por valor, event group
+        \item Watchdog de 30\,s
+        \item Peça ausente: \textbf{um aviso}
+        \item Lógica testada no computador
+      \end{topicos}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Regras e alertas no hub}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.55\textwidth}
+      {\small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        Alerta & Padrão \\
+        \midrule
+        queda & da pulseira \\
+        pedido de ajuda & botão por 3\,s \\
+        saída noturna & 22h--6h, 15\,min \\
+        banheiro prolongado & 40\,min \\
+        inatividade & 120\,min, de dia \\
+        temperatura & 18--28\,°C \\
+        pulseira sem sinal & 90\,s \\
+        \bottomrule
+      \end{tabular}}\\[0.25cm]
+      \nota{Parâmetros por MQTT, sem recompilar}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[e/.style={font=\small, minimum width=2.3cm, minimum height=0.8cm}]
+        \node[bloco=cinza, e] (n) at (0,0) {normal};
+        \node[bloco=corvest, e] (a) at (0,-1.65) {\textbf{ativo}\\LED vermelho};
+        \node[bloco=corcentral, e] (r) at (-1.45,-3.45) {resolvido};
+        \node[bloco=corcentral, e] (c) at (1.45,-3.45) {cancelado};
+        \draw[seta=corvest] (n) -- node[rotulo, right=3pt] {a regra dispara} (a);
+        \draw[seta=corcentral] (a) -- node[rotulo, left=4pt] {a condição\\acabou} (r);
+        \draw[seta=corcentral] (a) -- node[rotulo, right=4pt] {dois toques} (c);
+        \draw[seta=cinza, dashed] (r.west) -- ++(-0.3,0) |- (n.west);
+        \draw[seta=cinza, dashed] (c.east) -- ++(0.3,0) |- (n.east);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Rede CAN}
+  \diagrama{0.46\textheight}{can_id}
+  \vspace{0.3cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{topicos}
+        \item TWAI + SN65HVD230, 250\,kbit/s
+        \item ID \code{0x0GS}: grupo e sensor
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{topicos}
+        \item Validado em sala, 28/08
+        \item Eco confirmado nas PCBs
+      \end{topicos}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Comunicação sem fio}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Pulseira $\to$ hub: ESP-NOW}
+        \begin{topicos}
+          \item Sem associação
+          \item Cifrado, 13 bytes
+          \item Descobre o canal
+          \item Reenvia até confirmar
+          \item Heartbeat 30\,s, offline em 90\,s
+        \end{topicos}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Hub $\to$ central: MQTT}
+        \begin{topicos}
+          \item \code{idoso/<site>/<quarto>/...}
+          \item QoS 1, estados retidos
+          \item Last Will
+          \item Senha e ACL por cliente
+          \item Envio por mudança
+          \item Escolhido sobre HTTP, WebSocket e CoAP
+        \end{topicos}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering
+  \textbf{\color{uspblue}Topologia:} duas estrelas, sem malha
+\end{frame}
+
+\begin{frame}{Detecção de queda na pulseira}
+  \centering
+  \begin{tikzpicture}[node distance=0.22cm]
+    \node[etapa=cinza] (s) {\textbf{MPU-6050}\\6 eixos\\200\,Hz};
+    \node[etapa, right=of s] (f) {\textbf{Filtro}\\passa-baixa\\20\,Hz};
+    \node[etapa, right=of f] (g) {\textbf{Gatilho}\\pico de $\amag$\\$\ge$ \gatilhoLon\,g};
+    \node[etapa, right=of g] (j) {\textbf{Janela}\\$-$1,0\,s a\\+0,8\,s};
+    \node[etapa, right=of j] (a) {\textbf{\nAtributos{} atributos}\\no tempo};
+    \node[etapa, right=of a, fill=corvest!25, text width=1.8cm] (c) {\textbf{Random Forest}\\60 árvores\\\rfKB\,kB};
+    \node[etapa, right=of c] (d) {\textbf{Queda}\\se $P \ge$ \rfLimiar};
+    \foreach \x/\y in {s/f, f/g, g/j, j/a, a/c, c/d} \draw[seta=corvest] (\x) -- (\y);
+  \end{tikzpicture}\\[0.35cm]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{topicos}
+        \item Limiar antigo: 69,9 alarmes/h
+        \item 22 métodos comparados
+        \item \textbf{\rfAlarmes{} alarme/h, \rfSensEnsaio\,\% das quedas}
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth]{figuras/fig_funil_pulseira.png}\\[0.1cm]
+      \begin{alertblock}{Limitação}
+        Treinado na cintura, não no pulso
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+%  Central e banco
+% ============================================================
+\begin{frame}{Central: histórico, painel e Telegram}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{topicos}
+        \item Docker Compose: Mosquitto
+        \item InfluxDB, 30 dias, e Grafana
+        \item Telegram: \textbf{1,43\,s} até o celular
+      \end{topicos}
+      \vspace{0.2cm}
+      % recorte das duas últimas mensagens do print (1060 x 1162 px, sem dpi: 1 px = 1 bp);
+      % trim = esquerda, baixo, direita, cima
+      \includegraphics[width=\linewidth, trim=12 85 558 838, clip]{imagens/telegram_conversa.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \includegraphics[width=\linewidth]{imagens/grafana_quartos.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Banco relacional e interface de atendimento}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.38\textwidth}
+      \begin{topicos}
+        \item PostgreSQL + API REST
+        \item Chave por papel
+        \item Fila na ponte: nada se perde
+        \item Atendimento pela API
+        \item Ensaio: \textbf{$\sim$2\,s, sem perda}
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=0.3cm, b/.style={bloco=corcentral, font=\scriptsize, minimum height=0.8cm}]
+        \node[b] (m) {Mosquitto};
+        \node[b, right=of m] (p) {ponte\\fila SQLite};
+        \node[b, right=of p] (a) {API REST\\(HTTP)};
+        \node[b, right=of a] (pg) {PostgreSQL};
+        \draw[seta=corcentral] (m) -- (p);
+        \draw[seta=corcentral] (p) -- (a);
+        \draw[seta=corcentral] (a) -- (pg);
+      \end{tikzpicture}\\[0.25cm]
+      \includegraphics[width=\linewidth]{imagens/grafana_alertas.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+%  Como tudo se encaixa e resultados
+% ============================================================
+\begin{frame}{Como tudo se encaixa: o caminho de uma queda}
+  \vspace{0.1cm}
+  \begin{adjustbox}{max width=\linewidth, max totalheight=0.86\textheight}
+  \begin{tikzpicture}[
+      cons/.style={bloco=corcentral, font=\footnotesize, minimum height=1.15cm, text width=3.2cm},
+      obs/.style={font=\scriptsize, color=tinta2, align=center, text width=2.7cm}]
+    \node[no=corvest, text width=2.3cm] (v) at (1.2,0) {\textbf{Pulseira}\\decide a queda};
+    \node[no=corhub, text width=2.6cm] (h) at (5.6,0) {\textbf{Hub do quarto}\\regra \code{queda}};
+    \node[no=corcentral, text width=1.7cm] (m) at (9.5,0) {\textbf{Mosquitto}\\broker};
+    \node[cons] (c1) at (12.95,1.75) {InfluxDB\\$\to$ painel ``Quartos''};
+    \node[cons] (c2) at (12.95,0) {\textbf{Telegram}\\1,43\,s};
+    \node[cons] (c3) at (12.95,-1.75) {\textbf{PostgreSQL}\\$\sim$2\,s};
+    \draw[sem fio=corvest] (v) -- node[rotulo, above=4pt] {\code{FALL}\\ESP-NOW} node[rotulo, below=4pt] {cifrado\\com ACK} (h);
+    \draw[seta=corhub] (h) -- node[rotulo, above=4pt] {\code{alerta}\\MQTT} node[rotulo, below=4pt] {QoS 1} (m);
+    \draw[seta=corcentral] (m.east) -- ++(0.22,0) |- (c1.west);
+    \draw[seta=corcentral] (m.east) -- (c2.west);
+    \draw[seta=corcentral] (m.east) -- ++(0.22,0) |- (c3.west);
+    \node[obs, below=0.3cm of v, text width=3.3cm] {\nAtributos{} atributos $\to$ Random Forest};
+    \node[obs, below=0.3cm of h] {LED vermelho};
+    % atendimento e cancelamento
+    \node[bloco=cinza, font=\footnotesize, text width=3.2cm, minimum height=0.8cm] (cu) at (12.95,-3.45)
+         {cuidador encerra\\pela API};
+    \draw[seta=cinza] (cu) -- (c3);
+    \node[bloco=corvest, font=\footnotesize, text width=6.0cm, minimum height=0.8cm, anchor=west]
+         at (-0.05,-3.45)
+         {\textbf{``Estou bem''}: dois toques $\to$ \code{cancelado}};
+  \end{tikzpicture}
+  \end{adjustbox}
+\end{frame}
+
+\begin{frame}{O que foi verificado}
+  % colunas de 30 %, com vão entre os quadros; a minipage dá a mesma altura aos três
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.3\textwidth}
+      \begin{block}{No computador}
+        \begin{minipage}[t][2.2cm][t]{\linewidth}
+        \begin{topicos}
+          \item Firmware: 1.208 verificações
+          \item Central: 77 testes
+          \item Modelo: 30 testes
+        \end{topicos}
+        \end{minipage}
+      \end{block}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+      \begin{block}{Central, sem placa}
+        \begin{minipage}[t][2.2cm][t]{\linewidth}
+        \begin{topicos}
+          \item 8 serviços no ar
+          \item Telegram: 1,43\,s
+          \item Banco: $\sim$2\,s, sem perda
+        \end{topicos}
+        \end{minipage}
+      \end{block}
+    \end{column}
+    \begin{column}{0.3\textwidth}
+      \begin{block}{Nas placas}
+        \begin{minipage}[t][2.2cm][t]{\linewidth}
+        \begin{topicos}
+          \item Pulseira: quedas detectadas
+          \item ESP-NOW até a central
+          \item PCBs aprovadas
+        \end{topicos}
+        \end{minipage}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  \centering
+  {\small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Meta conferida & Requisito & Medido \\
+    \midrule
+    Alerta $\to$ celular & $\le$ 5\,s & \textbf{1,43\,s} \\
+    Banco sem perda nem duplicata & API ou ponte paradas & \textbf{11 de 11 alertas} \\
+    Amostragem da pulseira & 200\,Hz & \textbf{200\,Hz por 16\,min} \\
+    Pulseira sem sinal & offline em 90\,s & \textbf{91\,s} \\
+    \bottomrule
+  \end{tabular}}
+\end{frame}
+
+\begin{frame}{Conclusões}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.3\textwidth}
+      \textbf{\color{uspblue}Resultados}
+      \begin{topicos}
+        \item Ponta a ponta
+        \item PCB aprovada
+        \item Queda na pulseira
+        \item Central e banco
+        \item \textbf{R\$\,\custoKit{} por quarto}
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \textbf{\color{uspblue}Contribuições}
+      \begin{topicos}
+        \item Uma PCB para duas funções
+        \item Modelo embarcado, conferido com o Python
+        \item Um contrato: MQTT, CAN, ESP-NOW
+        \item Queda entregue com garantia
+        \item Banco sem perda
+      \end{topicos}
+    \end{column}
+    \begin{column}{0.28\textwidth}
+      \textbf{\color{uspblue}Limitações}
+      \begin{topicos}
+        \item Modelo da cintura
+        \item Pulseira grande
+        \item Alcance do hub
+      \end{topicos}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Demonstração}
+  \centering
+  \vspace{0.3cm}
+  \begin{tikzpicture}[node distance=1.9cm]
+    \node[caixa=corvest] (v) {\textbf{Pulseira}\\PCB + MPU-6050};
+    \node[caixa=corhub, right=of v] (h) {\textbf{Hub}\\PCB + sensores};
+    \node[caixa=corcentral, right=of h, text width=3.4cm] (c) {\textbf{Central}\\Grafana, Telegram,\\PostgreSQL};
+    \draw[sem fio=corvest] (v) -- node[rotulo, above=3pt] {ESP-NOW} (h);
+    \draw[seta=corhub] (h) -- node[rotulo, above=3pt] {MQTT} (c);
+  \end{tikzpicture}\\[0.7cm]
+  \begin{minipage}{0.6\textwidth}
+    \begin{enumerate}\setlength{\itemsep}{0.4em}
+      \item A PCB
+      \item Uma queda até o celular e o banco
+      \item O atendimento
+    \end{enumerate}
+  \end{minipage}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  \vspace{2.4cm}
+  {\Huge\bfseries\color{uspblue} Obrigado}\\[1.0cm]
+  {\footnotesize\color{tinta2}\url{https://github.com/HenriqueSantiagoUSP/Projeto-2.2}}
+\end{frame}
+
+\end{document}

@@ -14,17 +14,118 @@ No protótipo, as duas são a mesma placa de circuito impresso, com firmwares di
 \subsection{O problema}
 
 Numa Instituição de Longa Permanência para Idosos (ILPI), poucos cuidadores acompanham
-muitos residentes, e à noite a proporção piora. A referência do projeto é a ILPI Butantã,
-com cerca de 60 residentes e um turno noturno com poucos cuidadores. Os riscos que mais
-preocupam nesse cenário acontecem quando ninguém está olhando: uma queda no quarto ou no
-banheiro, um residente que sai do quarto de madrugada, alguém que entra no banheiro e não
-sai, um quarto quente demais no verão. Em todos eles, o que faz diferença é o tempo até um
-cuidador chegar.
+muitos residentes, e à noite a proporção piora. Os riscos que mais preocupam nesse cenário
+acontecem quando ninguém está olhando: uma queda no quarto ou no banheiro, um residente que
+sai do quarto de madrugada, alguém que entra no banheiro e não sai, um quarto quente demais
+no verão. Em todos eles, o que faz diferença é o tempo até um cuidador chegar. A queda é o
+mais frequente: segundo a OMS, de 28 a 35\,\% das pessoas com 65 anos ou mais caem a cada
+ano~\cite{oms}. O projeto nasceu da demanda de uma instituição real, a ILPI Butantã
+(Seção~\ref{sec:instituicao}).
 
 A proposta é uma rede de sensores que acompanha o quarto de forma \textbf{não invasiva}:
 sem câmera e sem exigir nada do residente além de usar uma pulseira. Os sensores ficam na
 porta, no teto e na parede; a pulseira detecta a queda; e o cuidador recebe o aviso no
 celular, com o quarto e o tipo do evento.
+
+\subsection{A instituição parceira}\label{sec:instituicao}
+
+A instituição externa do projeto, escolhida e contatada pelo grupo no início da disciplina
+Projeto Integrativo 2, em março de 2026, é a \textbf{ILPI Butantã (Dom Paulo Evaristo Arns)}.
+Ela fica na Rua Professor Máximo Ribeiro Nunes, 399, no Jardim Peri Peri, em São Paulo
+(Figura~\ref{fig:ilpi}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{imagens/ilpi_butanta.jpg}
+\caption{Fachada da ILPI Butantã (Dom Paulo Evaristo Arns), a instituição parceira do projeto.}
+\label{fig:ilpi}
+\end{figure}
+
+\paragraph{Perfil.} É uma instituição filantrópica que acolhe pessoas com 60 anos ou mais, de
+ambos os sexos, em situação de vulnerabilidade social ou com direitos violados. O acesso ao
+serviço é por encaminhamento do CREAS (Centro de Referência Especializado de Assistência
+Social), o que mostra o caráter público e assistencial da instituição.
+
+\paragraph{Residentes.} São cerca de 60 idosos, a maioria com grau de dependência I e II. Na
+classificação da Anvisa para as ILPIs~\cite{rdc283}, o grau I reúne os idosos independentes,
+mesmo que usem equipamentos de autoajuda, e o grau II, os que dependem de ajuda em até três
+atividades de autocuidado, como alimentação, mobilidade e higiene. São residentes que andam e
+circulam pela instituição sozinhos, inclusive à noite.
+
+\paragraph{Atividades.} Além do acolhimento e do acompanhamento contínuo, a instituição promove
+atividades para o bem-estar físico, mental e social dos residentes: aulas de ginástica,
+caminhadas ao ar livre, jogos de tabuleiro e atividades artísticas, que estimulam a
+mobilidade, fortalecem os vínculos sociais e preservam a saúde integral dos idosos.
+
+\paragraph{A demanda.} A instituição tem limitações tecnológicas no acompanhamento dos
+residentes. O ponto crítico é o turno da noite, com poucos cuidadores para todos os quartos:
+uma queda, uma saída do quarto ou uma permanência longa no banheiro podem ficar muito tempo
+sem que ninguém perceba. A demanda trazida para a disciplina é um sistema que perceba essas
+situações sozinho e avise o cuidador, sem tirar a autonomia de quem ainda se cuida.
+
+\subsection{O caráter social do projeto}\label{sec:social}
+
+O projeto tem caráter extensionista: o que a disciplina ensina é aplicado à demanda de uma
+população vulnerável, com tecnologia de baixo custo e de alto impacto social. Os benefícios
+esperados para a instituição são concretos:
+\begin{itemize}
+  \item \textbf{Menos tempo até o socorro.} O alerta chega ao celular do cuidador em segundos,
+        com o quarto e o tipo do evento, sem depender da ronda.
+  \item \textbf{Autonomia e dignidade.} Não há câmera, e o residente só usa a pulseira. Quem é
+        de grau I e II continua circulando livremente; o sistema só avisa quando algo foge da
+        rotina. O botão da pulseira permite pedir ajuda e cancelar um alarme falso.
+  \item \textbf{Menos carga no turno da noite.} Os cuidadores não precisam vigiar todos os
+        quartos: o sistema aponta para onde ir. Cada alerta é avisado uma vez só, e o modelo de
+        queda foi escolhido pelo menor número de alarmes falsos.
+  \item \textbf{Baixo custo e independência.} Peças de varejo, cerca de R\$\,\custoKit{} por
+        quarto (Seção~\ref{sec:custo}), e ferramentas abertas, sem licença nem mensalidade. Tudo
+        funciona na rede local da instituição; só o aviso pelo Telegram precisa de internet.
+  \item \textbf{Registro do cuidado.} O banco relacional guarda cada alerta e quem o atendeu,
+        informação que a instituição pode usar para organizar o plantão.
+\end{itemize}
+
+A Tabela~\ref{tab:demanda} liga cada situação que preocupa a instituição à resposta do
+sistema, aos requisitos (Seção~\ref{sec:requisitos}) e à seção que a descreve.
+
+\begin{table}[H]
+\centering
+\caption{A demanda da instituição e como o sistema responde.}
+\label{tab:demanda}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\toprule
+Situação na instituição & Resposta do sistema & Requisitos e seção \\
+\midrule
+Queda no quarto ou no banheiro, sem testemunha & a pulseira detecta a queda e avisa o hub, que avisa o cuidador & RF02, RF03; Seções~\ref{sec:semfio} e~\ref{sec:queda} \\
+O residente precisa de ajuda & segurar o botão da pulseira por 3\,s & RF20; Seção~\ref{sec:sensores} \\
+Alarme falso & dois toques no botão cancelam o alerta (``estou bem'') & RF05; Seção~\ref{sec:sensores} \\
+Saída do quarto de madrugada & regra de saída noturna: porta e presença, das 22h às 6h & RF11; Seção~\ref{sec:firmware} \\
+Permanência longa no banheiro & regra de banheiro prolongado & RF11; Seção~\ref{sec:firmware} \\
+Horas sem movimento durante o dia & regra de inatividade & RF11; Seção~\ref{sec:firmware} \\
+Quarto quente ou frio demais & temperatura medida, com alerta fora da faixa & RF10, RF11; Seção~\ref{sec:condicionamento} \\
+Poucos cuidadores à noite & aviso no celular, com o quarto e o tipo, em segundos & RF19, RNF04; Seção~\ref{sec:central} \\
+Saber quem atendeu cada alerta & banco relacional com os atendimentos por cuidador & RF21, RF22; Seção~\ref{sec:banco} \\
+Recursos limitados & peças de varejo e ferramentas abertas & Seção~\ref{sec:custo} \\
+Rede sem internet ou instável & tudo na rede local; só o Telegram usa a internet & RNF11; Seção~\ref{sec:arquitetura} \\
+Privacidade dos residentes & sem câmera; só sinais que não identificam a pessoa & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Proteção dos dados.} O banco relacional guarda o nome e a data de nascimento dos
+residentes e cada queda, que é um dado de saúde. Pela Lei Geral de Proteção de Dados
+(LGPD)~\cite{lgpd}, dados de saúde são dados pessoais sensíveis, com regras de tratamento mais
+restritas. O projeto já reduz o risco:
+\begin{itemize}
+  \item não há câmera;
+  \item os dados ficam na rede local da instituição, sem nuvem;
+  \item só a API escreve no banco, com chave por papel, e o painel lê com um papel só de leitura;
+  \item senhas e chaves ficam fora do repositório;
+  \item os residentes dos ensaios são fictícios.
+\end{itemize}
+Para um uso real, falta combinar com a instituição a base legal do tratamento (como o
+consentimento dos residentes ou dos responsáveis), cifrar as conexões (HTTPS) e definir por quanto
+tempo os dados ficam guardados (Seção~\ref{sec:banco}).
 
 \subsection{Objetivos}
 
@@ -49,20 +150,23 @@ processamento feito nos próprios dispositivos.
 
 \subsection{O que este relatório cobre}
 
-Este relatório descreve o sistema inteiro: os requisitos e a arquitetura, os sensores e a
-caracterização deles, a eletrônica de condicionamento de sinais, a placa desenvolvida, o
+Este relatório descreve o sistema inteiro: a instituição parceira e a demanda dela, a revisão
+bibliográfica, os requisitos, a arquitetura e as ferramentas, os sensores com os critérios de
+escolha e a caracterização deles, a eletrônica de condicionamento de sinais, a placa desenvolvida, o
 firmware, a interface com a rede CAN, a interface sem fio, a detecção de queda (desenvolvida
 em detalhe no relatório do Q1~\cite{q1}), a central e o banco relacional, com o painel de
 alertas e atendimentos.
 
 \subsection{Organização}
 
-A Seção~\ref{sec:requisitos} lista os requisitos; a Seção~\ref{sec:arquitetura}, a
-arquitetura. As Seções~\ref{sec:sensores} e~\ref{sec:condicionamento} tratam dos sensores e
+Esta seção apresenta também a instituição parceira (Seção~\ref{sec:instituicao}) e o
+caráter social do projeto (Seção~\ref{sec:social}). A Seção~\ref{sec:revisao} traz a revisão
+bibliográfica. A Seção~\ref{sec:requisitos} lista os requisitos; a Seção~\ref{sec:arquitetura},
+a arquitetura e as ferramentas. As Seções~\ref{sec:sensores} e~\ref{sec:condicionamento} tratam dos sensores e
 do condicionamento; a Seção~\ref{sec:pcb}, da placa; a Seção~\ref{sec:firmware}, do
 firmware. As interfaces de comunicação estão nas Seções~\ref{sec:can} (CAN)
 e~\ref{sec:semfio} (sem fio). A Seção~\ref{sec:queda} resume a detecção de queda, a
 Seção~\ref{sec:central} descreve a central, a Seção~\ref{sec:banco} o banco relacional e a
 interface, a Seção~\ref{sec:verificacao} a verificação e os testes, a Seção~\ref{sec:custo} estima o custo de um quarto, e a Seção~\ref{sec:conclusoes}
-conclui. Os apêndices trazem o esquema completo, o mapa de pinos, a lista de materiais com o
+conclui, com o retorno do projeto para a instituição. Os apêndices trazem o esquema completo, o mapa de pinos, a lista de materiais com o
 custo item por item e como reproduzir tudo.

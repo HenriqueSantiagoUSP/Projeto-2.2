@@ -1,7 +1,8 @@
 % ============================================================
 %  Projeto Integrativo 3 — Projeto 3, entrega Q2
-%  Relatório final: sensores, condicionamento,
-%  PCB, CAN, interface sem fio, firmware, modelos e central.
+%  Relatório final: a instituição parceira e o caráter social, revisão bibliográfica,
+%  requisitos, arquitetura, sensores, condicionamento, PCB, firmware, CAN, interface sem fio,
+%  detecção de queda, central, banco relacional, verificação, custo e conclusões.
 %  Escola Politécnica da USP
 %
 %  Compilar: pdflatex main.tex (duas vezes, por causa do sumário).
@@ -16,8 +17,11 @@
 %    telegram_perfil    secoes/11_central.tex   print do perfil do bot
 %    telegram_conversa  secoes/11_central.tex   print de uma conversa com os alertas
 %    grafana_alertas    secoes/11b_banco.tex    captura do painel "Alertas e atendimentos"
-%  Os MER da Seção 12 (diagramas/mer_postgres.tex e mer_sqlite.tex) são gerados do DDL de
-%  interface/banco/sql por gerar_mer.py, nesta pasta: rode de novo se o esquema mudar.
+%  A foto da fachada da ILPI (imagens/ilpi_butanta.jpg, secoes/01_introducao.tex) veio da
+%  entrega dos quesitos 1 e 2 do S1 P1; os slides da apresentação final também a usam.
+%  Os MER da seção do banco relacional (secoes/11b_banco.tex: diagramas/mer_postgres.tex e
+%  mer_sqlite.tex) são gerados do DDL de interface/banco/sql por gerar_mer.py, nesta pasta:
+%  rode de novo se o esquema mudar.
 %
 %  A data da capa e da contracapa é a da compilação (\today).
 % ============================================================
@@ -282,6 +286,7 @@
 	\newpage
 
 	\input{secoes/01_introducao}
+	\input{secoes/01b_revisao}
 	\input{secoes/02_requisitos}
 	\input{secoes/03_arquitetura}
 	\input{secoes/04_sensores}

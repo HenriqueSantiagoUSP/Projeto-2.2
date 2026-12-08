@@ -1,5 +1,5 @@
 """
-Gera os MER da Seção 12 a partir dos DDLs de interface/banco/sql/: diagramas/mer_postgres.tex (o banco relacional)
+Gera os MER da seção do banco relacional (secoes/11b_banco.tex) a partir dos DDLs de interface/banco/sql/: diagramas/mer_postgres.tex (o banco relacional)
 e diagramas/mer_sqlite.tex (a fila de envio de cada quarto na ponte). O desenho não tem como divergir do esquema.
 
 Notação do diagrama de esquema: uma caixa por tabela; a chave primária sublinhada; uma seta de cada chave
