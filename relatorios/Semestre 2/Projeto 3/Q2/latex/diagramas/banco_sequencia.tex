@@ -1,29 +1,31 @@
 % Uma queda do hub até o banco relacional, e o atendimento por um cuidador (Seção 12).
+% Os rótulos ficam 3 pt acima da seta, para o fundo branco deles não cobrir a linha.
 \begin{tikzpicture}[font=\scriptsize, >=Stealth]
   \tikzset{ator/.style={bloco=#1, minimum width=2.3cm, minimum height=0.75cm},
            msg/.style={->, thick, draw=#1}, msg/.default=black!75,
            resp/.style={->, thick, dashed, draw=black!45},
-           nota/.style={draw=black!30, fill=yellow!8, align=left, font=\tiny, inner sep=2pt, anchor=west}}
-  \foreach \x/\n/\t/\c in {0/h/Hub/corhub, 2.9/m/Mosquitto/corcentral, 5.8/p/ponte/corcentral,
-                          8.7/a/API/corcentral, 11.6/b/PostgreSQL/corcentral, 14.5/c/cuidador/cinza} {
+           nota/.style={draw=black!30, fill=yellow!8, align=left, font=\tiny, inner sep=2pt, anchor=west},
+           acima/.style={rotulo, above=3pt}}
+  \foreach \x/\n/\t/\c in {0/h/Hub/corhub, 3.5/m/Mosquitto/corcentral, 7.0/p/ponte/corcentral,
+                          10.5/a/API/corcentral, 14.0/b/PostgreSQL/corcentral, 17.5/c/cuidador/cinza} {
     \node[ator=\c] (\n) at (\x,0) {\textbf{\t}};
-    \draw[black!30, thick] (\n.south) -- (\x,-8.0);
+    \draw[black!30, thick] (\n.south) -- (\x,-8.3);
   }
   % a queda chega
-  \draw[msg=corhub] (0,-1.0) -- node[rotulo, above] {\code{alerta} \code{ativo} (QoS 1)} (2.9,-1.0);
-  \draw[msg=corcentral] (2.9,-1.5) -- node[rotulo, above] {\code{alerta} \code{ativo}} (5.8,-1.5);
-  \node[nota] at (5.9,-2.05) {SQLite do quarto: \code{pendente}\\início = \code{ts} do hub};
-  \draw[msg=corcentral] (5.8,-2.8) -- node[rotulo, above] {\code{POST /alertas} (HTTPie)} (8.7,-2.8);
-  \draw[msg=corcentral] (8.7,-3.3) -- node[rotulo, above] {\code{INSERT}} (11.6,-3.3);
-  \node[nota] at (11.7,-3.75) {residente = dono\\da pulseira};
-  \draw[resp] (8.7,-4.3) -- node[rotulo, above] {201} (5.8,-4.3);
-  \node[nota] at (5.9,-4.75) {\code{enviada}};
+  \draw[msg=corhub] (0,-1.0) -- node[acima] {\code{alerta} \code{ativo} (QoS 1)} (3.5,-1.0);
+  \draw[msg=corcentral] (3.5,-1.6) -- node[acima] {\code{alerta} \code{ativo}} (7.0,-1.6);
+  \node[nota] at (7.1,-2.15) {SQLite do quarto: \code{pendente}\\início = \code{ts} do hub};
+  \draw[msg=corcentral] (7.0,-3.0) -- node[acima] {\code{POST /alertas} (HTTPie)} (10.5,-3.0);
+  \draw[msg=corcentral] (10.5,-3.6) -- node[acima] {\code{INSERT}} (14.0,-3.6);
+  \node[nota] at (14.1,-4.05) {residente = dono\\da pulseira};
+  \draw[resp] (10.5,-4.6) -- node[acima] {201} (7.0,-4.6);
+  \node[nota] at (7.1,-5.05) {\code{enviada}};
   % o atendimento
-  \draw[msg=cinza] (14.5,-5.7) -- node[rotulo, above] {\code{POST /alertas/<id>/resolucao}} (8.7,-5.7);
-  \draw[msg=corcentral] (8.7,-6.3) -- node[rotulo, above] {\code{UPDATE}} (11.6,-6.3);
-  \node[nota] at (11.7,-6.75) {\code{resolvido}, \code{fim},\\\code{id\_cuidador}};
-  \draw[resp] (8.7,-7.4) -- node[rotulo, above] {200} (14.5,-7.4);
+  \draw[msg=cinza] (17.5,-6.0) -- node[acima] {\code{POST /alertas/<id>/resolucao}} (10.5,-6.0);
+  \draw[msg=corcentral] (10.5,-6.6) -- node[acima] {\code{UPDATE}} (14.0,-6.6);
+  \node[nota] at (14.1,-7.05) {\code{resolvido}, \code{fim},\\\code{id\_cuidador}};
+  \draw[resp] (10.5,-7.7) -- node[acima] {200} (17.5,-7.7);
   % tempos do ensaio
-  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, corhub] (-0.35,-0.9) -- (-0.35,-3.4)
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, corhub] (-0.35,-0.8) -- (-0.35,-3.7)
        node[midway, left=5pt, align=right] {publicação\\$\to$ PostgreSQL\\$\approx$ 2\,s (ensaio)};
 \end{tikzpicture}

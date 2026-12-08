@@ -11,6 +11,6 @@
   \draw[->, thick] (at.north east) -- node[rotulo, above, sloped] {hub: a condição acabou} (res.west);
   \draw[->, thick] (at) -- node[rotulo, above=2pt] {\code{POST /alertas/<id>/resolucao}} node[rotulo, below=2pt] {cuidador da mesma ILPI} (atd);
   \draw[->, thick] (at.south east) -- node[rotulo, below, sloped] {hub: dois toques na pulseira} (can.west);
-  \node[nota, anchor=west] at (10.95,0) {encerrado é final:\\o mesmo estado de novo dá 200\\(reenvio, nada muda);\\outra mudança dá 409};
+  \node[nota, anchor=west] at (11.35,0) {encerrado é final:\\o mesmo estado de novo dá 200\\(reenvio, nada muda);\\outra mudança dá 409};
   \node[nota, anchor=north] at (0,-0.8) {o hub muda o estado\\pela ponte, com\\\code{POST /alertas} (200)};
 \end{tikzpicture}

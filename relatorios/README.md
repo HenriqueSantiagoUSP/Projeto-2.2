@@ -207,7 +207,8 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **MER da Seção 12:** `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
   gerados dos DDL de `interface/banco/sql` por `Q2/latex/gerar_mer.py`. Ele traz o gerador do relatório de
   Fundamentos (de onde veio o banco), com dois ajustes:
-  - um caminho próprio para a seta pulseira → idoso, que em linha reta passava por cima da tabela `alerta`;
+  - caminhos próprios para as setas pulseira → idoso (em linha reta, passava por cima da tabela `alerta`) e
+    historico_quarto → quarto, que sobem pelo meio dos vãos entre as tabelas;
   - as tabelas do SQLite mais afastadas, porque em 12pt elas se sobrepunham.
 
   Rode de novo se o esquema mudar. Os outros diagramas da seção (`banco_arquitetura`, `banco_alerta_estados`,

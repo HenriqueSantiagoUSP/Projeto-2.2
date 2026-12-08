@@ -25,10 +25,10 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       figura;
     - a data da capa e da contracapa com `\today` (a da compilação) e os docentes na contracapa.
     - **revisão de completude:** o enunciado pede sensores, condicionamento, CAN, sem fio e a placa (Seções 4,
-      5, 8, 9 e 6). Entrou o que mudou depois de 17/11: o `hwtest` nas duas placas (Seções 7, 12, 14 e
+      5, 8, 9 e 6). Entrou o que mudou depois de 17/11: o `hwtest` nas duas placas (Seções 7, 13, 15 e
       Apêndice D), o eco do CAN confirmado na placa (Seção 8), o "sem leitura" do painel e o usuário de leitura
-      do Grafana (Seção 11), as placas montadas com todas as peças (Seção 13) e as contagens de testes
-      conferidas de novo;
+      do Grafana (Seção 11), as placas montadas com todas as peças (Seção 14) e as contagens de testes
+      conferidas de novo (números de seção de hoje, com o banco na 12);
     - as fotos: a PCB montada (Figura 18) e os dois prints do bot (Figura 35). A do serial do ESP-NOW saiu do
       plano por decisão do grupo, e o bloco comentado foi apagado.
   - **Avaliação do professor (2026-12-07):** "finalizar o relatório com os resultados e desenvolvimentos do banco
@@ -38,7 +38,8 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     detalhada no nível do resto do relatório (12 páginas, 6 figuras e 11 tabelas; diário de 2026-12-07):
     arquitetura, os três bancos, as regras de integridade, o ciclo de vida do alerta, todas as rotas e os papéis,
     a ponte com o MER do SQLite e o diagrama de sequência, os quadros do painel, os testes e os 11 alertas do
-    ensaio.
+    ensaio. Por fim, uma revisão de coerência levou o banco ao resto do relatório: resumo, introdução, requisitos
+    novos (RF21, RF22, RNF15), arquitetura, testes, broker, verificação e conclusões.
   - A Figura 42 é o print do painel já corrigido (sem o texto de tabela vazia nas células, sem os zeros nas barras,
     com os nomes dos tipos). A Figura 34 (painel "Quartos") foi refeita em 2026-12-07 com uma rodada nova do
     simulador, e a mensagem do notificador na Seção 11.2 é a da queda dessa rodada.
@@ -91,7 +92,10 @@ Tudo isto já está no código e compila; falta rodar na placa.
     - a placa com o perfil demo mandou CSV a 200 Hz sem parar por 16 min;
     - parada, \|a\| bruto ≈ 4 077 contagens, ~1 g na escala de ±8 g;
     - o `demo_pulseira.py` parou de atualizar quando o link USB piscou (`SerialException`), e foi corrigido.
-  - Ainda falta: conferir as linhas de boot, os disparos ao balançar, a queda na almofada e o Grafana.
+  - **2026-11-17, na bancada:** o perfil demo gravado, com o boot e o CSV conferidos; a placa solta numa
+    almofada deu 13 disparos, todos lidos pela demo (5 quedas, 4 já avisadas, 4 abaixo do limiar), e a janela
+    com "QUEDA DETECTADA" entrou no relatório (diário de 2026-11-17).
+  - Ainda falta: o Grafana com `--mqtt-host` e o teste de puxar o cabo USB, abaixo.
   - **Puxar o cabo USB por 2 s com a janela aberta:** o título deve mostrar "PERDIDA, reabrindo…" e o gráfico
     voltar sozinho. A placa reinicia, porque perde a alimentação.
   - Gravar o perfil demo ([`firmware/gadget/README.md`](../firmware/gadget/README.md), "Demonstração com uma placa
@@ -174,8 +178,9 @@ Tudo isto já está no código e compila; falta rodar na placa.
     placa. Sx pelo alcance que o quarto pede, sem disparo com o quarto vazio; conferir os disparos falsos também
     com o firmware do hub, que liga o Wi-Fi.
   - **Ruído do LM35 com o CAN:** o CANH passa a 0,9 mm do pino 2 do LM358. Com a tecla `c` do `hwtest` (CAN a
-    200 quadros/s), comparar o ruído do LM35 com o CAN rápido ligado e desligado. O `hwtest` regravado com a
-    correção do *watchdog* ainda não rodou na placa.
+    200 quadros/s), comparar o ruído do LM35 com o CAN rápido ligado e desligado, e conferir que o aviso do
+    *task watchdog* não volta (a correção de 2026-12-07 só foi verificada no build; as placas passaram no teste
+    sem o CAN rápido).
   - Opcional: tirar o WCMCU-230 do J1 e ver o eco sumir (a outra metade da correção do modo bancada).
   - Depois, gravar o hub e a pulseira nas PCBs e repetir os testes de "Agora: verificação em bancada".
 - [ ] **Conferir a curva do LM35 na placa nova:** 3 ou 4 pontos (perto de 10, 20 e 30 °C), medindo a tensão
@@ -276,7 +281,10 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - chave por dispositivo, com revogação; TLS se a API sair da máquina;
   - no MER do relatório de lá (`relatorio/gerar_mer.py`), a seta `pulseira` → `idoso` passa por cima da tabela
     `alerta`. No relatório do Q2 isso já foi contornado (`Q2/latex/gerar_mer.py`, com um caminho próprio para a
-    seta); lá, o mesmo caminho entra em `CAMINHOS_POSTGRES`. Fica com o grupo decidir se corrige antes da entrega.
+    seta); lá, o mesmo caminho entra em `CAMINHOS_POSTGRES`. Fica com o grupo decidir se corrige antes da entrega;
+  - documentação de lá: no `docs/api.md`, a resolução de alerta aparece com o papel "consulta", mas pede a chave
+    de administração (anotado nas pendências de lá); e o item da integração, no Concluído de lá, ainda diz que o
+    projeto usa aquele repositório como submódulo (desde 2026-12-07, é uma cópia da parte que roda).
 
   No projeto: a fila de envio da ponte guarda o que já foi enviado para sempre (como o controlador); um expurgo
   das linhas enviadas antigas evitaria o SQLite crescer sem fim.

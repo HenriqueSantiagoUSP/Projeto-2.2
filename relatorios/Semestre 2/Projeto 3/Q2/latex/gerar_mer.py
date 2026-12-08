@@ -8,8 +8,9 @@ em conjunto com outra coluna marcada U1), N (aceita nulo).
 
 A leitura do DDL e o desenho vêm do gerador do relatório de Fundamentos de Software (de onde veio o banco), com as
 posições próprias deste relatório:
-- a seta pulseira -> idoso, que em linha reta passaria por cima da tabela alerta, contorna-a pela direita e entra em
-  idoso pela esquerda, acima da seta que vem de alerta;
+- a seta pulseira -> idoso, que em linha reta passaria por cima da tabela alerta, sobe pelo meio do vão entre alerta
+  e idoso e entra em idoso pela esquerda, acima da seta que vem de alerta; a seta historico_quarto -> quarto sobe
+  pelo meio do vão entre idoso e leitura (os dois caminhos usam a calc do TikZ, carregada no main.tex);
 - as tabelas do SQLite ficam mais afastadas: este relatório é em 12pt, a letra das tabelas fica maior, e leitura e
   alerta se sobreporiam.
 
@@ -30,10 +31,15 @@ LAYOUT_POSTGRES = {
     "historico_quarto": (8.4, -8.4), "pulseira": (2.6, -10.6),
 }
 CAMINHOS_POSTGRES = {
-    # historico_quarto -> quarto contorna idoso pela direita e chega embaixo, longe da seta que vem de sensor
-    ("historico_quarto", "quarto"): "(historico_quarto.east) -- ++(0.45,0) |- ([yshift=5pt]quarto.south east)",
-    # pulseira -> idoso contorna alerta pela direita e entra em idoso pela esquerda
-    ("pulseira", "idoso"): "(pulseira.east) -- ++(0.9,0) |- ([yshift=6pt]idoso.west)",
+    # historico_quarto -> quarto sobe pelo meio do vão entre idoso e leitura e entra em quarto pela direita, embaixo,
+    # longe da seta que vem de sensor
+    ("historico_quarto", "quarto"): (r"($(idoso.east)!0.5!(leitura.west)$) coordinate (vao_direita) "
+                                     r"(historico_quarto.east) -- (historico_quarto.east -| vao_direita) "
+                                     r"|- ([yshift=5pt]quarto.south east)"),
+    # pulseira -> idoso sobe pelo meio do vão entre alerta e idoso e entra em idoso pela esquerda, com um trecho
+    # horizontal antes da ponta, acima da seta que vem de alerta
+    ("pulseira", "idoso"): (r"($(alerta.east)!0.5!(idoso.west)$) coordinate (vao_esquerda) "
+                            r"(pulseira.east) -- (pulseira.east -| vao_esquerda) |- ([yshift=6pt]idoso.west)"),
 }
 LAYOUT_SQLITE = {"hub": (1.9, 0.0), "sensor": (5.7, 0.0), "leitura": (10.7, 0.0), "alerta": (16.6, 0.0)}
 

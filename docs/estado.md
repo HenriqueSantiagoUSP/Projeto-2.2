@@ -59,9 +59,9 @@ simulador, inclusive com a API e a ponte paradas; falta uma queda da pulseira re
 |---|---|---|---|
 | 0 | Estrutura do repositório e documentação | feito | — |
 | 1 | Contrato em código (`firmware/common/protocol`, agora com `protocol_can.h`) e componentes comuns (`rtos_util`, `sys_events`, `net`, `mqtt_link`, `can`, `indicators`) | feito | build (hub e pulseira) |
-| 2 | Hub: debounce corrigido, portas modulares, LM35 com `adc_cali` + curva MMQ (a cada 60 s, publicada só quando muda, desde 2026-11-17), aquecimento do PIR | código pronto | build; envio por mudança em testes no PC (`report`, 23 verificações) |
+| 2 | Hub: debounce corrigido, portas modulares, LM35 com `adc_cali` + curva MMQ (a cada 60 s, publicada só quando muda, desde 2026-11-17), aquecimento do PIR | código pronto | build; envio por mudança em testes no PC (`report`, 28 verificações) |
 | 3 | Hub: Wi-Fi STA + `WIFI_PS_NONE` + backoff, SNTP, MQTT 3.1.1 com senha, Last Will, outbox, config em NVS, watchdog de 30 s | código pronto | build; validação da config em testes no PC (60 verificações) |
-| 4 | Hub: motor de regras, `alerta`, buzzer, LED de status | código pronto | build; regras em testes no PC (22 cenários, 82 verificações) |
+| 4 | Hub: motor de regras, `alerta`, buzzer, LED de status | código pronto | build; regras em testes no PC (87 verificações) |
 | 5 | Central: Mosquitto com ACL (agora com os usuários `pulseira` e `ponte`), Telegraf, InfluxDB, Grafana, notificador, simulador novo; desde 2026-12-07, o banco relacional (PostgreSQL, API, ponte, painel de alertas e atendimentos) | feito | ponta a ponta (sem placa), com o banco incluído; Telegram real (1,43 s); notificador, ponte e cadastro em testes no PC (22, 12 e 7 testes) |
 | 6 | Pulseira: MPU-6050 a 200 Hz pelo FIFO, modo de coleta, ESP-NOW com varredura e heartbeat; MQTT e CAN opcionais | código pronto | build (padrão e com MQTT + CAN + coleta ligados) |
 | 7 | Pulseira: pipeline de queda (filtro, gatilho de 2,0 g, 23 atributos, Random Forest ou regressão logística) + cooldown, botão (dois toques = "estou bem"; segurar 3 s = pedido de ajuda, desde 2026-11-17), bateria. Até 2026-11-10 era o detector provisório com histerese | código pronto, **sem light sleep**; modelo provisório (SisFall, cintura) | build; `fall_pipeline` (885 verificações, com paridade C × Python em 26 janelas), `signal_proc` (25) e `button_gesture` (42) no PC |
@@ -85,6 +85,51 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-07 — revisão final antes de seguir
+
+- **Testes, todos de novo, e os números conferidos com o relatório (Tabela 15) e as docs:**
+  - firmware no PC: `rules` 87, `hub_config` 60, `fall_pipeline` 885, `signal_proc` 25, `button_gesture` 42,
+    `report` 28 e `hwtest_checks` 81 verificações, 0 falhas;
+  - central: notificador 22, `visitante.py` 10, ponte 12, cadastro 7 e demonstração 26 testes, OK;
+  - `modelo/`: 30 testes, OK.
+- **Corrigido:**
+  - a tabela de fases daqui ainda dizia `report` 23 e regras 82 (hoje 28 e 87);
+  - em `pendencias.md`, o ensaio da demonstração com uma placa não registrava o de 2026-11-17 (boot, quedas na
+    almofada, janela no relatório); faltam só o Grafana com `--mqtt-host` e o teste do cabo USB;
+  - o ruído do LM35 com o CAN dizia que o `hwtest` corrigido "não rodou na placa". Agora diz o que falta:
+    conferir com o CAN rápido (tecla `c`) que o aviso do *watchdog* não volta.
+- **Conferido, sem nada a corrigir:**
+  - links relativos dos `.md`: só os 3 PDFs do Projeto 2, já pendentes;
+  - relatório: nenhum quadro de foto vazio, nenhum "??" e nenhum marcador; 88 páginas, sem erros nem *overfull*;
+  - central: os 8 serviços no ar e a API respondendo em `/saude`; o repositório de Fundamentos sem nada pendente
+    no git.
+- **Fica em aberto, já nas pendências:** a revisão do grupo; o item do Concluído das pendências de Fundamentos que
+  ainda cita o submódulo, que só se corrige lá, com o OK do usuário.
+
+### 2026-12-07 — relatório do Q2: acabamento de seis diagramas
+
+- **Pedido do usuário**, figura a figura:
+  - **21** (`alerta_estados`): as voltas de "resolvido" e "cancelado" ao normal eram curvas; agora em ângulo reto,
+    por cima e por baixo;
+  - **27** (`sequencia_queda`): a pulseira foi afastada do hub (3,4 → 4,4), porque o rótulo do `FALL` cortava as
+    linhas verticais. Os rótulos ficam 3 pt acima ou abaixo das setas, para o fundo branco não cobrir a linha, e
+    as setas abaixo das notas desceram, para os rótulos não encostarem nelas;
+  - **37** (`banco_arquitetura`): os blocos foram espaçados, e "chave do controlador" não invade mais a ponte nem
+    a API;
+  - **38** (`mer_postgres`): a seta pulseira → idoso subia rente à borda de `idoso` e chegava à ponta da seta;
+    agora sobe pelo meio do vão entre `alerta` e `idoso`. A seta historico_quarto → quarto passava rente a
+    `idoso`; agora sobe pelo meio do vão entre `idoso` e `leitura`. Os dois meios são calculados a partir das
+    tabelas (calc do TikZ), no `gerar_mer.py`;
+  - **39** (`banco_alerta_estados`): a nota "encerrado é final" invadia o bloco "resolvido"; foi afastada;
+  - **41** (`banco_sequencia`): as linhas de vida mais afastadas (2,9 → 3,5) e os rótulos 3 pt acima das setas.
+- **Causa de parte disso:** a prévia dos diagramas compilava em 10pt, e o relatório é em 12pt, onde a letra dos
+  rótulos fica maior. Por isso as figuras 37 e 39 pareciam certas na prévia e não no PDF. A prévia agora usa
+  12pt.
+- **Verificado:** as seis prévias em 12pt e as páginas do PDF conferidas na imagem; relatório com `pdflatex` duas
+  vezes, 88 páginas, cada figura na mesma página, sem erros, sem referência indefinida e sem *overfull*;
+  verificadores como antes. O `mer_sqlite.tex` não mudou.
+- Sem commit (o usuário não pediu).
 
 ### 2026-12-07 — revisão de coerência depois do banco relacional (relatório e repositório)
 

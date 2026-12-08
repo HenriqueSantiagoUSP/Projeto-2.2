@@ -5,17 +5,17 @@
                        fill=corcentral!6, minimum width=2.6cm, minimum height=1.1cm, align=center, font=\scriptsize}}
   % fora da central
   \node[bloco=corhub, minimum width=2.4cm, minimum height=1.2cm] (hub) at (-4.6,0) {\textbf{hub do quarto}\\ESP32-S3};
-  \node[bloco=cinza, minimum width=2.8cm] (cuid) at (11.2,-4.4) {\textbf{cuidador}\\HTTPie ou Postman};
+  \node[bloco=cinza, minimum width=2.8cm] (cuid) at (12.6,-4.4) {\textbf{cuidador}\\HTTPie ou Postman};
   % contêineres
   \node[cont] (mosq) at (0,0) {\textbf{mosquitto}\\broker MQTT};
-  \node[cont] (ponte) at (5.4,0) {\textbf{ponte}\\Python + HTTPie};
-  \node[cont] (api) at (11.2,0) {\textbf{api}\\Flask + gunicorn};
-  \node[cont] (pg) at (16.0,0) {\textbf{postgres}\\PostgreSQL 17};
-  \node[cont] (cad) at (11.2,2.6) {\textbf{banco-cadastro}\\roda e termina};
-  \node[cont] (graf) at (16.0,2.6) {\textbf{grafana}\\painel de alertas};
+  \node[cont] (ponte) at (6.0,0) {\textbf{ponte}\\Python + HTTPie};
+  \node[cont] (api) at (12.6,0) {\textbf{api}\\Flask + gunicorn};
+  \node[cont] (pg) at (17.6,0) {\textbf{postgres}\\PostgreSQL 17};
+  \node[cont] (cad) at (12.6,2.6) {\textbf{banco-cadastro}\\roda e termina};
+  \node[cont] (graf) at (17.6,2.6) {\textbf{grafana}\\painel de alertas};
   % volumes
-  \node[vol] (vponte) at (5.4,-2.3) {\code{ponte-data}\\SQLite por quarto};
-  \node[vol] (vpg) at (16.0,-2.3) {\code{postgres-data}};
+  \node[vol] (vponte) at (6.0,-2.3) {\code{ponte-data}\\SQLite por quarto};
+  \node[vol] (vpg) at (17.6,-2.3) {\code{postgres-data}};
   % ligações
   \draw[seta=corhub] (hub) -- node[rotulo, above=2pt] {MQTT} node[rotulo, below=2pt] {TCP 1883} (mosq);
   \draw[seta=corcentral] (mosq) -- node[rotulo, above=2pt] {MQTT, QoS 1} node[rotulo, below=2pt] {usuário \code{ponte}} (ponte);

@@ -19,6 +19,6 @@
 \draw[fk] (idoso) -- (quarto);
 \draw[fk] (leitura) -- (sensor);
 \draw[fk] (historico_quarto) -- (idoso);
-\draw[fk] (historico_quarto.east) -- ++(0.45,0) |- ([yshift=5pt]quarto.south east);
-\draw[fk] (pulseira.east) -- ++(0.9,0) |- ([yshift=6pt]idoso.west);
+\draw[fk] ($(idoso.east)!0.5!(leitura.west)$) coordinate (vao_direita) (historico_quarto.east) -- (historico_quarto.east -| vao_direita) |- ([yshift=5pt]quarto.south east);
+\draw[fk] ($(alerta.east)!0.5!(idoso.west)$) coordinate (vao_esquerda) (pulseira.east) -- (pulseira.east -| vao_esquerda) |- ([yshift=6pt]idoso.west);
 \end{tikzpicture}

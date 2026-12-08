@@ -1,32 +1,35 @@
 % Sequência de uma queda, da pulseira ao Telegram, e do cancelamento.
+% Os rótulos ficam 3 pt acima (ou abaixo) da seta, para o fundo branco deles não cobrir a linha.
 \begin{tikzpicture}[font=\scriptsize, >=Stealth]
   \tikzset{ator/.style={bloco=#1, minimum width=2.3cm, minimum height=0.75cm},
            msg/.style={->, thick, draw=#1}, msg/.default=black!75,
            resp/.style={->, thick, dashed, draw=black!45},
-           nota/.style={draw=black!30, fill=yellow!8, align=left, font=\tiny, inner sep=2pt, anchor=west}}
-  \foreach \x/\n/\t/\c in {0/v/Pulseira/corvest, 3.4/h/Hub/corhub, 6.8/m/Mosquitto/corcentral,
-                          10.2/n/notificador/corcentral, 13.6/t/Telegram/cinza} {
+           nota/.style={draw=black!30, fill=yellow!8, align=left, font=\tiny, inner sep=2pt, anchor=west},
+           acima/.style={rotulo, above=3pt}, abaixo/.style={rotulo, below=3pt}}
+  % a pulseira fica mais longe do hub: o rótulo do FALL é o mais largo
+  \foreach \x/\n/\t/\c in {0/v/Pulseira/corvest, 4.4/h/Hub/corhub, 7.8/m/Mosquitto/corcentral,
+                          11.2/n/notificador/corcentral, 14.6/t/Telegram/cinza} {
     \node[ator=\c] (\n) at (\x,0) {\textbf{\t}};
-    \draw[black!30, thick] (\n.south) -- (\x,-8.6);
+    \draw[black!30, thick] (\n.south) -- (\x,-9.1);
   }
   % queda
   \node[nota] at (0.1,-0.85) {pico $\ge$ 2\,g $\to$ janela $\to$\\Random Forest: $P \ge 0{,}73$};
-  \draw[msg=corvest] (0,-1.6) -- node[rotulo, above] {\code{FALL} (ESP-NOW, cifrado)} (3.4,-1.6);
-  \draw[resp] (3.4,-2.0) -- node[rotulo, below] {ACK da camada MAC} (0,-2.0);
-  \node[nota] at (3.5,-2.65) {regra \code{queda}:\\LED vermelho};
-  \draw[msg=corhub] (3.4,-3.3) -- node[rotulo, above] {\code{alerta} \code{ativo} (QoS 1)} (6.8,-3.3);
-  \draw[resp] (6.8,-3.7) -- node[rotulo, below] {PUBACK} (3.4,-3.7);
-  \draw[msg=corcentral] (6.8,-4.3) -- node[rotulo, above] {\code{alerta} \code{ativo}} (10.2,-4.3);
-  \draw[msg=cinza] (10.2,-4.9) -- node[rotulo, above] {``Queda no quarto 101''} (13.6,-4.9);
+  \draw[msg=corvest] (0,-1.7) -- node[acima] {\code{FALL} (ESP-NOW, cifrado)} (4.4,-1.7);
+  \draw[resp] (4.4,-2.1) -- node[abaixo] {ACK da camada MAC} (0,-2.1);
+  \node[nota] at (4.5,-2.85) {regra \code{queda}:\\LED vermelho};
+  \draw[msg=corhub] (4.4,-3.75) -- node[acima] {\code{alerta} \code{ativo} (QoS 1)} (7.8,-3.75);
+  \draw[resp] (7.8,-4.15) -- node[abaixo] {PUBACK} (4.4,-4.15);
+  \draw[msg=corcentral] (7.8,-4.85) -- node[acima] {\code{alerta} \code{ativo}} (11.2,-4.85);
+  \draw[msg=cinza] (11.2,-5.45) -- node[acima] {``Queda no quarto 101''} (14.6,-5.45);
   % cancelamento
-  \node[nota] at (0.1,-5.8) {dois toques no botão\\(até 15\,s depois)};
-  \draw[msg=corvest] (0,-6.5) -- node[rotulo, above] {\code{FALL\_CANCEL}} (3.4,-6.5);
-  \draw[msg=corhub] (3.4,-7.1) -- node[rotulo, above] {\code{alerta} \code{cancelado}} (6.8,-7.1);
-  \draw[msg=corcentral] (6.8,-7.6) -- (10.2,-7.6);
-  \draw[msg=cinza] (10.2,-8.1) -- node[rotulo, above] {``cancelada''} (13.6,-8.1);
+  \node[nota] at (0.1,-6.25) {dois toques no botão\\(até 15\,s depois)};
+  \draw[msg=corvest] (0,-7.15) -- node[acima] {\code{FALL\_CANCEL}} (4.4,-7.15);
+  \draw[msg=corhub] (4.4,-7.75) -- node[acima] {\code{alerta} \code{cancelado}} (7.8,-7.75);
+  \draw[msg=corcentral] (7.8,-8.25) -- (11.2,-8.25);
+  \draw[msg=cinza] (11.2,-8.75) -- node[acima] {``cancelada''} (14.6,-8.75);
   % metas
-  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, corhub] (-0.35,-1.5) -- (-0.35,-3.4)
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, corhub] (-0.35,-1.5) -- (-0.35,-3.85)
        node[midway, left=5pt, align=right] {pico $\to$ MQTT\\$\le$ 500\,ms\\(RNF02)};
-  \draw[decorate, decoration={brace, amplitude=4pt}, cinza] (14.0,-3.3) -- (14.0,-5.0)
+  \draw[decorate, decoration={brace, amplitude=4pt}, cinza] (15.0,-3.6) -- (15.0,-5.55)
        node[midway, right=5pt, align=left] {alerta $\to$\\Telegram\\$\le$ 5\,s (RNF04)};
 \end{tikzpicture}
