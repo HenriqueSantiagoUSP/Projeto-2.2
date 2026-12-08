@@ -283,8 +283,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
     `alerta`. No relatório do Q2 isso já foi contornado (`Q2/latex/gerar_mer.py`, com um caminho próprio para a
     seta); lá, o mesmo caminho entra em `CAMINHOS_POSTGRES`. Fica com o grupo decidir se corrige antes da entrega;
   - documentação de lá: no `docs/api.md`, a resolução de alerta aparece com o papel "consulta", mas pede a chave
-    de administração (anotado nas pendências de lá); e o item da integração, no Concluído de lá, ainda diz que o
-    projeto usa aquele repositório como submódulo (desde 2026-12-07, é uma cópia da parte que roda).
+    de administração (anotado nas pendências de lá). O item da integração no Concluído de lá, que ainda citava o
+    submódulo, foi corrigido em 2026-12-07.
 
   No projeto: a fila de envio da ponte guarda o que já foi enviado para sempre (como o controlador); um expurgo
   das linhas enviadas antigas evitaria o SQLite crescer sem fim.

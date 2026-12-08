@@ -86,6 +86,17 @@ Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
 
+### 2026-12-07 — repositório de Fundamentos: o item do submódulo corrigido
+
+- **Pedido:** corrigir, no repositório de Fundamentos, o item de Concluído que ainda dizia que o projeto usa aquele
+  repositório como submódulo.
+- **Feito lá** (commit `62c782c`, sem atribuição, como pedem as regras de lá): o item diz o que o projeto copia (a
+  API sem os testes, os dois DDL e a fila de envio do controlador), de qual commit (`ab4fcf2`) e que uma mudança lá
+  é copiada de novo para cá; o diário de lá registra a correção.
+- **Verificado:** o diff sem nenhum termo proibido pelas regras de lá; antes do push, as buscas em todas as revisões
+  (mensagens, nomes de arquivo, conteúdo, caminhos locais, valores do `.env`) voltaram vazias. Push feito.
+- Aqui: a linha correspondente em `pendencias.md` (Banco relacional: melhorias) foi atualizada.
+
 ### 2026-12-07 — revisão final antes de seguir
 
 - **Testes, todos de novo, e os números conferidos com o relatório (Tabela 15) e as docs:**
