@@ -104,8 +104,8 @@ services:
 
   # ---------------------------------------------------------------------------------------------------------------
   # Relational database: residents, rooms, wearables, caregivers and the alert life cycle (docs/arquitetura.md).
-  # The API and the schema come from interface/banco, a git submodule (the group's Fundamentos de Software work);
-  # the bridge feeds it from MQTT. Clone the project with --recursive, or: git submodule update --init
+  # The API and the schema are in interface/banco: the running part of the group's Fundamentos de Software work,
+  # copied from that repository (origin in banco/README.md). The bridge feeds it from MQTT.
   # ---------------------------------------------------------------------------------------------------------------
   postgres:
     image: postgres:17-alpine
@@ -166,8 +166,8 @@ services:
       - ./banco_central/cadastro.py:/cadastro.py:ro
     command: ["python", "-u", "/cadastro.py"]
 
-  # MQTT -> API bridge (ponte/ponte.py): the submodule's controller with MQTT in place of the simulation. A SQLite
-  # per room keeps what the API has not confirmed yet.
+  # MQTT -> API bridge (ponte/ponte.py): the Fundamentos controller with MQTT in place of the simulation. A SQLite
+  # per room (banco/hub) keeps what the API has not confirmed yet.
   ponte:
     build:
       context: .

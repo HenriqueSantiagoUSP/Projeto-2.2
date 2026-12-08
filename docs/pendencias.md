@@ -33,7 +33,7 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
       plano por decisão do grupo, e o bloco comentado foi apagado.
   - **Avaliação do professor (2026-12-07):** "finalizar o relatório com os resultados e desenvolvimentos do banco
     de dados e da interface". Feito no mesmo dia: Seção 12 nova ("Banco de dados relacional e interface": modelo
-    com o MER do submódulo, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
+    com o MER do banco, API, ponte, painel e o ensaio), com o resumo, o diagrama e a tabela da central, a
     tabela do que foi verificado, as conclusões e o Apêndice D ajustados. Depois, a pedido do grupo, a seção foi
     detalhada no nível do resto do relatório (12 páginas, 6 figuras e 11 tabelas; diário de 2026-12-07):
     arquitetura, os três bancos, as regras de integridade, o ciclo de vida do alerta, todas as rotas e os papéis,
@@ -259,9 +259,13 @@ Tudo isto já está no código e compila; falta rodar na placa.
   mais tempo.
 - [ ] **Estado atual do painel com o hub de verdade:** conferir, no ensaio do Q3, que os estados aparecem logo
   depois que o hub conecta e que somem ("sem leitura") quando ele cai. Só foi testado com dados sintéticos.
+- [ ] **Queda real da pulseira até o banco relacional** (RF21, RF22; [`requisitos.md`](requisitos.md), plano de
+  avaliação): com o hub e a pulseira gravados nas PCBs, uma queda pelo ESP-NOW chega ao PostgreSQL com o residente
+  da pulseira real (`PULSEIRA_REAL`), um cuidador a encerra pela API e o atendimento aparece no painel. Até aqui,
+  só com o simulador.
 - [ ] **Banco relacional: melhorias** (a integração foi feita em 2026-12-07; ver Concluído). No repositório de
-  Fundamentos (submódulo `interface/banco`), **só depois da entrega de lá em 09/12**, e depois atualizar o ponteiro do
-  submódulo:
+  Fundamentos, **só depois da entrega de lá em 09/12**, e depois copiar de novo a parte que roda para
+  `interface/banco` (passos em `interface/banco/README.md`):
   - `alerta.detalhe` em `JSONB` (hoje `TEXT`; o painel converte com `::jsonb`);
   - o estado "reconhecido" (o cuidador viu e está indo) e uma tabela de transições (auditoria); hoje "resolvido"
     mistura "a condição acabou" (hub) e "um cuidador atendeu", separados só pelo `id_cuidador`;
@@ -312,7 +316,6 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 
 - [ ] Modelo preditivo de queda, no lugar do limiar provisório. Primeira versão desenvolvida e comparada no PC
   (ver Concluído, 2026-11-09); falta embarcar (ver Firmware) e treinar com dados do pulso.
-- [ ] Backend + PostgreSQL: residentes, dispositivos, cuidadores, alertas com ciclo de vida.
 - [ ] Nuvem: bridge do Mosquitto com TLS.
 - [ ] App ou web do cuidador, com reconhecimento de alertas.
 - [ ] OTA.
@@ -323,11 +326,21 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 
 O mais recente no topo.
 
+- [x] **2026-12-07 — Banco relacional: só a parte que roda no projeto** (pedido do grupo: o submódulo trazia o
+  repositório de Fundamentos inteiro, com o relatório e o enunciado de outra disciplina). O submódulo saiu, e
+  `interface/banco` passou a ter só a API (sem os testes), os dois DDL e a fila de envio que a ponte usa, copiados do
+  commit `ab4fcf2` de lá; origem e como atualizar em `interface/banco/README.md`. Decisão em
+  [`decisoes.md`](decisoes.md), *Banco relacional na central*.
+  - Verificado: testes no PC (ponte 12, cadastro 7) passando sem o Faker; a imagem da API construída da cópia saiu
+    igual à anterior; API e ponte recriadas e no ar; um alerta de teste publicado no MQTT chegou ao PostgreSQL (201 e
+    200, residente deduzido) e foi apagado depois; os MER gerados de novo, idênticos; relatório recompilado.
 - [x] **2026-12-07 — Banco relacional na central** (pedido do professor na avaliação do Q2: os resultados do banco
   de dados e da interface). O trabalho de Fundamentos de Software (PostgreSQL + API Flask) entrou como submódulo
-  (`interface/banco`); o projeto ganhou a ponte MQTT → API (`interface/ponte`), o cadastro da pulseira real
-  (`banco-cadastro`), o papel só de leitura e o painel "Alertas e atendimentos" no Grafana. Decisões em
-  [`decisoes.md`](decisoes.md), *Banco relacional na central*.
+  (`interface/banco`; no mesmo dia, trocado pela cópia só da parte que roda, ver o item acima); o projeto ganhou a
+  ponte MQTT → API (`interface/ponte`), o cadastro da pulseira real (`banco-cadastro`), o papel só de leitura e o
+  painel "Alertas e atendimentos" no Grafana. Decisões em [`decisoes.md`](decisoes.md), *Banco relacional na
+  central*. Fecha o item "Backend + PostgreSQL" de Futuro; o que falta dele (o estado "reconhecido", a auditoria)
+  está em "Banco relacional: melhorias".
   - Verificado:
     - testes no PC: ponte 12 e cadastro 7, com dois erros plantados na ponte pegos;
     - na central em Docker, com o simulador: os 7 alertas de uma rodada (queda cancelada, queda e ajuda ativas,

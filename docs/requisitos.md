@@ -43,6 +43,8 @@ detecção de queda. Outros cômodos e áreas comuns ficam fora por enquanto.
 | RF17 | Gravar todos os tópicos no InfluxDB, com retenção mínima de 30 dias | S1 P1 RF17 |
 | RF18 | Grafana com estado de todos os quartos, histórico de portas (24 h), temperatura, atividade e alertas | S1 P1 RF18 |
 | RF19 | Notificar cada alerta no Telegram do cuidador: tipo, quarto e horário | S1 P1 RF19 |
+| RF21 | Guardar num banco relacional, sem expirar, o cadastro (ILPIs, quartos, sensores, residentes e histórico de quarto, pulseiras, cuidadores) e cada alerta com o ciclo de vida (ativo → resolvido pelo hub, cancelado pelo residente ou atendido por um cuidador); escrita só por uma API com chave por papel | novo (2026-12-07, avaliação do Q2) |
+| RF22 | O cuidador encerra um alerta pela API, e um painel mostra os alertas em aberto e os atendimentos | novo (2026-12-07, avaliação do Q2) |
 
 ## Não funcionais
 
@@ -56,12 +58,13 @@ detecção de queda. Outros cômodos e áreas comuns ficam fora por enquanto.
 | RNF06 | Sem perda de eventos | nenhum evento QoS 1 perdido numa queda de conexão | derrubar o Wi-Fi durante eventos |
 | RNF07 | Watchdog | reinício se uma task crítica travar por > 30 s | travamento forçado em teste |
 | RNF08 | Desempenho da detecção (meta do modelo; o limiar provisório não precisa atingir) | sensibilidade ≥ 90 %; ≤ 1 falso alarme por dia por residente | plano de avaliação abaixo |
-| RNF09 | Segurança | MQTT com usuário/senha + ACL; ESP-NOW criptografado; TLS na nuvem; segredos fora do git | revisão de configuração |
+| RNF09 | Segurança | MQTT com usuário/senha + ACL; ESP-NOW criptografado; API do banco com chave por papel; TLS na nuvem; segredos fora do git | revisão de configuração |
 | RNF10 | Medição de temperatura | resolução ≤ 0,1 °C; exatidão ±1 °C | comparação com termopar (pendente desde o S1 P3) |
 | RNF11 | Funcionar sem internet | todas as funções locais sem acesso externo, exceto o Telegram | ensaio com a internet desligada |
 | RNF12 | Proteção física | caixas IP42 no mínimo, sobretudo perto do banheiro | inspeção |
 | RNF13 | Diagnóstico | logs na serial a 115200 baud: estado das tasks, conexão, contagem de eventos | inspeção |
 | RNF14 | Autonomia da pulseira | a definir depois de medir o consumo | medição com bateria real |
+| RNF15 | Banco relacional sem perda (novo, 2026-12-07) | nenhum alerta perdido nem duplicado com a API ou a ponte paradas | parar a API e a ponte durante um ensaio e comparar a fila da ponte com o PostgreSQL |
 
 ## Restrições
 
@@ -71,7 +74,7 @@ detecção de queda. Outros cômodos e áreas comuns ficam fora por enquanto.
 | RR02 | Firmware em C com ESP-IDF 6 e FreeRTOS, em ESP32-S3 DevKitC-1 | S1 P1 RR02 (era C++) |
 | RR03 | Hub alimentado em 5 V; pulseira a bateria (no protótipo, power bank na USB-C) | S1 P1 RR03 (era só USB) |
 | RR04 | Custo do protótipo ≤ R$ 600 (revisar com 2 placas + Raspberry Pi) | S1 P1 RR01 |
-| RR05 | Central em ferramentas abertas: Mosquitto, Telegraf, InfluxDB, Grafana, Python | S1 P1 RR02 (revisada) |
+| RR05 | Central em ferramentas abertas: Mosquitto, Telegraf, InfluxDB, Grafana, PostgreSQL, Python (Flask) | S1 P1 RR02 (revisada; PostgreSQL desde 2026-12-07) |
 
 ## Requisitos descartados
 
@@ -96,3 +99,4 @@ detecção de queda. Outros cômodos e áreas comuns ficam fora por enquanto.
 | Regras | perfil "demo" com tempos curtos, um cenário por regra | dispara e resolve como especificado |
 | Cobertura | `rssi` da pulseira no quarto, no banheiro e no corredor | sem perda de heartbeat no quarto e no banheiro |
 | Disponibilidade | 24 h contínuas, com quedas de rede provocadas | RNF05 e RNF06 |
+| Banco relacional | uma queda da pulseira real, pelo hub, até o PostgreSQL e o painel; a API e a ponte paradas durante um ensaio | RF21, RF22 e RNF15 (com o simulador: feito em 2026-12-07) |

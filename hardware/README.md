@@ -21,7 +21,8 @@ estiver num pino que não serve para ele (analógico fora do ADC1, por exemplo).
 só escolhe e dá nome ao que ela usa. Se um dia as placas se separarem, o mapa de cada uma vai para o
 `board_pins.h` dela.
 
-**Situação:** proposta para o esquemático, a confirmar no layout (DRC) da PCB.
+**Situação:** é o mapa da PCB v1, com ERC e DRC sem erros, fabricada e montada. As duas placas passaram no teste
+de hardware (`firmware/hwtest`) em 2026-12-07 ([`placas/v1/README.md`](placas/v1/README.md)).
 
 ### Regras de escolha
 

@@ -8,12 +8,13 @@ ficam num \textbf{banco relacional} (PostgreSQL), ao lado do InfluxDB. A central
 três bancos, cada um com um papel (Tabela~\ref{tab:banco_bancos}).
 
 O banco foi desenvolvido na disciplina de Fundamentos de Software e Arquitetura, num
-repositório próprio do grupo, que entra no repositório do projeto como submódulo
-(\code{interface/banco}). Lá, controladores simulados faziam o papel dos hubs. Aqui, o banco foi
-ligado ao sistema: os alertas e as leituras vêm do MQTT, pela ponte da Seção~\ref{sec:ponte},
-e o cuidador acompanha e encerra os alertas. O código do banco não mudou para a integração: o
-contrato de ingestão dele já usava os tipos, os estados e o endereçamento do protocolo do
-projeto.
+repositório próprio do grupo, onde controladores simulados faziam o papel dos hubs. A parte que
+roda (a API, os esquemas e a fila de envio do controlador) foi copiada para o repositório do
+projeto, em \code{interface/banco}; os testes e a documentação ficam no repositório de origem.
+Aqui, o banco foi ligado ao sistema: os alertas e as leituras vêm do MQTT, pela ponte da
+Seção~\ref{sec:ponte}, e o cuidador acompanha e encerra os alertas. A API não mudou para a
+integração: o contrato de ingestão dela já usava os tipos, os estados e o endereçamento do
+protocolo do projeto.
 
 \begin{table}[H]
 \centering
@@ -37,7 +38,7 @@ O banco relacional acrescenta à central três serviços e um quarto que roda e 
 (Figura~\ref{fig:banco_arquitetura}):
 \begin{itemize}
   \item \textbf{postgres}: o PostgreSQL 17. Na primeira subida, cria as tabelas a partir do DDL
-        do submódulo e o papel \code{grafana\_leitura}, que só pode \code{SELECT};
+        de \code{interface/banco/sql} e o papel \code{grafana\_leitura}, que só pode \code{SELECT};
   \item \textbf{api}: a API REST em Flask, servida pelo gunicorn. É o único serviço que escreve
         no banco;
   \item \textbf{ponte}: assina o MQTT e entrega as mensagens à API, com uma fila de envio em
@@ -129,7 +130,7 @@ Tabela & Guarda \\
 
 \begin{figure}[H]
 \centering
-% Gerado do DDL do submódulo por gerar_mer.py (nesta pasta), com o gerador de lá: não diverge do esquema.
+% Gerado do DDL de interface/banco/sql por gerar_mer.py (nesta pasta): não diverge do esquema.
 \resizebox{\linewidth}{!}{\input{diagramas/mer_postgres}}
 \caption{Modelo entidade-relacionamento do banco relacional, gerado do DDL. PK: chave primária;
 FK: chave estrangeira; UK e U1: únicos; N: aceita nulo.}
@@ -268,7 +269,7 @@ consulta & \code{API\_KEY\_CONSULTA} & só \code{GET}, em qualquer rota & quem s
 \subsection{Ponte do MQTT para a API}\label{sec:ponte}
 
 A ponte é o controlador simulado da disciplina de Fundamentos, com o MQTT no lugar da
-simulação. Do submódulo vêm o banco local, que é a fila de envio em SQLite, e o envio, com o
+simulação. Dele vêm o banco local, que é a fila de envio em SQLite, e o envio, com o
 HTTPie, a decisão pela resposta e a espera crescente. O código novo é a tradução do MQTT
 (Tabela~\ref{tab:banco_mapa}) e o laço principal.
 
@@ -304,7 +305,7 @@ com os mesmos \code{CHECK} de tipos e estados e as colunas do envio: \code{situa
 
 \begin{figure}[H]
 \centering
-% Gerado do DDL do submódulo por gerar_mer.py (nesta pasta), como o da Figura do PostgreSQL.
+% Gerado do DDL de interface/banco/sql por gerar_mer.py (nesta pasta), como o da Figura do PostgreSQL.
 \resizebox{\linewidth}{!}{\input{diagramas/mer_sqlite}}
 \caption{Modelo do SQLite de cada quarto na ponte: a fila de envio, gerado do DDL do
 controlador. A tabela \code{hub} tem uma linha só, a do quarto do arquivo.}
@@ -422,7 +423,7 @@ Fundamentos, os da ponte e do cadastro e o ensaio ponta a ponta, com a central e
 \toprule
 Onde & O quê & Resultado \\
 \midrule
-Fundamentos (pytest) & 125 testes sem banco e 64 com o PostgreSQL: rotas, validação, papéis, injeção de SQL, controlador & 189 passando lá; aqui, os 125 sem banco \\
+Fundamentos (pytest) & 125 testes sem banco e 64 com o PostgreSQL: rotas, validação, papéis, injeção de SQL, controlador & 189 passando lá \\
 Fundamentos (Postman) & 75 requisições e 218 asserções tiradas do contrato, contra a API no ar & nenhuma falha \\
 Ponte & 12 testes: cada tópico, \code{ts} ausente, encerramento sem o ativo antes, leitura repetida e retida, payload estragado & todos passando; pegaram dois erros plantados \\
 Cadastro da pulseira & 7 testes, com uma API simulada & todos passando \\
@@ -517,9 +518,10 @@ um residente só, e ele veio também nos alertas do quarto, como o banheiro prol
 No mesmo ensaio, o notificador mandou os alertas ao Telegram e o Telegraf os gravou no
 InfluxDB, como antes: a ponte é só mais um consumidor do MQTT.
 
-Ainda não foi registrada uma queda da pulseira real chegando ao banco. A pulseira está
-cadastrada e vinculada a um residente do quarto do hub, então o caminho é o mesmo do
-simulador.
+Com o simulador, os ensaios cumprem os requisitos do banco (RF21, RF22 e RNF15,
+Seção~\ref{sec:requisitos}). Ainda não foi registrada uma queda da pulseira real chegando ao
+banco: é um teste do plano da Tabela~\ref{tab:plano}. A pulseira está cadastrada e vinculada a
+um residente do quarto do hub, então o caminho é o mesmo do simulador.
 
 \subsection{Limitações e próximos passos}
 

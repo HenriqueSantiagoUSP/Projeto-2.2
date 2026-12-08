@@ -37,9 +37,9 @@ Firmware do hub & testes no computador das regras de alerta (87 verificações),
 Firmware da pulseira & testes no computador do pipeline de queda (885 verificações, com a paridade C $\times$ Python), do processamento de sinal (25) e dos gestos do botão (42) \\
 Mapa de pinos, chaves e MAC & pino repetido ou proibido e MAC mal escrito fazem o build falhar \\
 Modelo de queda & validação por pessoa na SisFall; paridade C $\times$ Python \\
-Central & os 5 serviços sobem; o broker recusa conexão anônima e senha errada; o simulador publicou estados e alertas, o InfluxDB gravou, as consultas do painel rodaram e o notificador formatou cada episódio \\
+Central & os serviços sobem (8 no ar, com o banco relacional); o broker recusa conexão anônima e senha errada; o simulador publicou estados e alertas, o InfluxDB gravou, as consultas do painel rodaram e o notificador formatou cada episódio \\
 Notificação no celular & três quedas do simulador chegaram pelo bot do Telegram; 1,43\,s do envio à notificação (meta: 5\,s) \\
-Banco relacional & ponta a ponta com o simulador: os alertas no PostgreSQL em $\sim$2\,s, sem perda com a API ou a ponte paradas; atendimento pela API e painel (Seção~\ref{sec:banco}) \\
+Banco relacional & ponta a ponta com o simulador: os alertas no PostgreSQL em $\sim$2\,s, sem perda com a API ou a ponte paradas; atendimento pela API e painel; 12 testes da ponte e 7 do cadastro no computador (Seção~\ref{sec:banco}) \\
 Duas placas por ESP-NOW & hub no Wi-Fi e no broker; pulseira achou o canal do hub; heartbeats no InfluxDB; \code{offline} em 91\,s (abaixo) \\
 Notificador e demonstração & 22 e 26 testes automáticos \\
 PCB v1 & \ercViolacoes{} violações de ERC e \drcErros{} erros de DRC; encaixe e ordem dos pinos no teste no papel 1:1 \\
@@ -105,16 +105,16 @@ duas funções antes de gravar os firmwares de verdade.
 \caption{Plano de testes em bancada.}
 \label{tab:plano}
 \small
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{6.7cm}>{\raggedright\arraybackslash}p{5.7cm}@{}}
 \toprule
 Teste & Procedimento & Critério \\
 \midrule
 Placa montada & multímetro; firmware de teste & 5\,V e 3,3\,V; peças aprovadas \\
-Amostragem & modo de coleta; intervalos entre amostras & 200\,Hz, \textit{jitter} $\le \pm$5\,ms (RNF01) \\
+Amostragem & intervalos no modo de coleta & 200\,Hz, \textit{jitter} $\le \pm$5\,ms (RNF01) \\
 Faixa do MPU & placa parada; uma batida forte & $\sim$4096 contagens no eixo vertical; batida acima de 3,46\,g sem teto plano \\
 Pipeline na placa & balançar; soltar a placa numa almofada; comparar o CSV bruto com o Python & disparos com P baixa; queda detectada; mesmos picos e mesma P do computador \\
 Portas & abrir e fechar depressa, várias vezes & nenhuma transição perdida ou inventada \\
-PIR & movimento depois dos 60\,s de aquecimento & detecção e volta a ``livre'' \\
+PIR & movimento após 60\,s ligado & detecção e volta a ``livre'' \\
 Temperatura & 3 ou 4 pontos (perto de 10, 20 e 30\,°C) contra um termômetro; depois, termopar; 30\,min com o quarto parado & $\pm$1\,°C (RNF10); parado, o ruído fica abaixo de 0,2\,°C e sai uma mensagem a cada 5\,min \\
 Peças ausentes & sem SSID, senha errada, broker parado, LM35 solto, MPU solto, CAN sem transceptor & um aviso por caso, e o resto funcionando \\
 CAN entre as placas & pulseira com CAN de bancada, transceptores e terminação; tirar um fio do barramento & quadros \code{0x0FD}/\code{0x0FE} no log do hub; um aviso ao cair e um ao voltar \\
@@ -126,8 +126,9 @@ Remetente estranho & outro ESP32 mandando ESP-NOW ao hub & um aviso e nenhum ale
 Latências & hora na pulseira, no hub, no broker e no celular & pico $\to$ MQTT $\le$ 500\,ms; porta $\to$ MQTT $\le$ 200\,ms; alerta $\to$ Telegram $\le$ 5\,s \\
 \textit{Last Will} & desligar o hub & \code{status} \code{offline} em até $\sim$45\,s \\
 Notificador & derrubar a internet 1\,min com um alerta no meio; reiniciar o contêiner & os dois alertas chegam \\
+Queda no banco & queda da pulseira pelo hub; encerrar pela API & alerta no PostgreSQL com o residente certo; atendimento no painel \\
 Disponibilidade & 24\,h contínuas, derrubando a rede & reconexão sozinha, nenhum evento QoS 1 perdido \\
-Autonomia & medidor USB entre o \textit{power bank} e a pulseira & consumo medido (RNF14) \\
+Autonomia & medidor USB no cabo da pulseira & consumo medido (RNF14) \\
 \bottomrule
 \end{tabular}
 \end{table}

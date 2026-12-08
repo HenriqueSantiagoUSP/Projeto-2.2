@@ -1,10 +1,10 @@
 """
 Ponte MQTT -> banco relacional: assina os alertas e os estados dos sensores de todos os quartos e os entrega à
-API REST do banco relacional (interface/banco, o submódulo do trabalho de Fundamentos de Software), que grava no
-PostgreSQL.
+API REST do banco relacional (interface/banco, a parte que roda do trabalho de Fundamentos de Software), que grava
+no PostgreSQL.
 
-É o controlador do submódulo com outra entrada: no lugar da simulação, as mensagens do MQTT. Do controlador vêm o
-banco local (hub/banco_local.py: SQLite como fila de envio, um arquivo por quarto) e o envio (hub/envio.py: HTTPie,
+É o controlador daquele trabalho com outra entrada: no lugar da simulação, as mensagens do MQTT. Do controlador vêm
+o banco local (hub/banco_local.py: SQLite como fila de envio, um arquivo por quarto) e o envio (hub/envio.py: HTTPie,
 rejeição definitiva dos 4xx e espera crescente quando a API está fora do ar). Assim, nada se perde com a API parada,
 e a sessão MQTT persistente cobre a ponte parada.
 
@@ -34,10 +34,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
-# No contêiner, o pacote hub (do submódulo) está ao lado deste arquivo. No PC, vem do submódulo.
+# No contêiner, o pacote hub (a fila de envio, de interface/banco/hub) está ao lado deste arquivo. No PC, vem de lá.
 _AQUI = Path(__file__).resolve().parent
 if not (_AQUI / "hub").is_dir():
-    sys.path.insert(0, str(_AQUI.parent / "banco" / "controlador"))
+    sys.path.insert(0, str(_AQUI.parent / "banco"))
 
 registro = logging.getLogger("ponte")
 
@@ -231,7 +231,7 @@ def _ja_gravada(con: sqlite3.Connection, leitura: Leitura, retida: bool) -> bool
 def gravar(quartos: Quartos, item: Leitura | AlertaRecebido, retida: bool = False) -> bool:
     """Grava no banco local do quarto, como pendente. Devolve False se era repetida."""
     from hub import banco_local
-    from hub.simulacao import Alerta
+    from hub.registros import Alerta
 
     con = quartos.banco(item.site, item.quarto)
     if isinstance(item, Leitura):

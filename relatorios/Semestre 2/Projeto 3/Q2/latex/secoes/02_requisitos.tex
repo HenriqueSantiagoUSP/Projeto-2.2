@@ -13,7 +13,7 @@ ficam para depois.
 \caption{Requisitos funcionais.}
 \label{tab:rf}
 \small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{12.2cm}@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{14.5cm}@{}}
 \toprule
 ID & Requisito \\
 \midrule
@@ -42,6 +42,8 @@ RF16 & Broker MQTT com autenticação, disponível continuamente na rede local \
 RF17 & Gravar todos os tópicos num banco de séries temporais, com retenção de 30 dias ou mais \\
 RF18 & Painel com o estado de todos os quartos, o histórico das portas, a temperatura, a atividade e os alertas \\
 RF19 & Notificar cada alerta ao cuidador pelo Telegram: tipo, quarto e horário \\
+RF21 & Guardar num banco relacional, sem expirar, o cadastro (residentes, quartos, pulseiras, cuidadores) e cada alerta com o ciclo de vida; escrita só por uma API com chave por papel \\
+RF22 & Encerrar um alerta pela API, por um cuidador, e mostrar num painel os alertas em aberto e os atendimentos \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -53,7 +55,7 @@ RF19 & Notificar cada alerta ao cuidador pelo Telegram: tipo, quarto e horário 
 \caption{Requisitos não funcionais, com as metas e como medi-las.}
 \label{tab:rnf}
 \small
-\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{4.0cm}@{}}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{4.5cm}@{}}
 \toprule
 ID & Requisito & Meta & Como medir \\
 \midrule
@@ -65,12 +67,13 @@ RNF05 & Disponibilidade & 24/7, reconexão automática com espera crescente & 24
 RNF06 & Sem perda de eventos & nenhum evento QoS 1 perdido & derrubar o Wi-Fi durante eventos \\
 RNF07 & Watchdog & reinício se uma task crítica travar por mais de 30\,s & travamento forçado \\
 RNF08 & Detecção de queda & sensibilidade $\ge$ 90\,\%; $\le$ 1 alarme falso por dia por residente & ensaios e uso contínuo \\
-RNF09 & Segurança & MQTT com usuário, senha e ACL; ESP-NOW cifrado; segredos fora do repositório & revisão da configuração \\
+RNF09 & Segurança & MQTT com usuário, senha e ACL; ESP-NOW cifrado; API com chave por papel; segredos fora do repositório & revisão da configuração \\
 RNF10 & Temperatura & resolução $\le$ 0,1\,°C; exatidão $\pm$1\,°C & comparação com termopar \\
 RNF11 & Sem internet & tudo funciona na rede local, exceto o Telegram & ensaio com a internet desligada \\
 RNF12 & Proteção física & caixas IP42 no mínimo, sobretudo perto do banheiro & inspeção \\
 RNF13 & Diagnóstico & log na serial: tasks, conexões, eventos & inspeção \\
 RNF14 & Autonomia da pulseira & a definir depois de medir o consumo & medição com bateria \\
+RNF15 & Banco sem perda & nenhum alerta perdido nem duplicado com a API ou a ponte paradas & parar a API e a ponte num ensaio \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -82,6 +85,7 @@ RNF14 & Autonomia da pulseira & a definir depois de medir o consumo & medição 
         pulseira; as regras e os alertas, no hub. A central só armazena, mostra e notifica.
   \item Firmware em C com ESP-IDF 6 e FreeRTOS, na ESP32-S3-DevKitC-1.
   \item Hub alimentado em 5\,V; pulseira a bateria (no protótipo, um \textit{power bank}).
-  \item Central com ferramentas abertas: Mosquitto, Telegraf, InfluxDB, Grafana e Python.
+  \item Central com ferramentas abertas: Mosquitto, Telegraf, InfluxDB, Grafana, PostgreSQL e
+        Python.
   \item Integração com o barramento CAN da sala, compartilhado com os outros grupos.
 \end{itemize}

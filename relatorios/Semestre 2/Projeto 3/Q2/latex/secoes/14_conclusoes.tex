@@ -9,8 +9,8 @@ do LM35 foi projetado, simulado e validado, e na placa nova passou a funcionar c
 alimentação só e um filtro na entrada do ADC; a PCB única foi desenhada, verificada,
 fabricada, montada e conferida peça a peça; o firmware das duas placas está completo, e a pulseira e o hub já conversaram por
 ESP-NOW até a central; a detecção de queda
-passou de um limiar a um modelo embarcado; e a central guarda, mostra e notifica o que os hubs
-publicam. Com peças de varejo, um quarto custa cerca de R\$\,\custoKit, um terço disso nas
+passou de um limiar a um modelo embarcado; a central guarda, mostra e notifica o que os hubs
+publicam; e um banco relacional guarda o cadastro e os alertas, com quem os atendeu. Com peças de varejo, um quarto custa cerca de R\$\,\custoKit, um terço disso nas
 duas DevKits (Seção~\ref{sec:custo}).
 
 \begin{table}[H]
@@ -50,7 +50,7 @@ Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por
 \begin{enumerate}
   \item Seguir o plano de testes da Seção~\ref{sec:verificacao}: ajustar o PIR para o quarto,
         gravar o hub e a pulseira nas PCBs montadas e levar uma queda da pulseira, por ESP-NOW, até
-        o celular do cuidador.
+        o celular do cuidador e o banco relacional.
   \item Coletar quedas e atividades com a pulseira no pulso, com várias pessoas, e retreinar
         o modelo; reavaliar ali os atributos de frequência e o SVM.
   \item Medir o consumo e implementar o \textit{light sleep} na pulseira.

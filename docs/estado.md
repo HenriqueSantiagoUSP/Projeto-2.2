@@ -30,20 +30,27 @@ conferida (ERC e DRC sem erros) e com os arquivos de fabricação em
 com todas as peças e passaram no teste de hardware (`firmware/hwtest`) em 2026-12-07; falta gravar nelas o hub e
 a pulseira.
 
+**Central:** além do Mosquitto, do InfluxDB, do Grafana e do notificador (com o bot do Telegram desde 2026-12-02),
+tem desde 2026-12-07 o **banco relacional**: PostgreSQL com a API REST (a parte que roda do trabalho de Fundamentos,
+em `interface/banco`), a ponte MQTT → API e o painel "Alertas e atendimentos". Verificado ponta a ponta com o
+simulador, inclusive com a API e a ponte paradas; falta uma queda da pulseira real chegando ao banco.
+
 **S2 P3:**
 - **Q1 (modelos):** entregue e apresentado.
-- **Q2 (relatório, 17/11):** entregue como primeira versão, a ser completada na entrega final.
+- **Q2 (relatório, 17/11):** entregue como primeira versão; a versão final está pronta (88 páginas, com o banco
+  relacional pedido na avaliação) e falta a revisão do grupo.
 - **Q3 (24/11):** a comunicação sem fio com os sensores, em duas DevKits sem a PCB. Está preparada, com o roteiro
   em [`relatorios/Semestre 2/Projeto 3/Q3/`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>):
   apresentado em 2026-11-24.
-- **Próxima apresentação:** o grupo monta na semana de 07/12. Até 06/12, fechar o Telegram, as fotos do Q2, o
-  teste da PCB e o que der da bancada ([`pendencias.md`](pendencias.md)).
+- **Próxima apresentação:** o grupo monta na semana de 07/12 ([`pendencias.md`](pendencias.md)). O Telegram, as
+  fotos do Q2 e o teste das PCBs ficaram prontos antes.
 
 **Modelo de queda:**
 - **2026-11-09 (S2 P3 Q1):** o pipeline e 22 métodos foram desenvolvidos e comparados **no PC**
   ([`modelo/`](../modelo/README.md)), com a SisFall e 18 ensaios próprios, validação cruzada por pessoa.
 - **2026-11-11:** o pipeline foi para a pulseira, com o Random Forest (`fall_pipeline`, no lugar do detector
-  provisório). Foi verificado nos testes de host, com paridade C × Python, e no build; ainda não rodou em placa.
+  provisório). Foi verificado nos testes de host, com paridade C × Python, e no build. Em 2026-11-17, rodou na
+  placa (perfil de demonstração), com quedas detectadas.
 - O modelo foi treinado na SisFall (cintura) e precisa ser retreinado com os dados do pulso.
 
 ## Situação por fase
@@ -55,7 +62,7 @@ a pulseira.
 | 2 | Hub: debounce corrigido, portas modulares, LM35 com `adc_cali` + curva MMQ (a cada 60 s, publicada só quando muda, desde 2026-11-17), aquecimento do PIR | código pronto | build; envio por mudança em testes no PC (`report`, 23 verificações) |
 | 3 | Hub: Wi-Fi STA + `WIFI_PS_NONE` + backoff, SNTP, MQTT 3.1.1 com senha, Last Will, outbox, config em NVS, watchdog de 30 s | código pronto | build; validação da config em testes no PC (60 verificações) |
 | 4 | Hub: motor de regras, `alerta`, buzzer, LED de status | código pronto | build; regras em testes no PC (22 cenários, 82 verificações) |
-| 5 | Central: Mosquitto com ACL (agora com o usuário `pulseira`), Telegraf, InfluxDB, Grafana, notificador, simulador novo | feito | ponta a ponta (sem placa); notificador em testes no PC (22 testes) |
+| 5 | Central: Mosquitto com ACL (agora com os usuários `pulseira` e `ponte`), Telegraf, InfluxDB, Grafana, notificador, simulador novo; desde 2026-12-07, o banco relacional (PostgreSQL, API, ponte, painel de alertas e atendimentos) | feito | ponta a ponta (sem placa), com o banco incluído; Telegram real (1,43 s); notificador, ponte e cadastro em testes no PC (22, 12 e 7 testes) |
 | 6 | Pulseira: MPU-6050 a 200 Hz pelo FIFO, modo de coleta, ESP-NOW com varredura e heartbeat; MQTT e CAN opcionais | código pronto | build (padrão e com MQTT + CAN + coleta ligados) |
 | 7 | Pulseira: pipeline de queda (filtro, gatilho de 2,0 g, 23 atributos, Random Forest ou regressão logística) + cooldown, botão (dois toques = "estou bem"; segurar 3 s = pedido de ajuda, desde 2026-11-17), bateria. Até 2026-11-10 era o detector provisório com histerese | código pronto, **sem light sleep**; modelo provisório (SisFall, cintura) | build; `fall_pipeline` (885 verificações, com paridade C × Python em 26 janelas), `signal_proc` (25) e `button_gesture` (42) no PC |
 | 8 | Coleta de dados | protocolo escrito ([`coleta-de-dados.md`](coleta-de-dados.md)); SisFall e 18 ensaios próprios (cintura, ±2 g, fora do protocolo) descritos em [`dados/README.md`](../dados/README.md); falta a coleta no pulso | leitura e contagem pelo `modelo/` |
@@ -78,6 +85,90 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-07 — revisão de coerência depois do banco relacional (relatório e repositório)
+
+- **Pedido:** conferir se as mudanças do banco relacional (e da cópia no lugar do submódulo) pediam ajustes em
+  outras partes do relatório e do repositório. O usuário citou o README da raiz, que não tinha o banco.
+- **Relatório:**
+  - resumo: o banco entre os assuntos cobertos, o resultado do ensaio (~2 s, sem perda) e uma palavra-chave;
+  - introdução: objetivo específico do banco, "o que cobre" e a organização com a Seção 12;
+  - requisitos: RF21, RF22 e RNF15 novos, a API na RNF09 e o PostgreSQL nas restrições. As duas tabelas ficaram
+    mais largas para caber na página (sem isso, a seção ganhava duas páginas quase vazias);
+  - outras seções:
+    - arquitetura: o banco no papel da central;
+    - firmware: a ponte (12) e o cadastro (7) na tabela de testes no computador;
+    - sem fio: o usuário `ponte` no broker e na ACL; "ponte para a nuvem" virou *bridge*, para não confundir com
+      a ponte do banco;
+    - central: o banco na abertura;
+    - banco: a frase dos requisitos cumpridos com o simulador;
+    - verificação: "os 8 serviços"; os testes da ponte e do cadastro; "Queda no banco" no plano de bancada. A
+      tabela ficou mais larga, e três procedimentos mais curtos, porque passava 41 pt da página;
+  - conclusões: o banco na situação e nos próximos passos; o Apêndice D cita o `gerar_mer.py`.
+- **Repositório:**
+  - `README.md` da raiz refeito: a central com o banco, o diagrama com a ponte e a API, a árvore com `modelo/`,
+    `dados/`, `firmware/hwtest/`, `pendencias.md` e as pastas novas da central;
+  - `requisitos.md`: RF21, RF22, RNF15, RNF09, RR05 e uma linha no plano de avaliação; a decisão em
+    `decisoes.md`;
+  - `pendencias.md`: item aberto "Queda real da pulseira até o banco relacional"; "Backend + PostgreSQL" saiu de
+    Futuro (fechado pelo banco na central);
+  - frases velhas corrigidas:
+    - `CLAUDE.md` (a central, o mapa de pinos);
+    - `arquitetura.md` (o "backend" do futuro, a central na tabela, o mapa de pinos);
+    - `protocolo.md` (quem reconstrói os alertas);
+    - `decisoes.md` (usuários do broker, o reconhecimento pelo cuidador, o contrato MQTT);
+    - `hardware/README.md` (o mapa de pinos não é mais proposta: a PCB v1 foi fabricada e testada);
+    - `relatorios/README.md` (o Q3 "sem a PCB ainda não soldada na época");
+    - `interface/README.md` e `.env.example` (a `ponte` na lista de usuários);
+  - `estado.md`, "Etapa atual":
+    - a central com o banco;
+    - o Q2 com a versão final pronta;
+    - a lista "até 06/12", já cumprida;
+    - o pipeline que já rodou na placa em 17/11;
+    - a fase 5 com o banco.
+- **Verificado:** relatório com `pdflatex` duas vezes, 88 páginas, cada seção começando na mesma página de antes,
+  sem erros, sem referência indefinida e sem *overfull*; verificadores como antes (4 suspeitas, células de
+  tabela); páginas alteradas conferidas na imagem. Só documentação: nenhum código mudou.
+- Sem commit (o usuário não pediu).
+
+### 2026-12-07 — banco relacional: só a parte que roda no projeto (sai o submódulo)
+
+- **Pedido:** o submódulo `interface/banco` trazia o repositório de Fundamentos inteiro (relatório, enunciado,
+  docs, testes, Postman). O usuário quer no projeto só a parte funcional e escolheu copiá-la, sabendo dos custos:
+  o código da API fica também neste repositório público, e as duas cópias podem divergir.
+- **Feito:**
+  - o submódulo saiu (`.gitmodules`, ponteiro e `.git/modules`);
+  - `interface/banco` ganhou só o que roda, tirado do commit `ab4fcf2` de Fundamentos com `git archive`:
+    - `api/` sem os testes;
+    - `sql/` com os dois DDL;
+    - `hub/` com `banco_local.py` e `envio.py`.
+  - o `simulacao.py` de lá, que usa o Faker, não veio; as duas classes que a fila usa (`Leitura`, `Alerta`) foram
+    para um `hub/registros.py` novo. É a única mudança no código copiado, além de uma linha de import e da
+    descrição do pacote;
+  - `interface/banco/README.md` novo, com a origem e o commit, o que mudou na cópia, como atualizar e um resumo da
+    API;
+  - na ponte:
+    - o Dockerfile copia `banco/hub`;
+    - as dependências são o HTTPie, nas versões do controlador de lá, e o paho, sem o Faker;
+    - os imports e o `.dockerignore` foram ajustados;
+  - o `gerar_mer.py` do relatório passou a ter o gerador dentro dele, porque não há mais o script de lá;
+  - o texto do relatório (introdução da Seção 12, 12.1, 12.5, tabela de testes, Apêndice D sem o
+    `--recursive`) e as docs: `CLAUDE.md`, `arquitetura.md`, `decisoes.md` (a linha do submódulo riscada e a nova
+    decisão), `roadmap.md`, `pendencias.md`, `interface/README.md`, `relatorios/README.md`, comentários do compose,
+    do `.env.example` e do script do PostgreSQL.
+- **Verificado:**
+  - testes no PC: ponte 12 e cadastro 7, passando (a ponte já não precisa do Faker);
+  - `docker compose config` válido. A imagem da API construída da cópia saiu idêntica à anterior (o Compose nem
+    recriou o contêiner). A ponte foi reconstruída, e as duas recriadas estão no ar;
+  - ponta a ponta: um alerta de temperatura de teste, publicado no MQTT com o usuário `hub`, chegou ao PostgreSQL
+    (201 no aviso, 200 no encerramento, residente do quarto 102 deduzido). Foi apagado depois pela API (204), e o
+    banco voltou aos 24 alertas do ensaio;
+  - os MER gerados pelo `gerar_mer.py` novo saíram idênticos aos de antes;
+  - relatório: 88 páginas, sem erros, sem referência indefinida e sem *overfull*; verificadores como antes;
+    paginação da Seção 12 conferida na imagem.
+- **Pendente no repositório de Fundamentos:** o Concluído de lá ainda diz que o projeto usa aquele repositório como
+  submódulo. Não foi mexido (o repositório de lá não muda a partir daqui sem pedido).
+- Sem commit (o usuário não pediu).
 
 ### 2026-12-07 — Seção 12 do relatório do Q2 detalhada (banco relacional e interface)
 

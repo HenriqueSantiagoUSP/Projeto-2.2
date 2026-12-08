@@ -188,7 +188,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
     dia), com:
     - os três bancos da central;
     - a arquitetura (contêineres, ligações, camadas da API);
-    - o modelo (MER do submódulo `interface/banco`) e as regras de integridade;
+    - o modelo (MER gerado do DDL de `interface/banco/sql`) e as regras de integridade;
     - o ciclo de vida do alerta;
     - a API (convenções, todas as rotas, papéis das chaves);
     - a ponte MQTT → API (tradução dos tópicos, o SQLite de cada quarto com o seu MER, o caminho de uma mensagem,
@@ -205,7 +205,8 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
 - **MER da Seção 12:** `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
-  gerados do DDL do submódulo por `Q2/latex/gerar_mer.py`. Ele reaproveita o gerador de lá com dois ajustes:
+  gerados dos DDL de `interface/banco/sql` por `Q2/latex/gerar_mer.py`. Ele traz o gerador do relatório de
+  Fundamentos (de onde veio o banco), com dois ajustes:
   - um caminho próprio para a seta pulseira → idoso, que em linha reta passava por cima da tabela `alerta`;
   - as tabelas do SQLite mais afastadas, porque em 12pt elas se sobrepunham.
 
@@ -214,7 +215,7 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
 
-**Q3: demonstração em sala, apresentada em 24/11:** a comunicação sem fio com os sensores, sem a PCB (ainda não soldada), em duas
+**Q3: demonstração em sala, apresentada em 24/11:** a comunicação sem fio com os sensores, sem a PCB (ainda não soldada na época), em duas
 DevKits. A pulseira tem só o MPU-6050, e o hub só o PIR. O caminho é pulseira → ESP-NOW → hub → Wi-Fi + MQTT →
 central.
 - **Roteiro:** [`Q3/roteiro-demonstracao.md`](<Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>), com a

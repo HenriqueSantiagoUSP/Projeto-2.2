@@ -1,8 +1,7 @@
 # Build context interface/ is used only by the ponte image (ponte/Dockerfile): send just what it copies.
 # The other images build from their own folders (notificador/, banco/api/).
 *
-!banco/controlador/requirements.txt
-!banco/controlador/hub/
+!banco/hub/
 !banco/sql/controlador_sqlite.sql
 !ponte/ponte.py
 !ponte/requirements.txt

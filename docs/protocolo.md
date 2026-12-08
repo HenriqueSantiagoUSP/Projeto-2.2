@@ -71,8 +71,8 @@ Todo payload JSON tem:
 | `config/desejada` | 1 | sim | ver abaixo | a central (ou o operador) publica |
 | `config/aplicada` | 1 | sim | ver abaixo | o hub publica ao iniciar e após cada `config/desejada` |
 
-Estados retidos chegam a quem assina depois. `alerta` não é retido: quem precisa do estado dos alertas (banco,
-Grafana, backend) o reconstrói pelos episódios.
+Estados retidos chegam a quem assina depois. `alerta` não é retido: quem precisa do estado dos alertas (o InfluxDB
+e o Grafana, a ponte do banco relacional) o reconstrói pelos episódios.
 
 **Envio por mudança.** Cada mensagem vira um ponto no banco, então leitura repetida não é publicada. Portas,
 presença e alertas já saem só quando mudam. A temperatura e a pulseira, que o hub recebe em intervalos fixos,

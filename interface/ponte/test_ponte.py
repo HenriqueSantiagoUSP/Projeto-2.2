@@ -2,7 +2,7 @@
 
     python -m unittest discover -s interface/ponte
 
-Precisa do submódulo (interface/banco) e do Faker, que o banco local do controlador importa.
+Usa a fila de envio de interface/banco/hub (só a biblioteca padrão).
 """
 
 import json

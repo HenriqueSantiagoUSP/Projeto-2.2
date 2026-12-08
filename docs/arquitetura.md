@@ -23,8 +23,8 @@ Princípios:
 
 1. **Processamento na borda** (diretriz da disciplina): a queda é detectada na pulseira e as regras de tempo
    rodam no hub, que publica os alertas. A central só armazena, mostra e notifica.
-2. **O MQTT é o contrato:** painéis, banco, notificador e, no futuro, backend e nuvem consomem os mesmos
-   tópicos. Trocar a central não muda as placas.
+2. **O MQTT é o contrato:** painéis, bancos (o InfluxDB e, pela ponte, o PostgreSQL), notificador e, no futuro, a
+   nuvem consomem os mesmos tópicos. Trocar a central não muda as placas.
 3. **Funciona sem internet:** rede local, broker local e hora por um servidor NTP local. A nuvem entra por um
    bridge, sem tirar o funcionamento local.
 
@@ -59,7 +59,7 @@ dispositivo que o residente usa no pulso. No código C, em inglês, são `room`/
 |---|---|---|---|---|
 | Hub do quarto (gateway) | `firmware/room/` | ESP32-S3 DevKitC-1 | sensores do quarto, regras, alertas, recepção ESP-NOW, cliente MQTT, nó CAN | STA associado com `WIFI_PS_NONE` + ESP-NOW + TWAI |
 | Pulseira (pulseira) | `firmware/gadget/` | ESP32-S3 DevKitC-1 | aquisição inercial, detecção de queda, envio ESP-NOW; opcionais: MQTT direto e CAN de bancada | STA sem associação + ESP-NOW (com o MQTT opcional, STA associado) |
-| Central | `interface/` | Raspberry Pi 4 (PC no desenvolvimento) | broker, histórico, painéis, notificação | rede local |
+| Central | `interface/` | Raspberry Pi 4 (PC no desenvolvimento) | broker, histórico, painéis, notificação, banco relacional | rede local |
 | Teste de hardware | `firmware/hwtest/` | a PCB v1 com a DevKit | lê todas as peças da placa e mostra na serial se cada uma funciona; não faz parte do sistema | nenhum |
 
 Nenhuma placa usa SoftAP nem AP+STA: o ESP-NOW funciona sobre a interface STA.
@@ -69,8 +69,8 @@ Nenhuma placa usa SoftAP nem AP+STA: o ESP-NOW funciona sobre a interface STA.
 ESP-IDF 6.0.1, alvo `esp32s3`, `MINIMAL_BUILD` ligado. As duas placas são, no primeiro projeto, **a mesma
 PCB** com firmwares diferentes; o mapa de pinos está em [`hardware/README.md`](../hardware/README.md) e, no
 código, em `firmware/common/pcb/include/pcb_pins.h`, verificado na compilação (sem pino repetido, proibido ou
-reservado). O `components/board/include/board_pins.h` de cada placa só escolhe o que ela usa. O mapa é proposta
-para o esquemático, a confirmar no layout.
+reservado). O `components/board/include/board_pins.h` de cada placa só escolhe o que ela usa. O mapa é o da PCB
+v1, fabricada, montada e conferida com o teste de hardware (2026-12-07).
 
 | Periférico | Função | Pino (proposta) |
 |---|---|---|
@@ -226,12 +226,13 @@ Wearable, mais os menus comuns Network (Wi-Fi), MQTT e CAN bus (TWAI) quando os 
 | Grafana | painel "Quartos" (InfluxDB), com seletor de quarto: estado atual (só o que chegou na conexão atual do hub), histórico e alertas. Painel "Alertas e atendimentos" (PostgreSQL): alertas em aberto, desfecho, atendimentos por cuidador. Os dois versionados em JSON. Usuário de leitura `visitante`, criado a cada `up` pelo serviço `grafana-visitante` |
 | Notificador (Python) | assina `idoso/+/+/alerta` e envia ao Telegram do cuidador |
 | PostgreSQL | **banco relacional**: ILPIs, quartos, sensores, residentes e histórico de quarto, pulseiras, cuidadores, leituras e alertas com o ciclo de vida (ativo → resolvido pelo hub, cancelado pelo residente ou atendido por um cuidador). Esquema em `interface/banco/sql/api_postgres.sql` |
-| API REST (Flask) | a única porta de escrita do PostgreSQL: ingestão idempotente, cadastro, resolução de alertas por cuidador, relatórios. Chave por papel (administração, controlador, consulta). Contrato em `interface/banco/docs/api.md` |
-| Ponte (Python) | assina os alertas e os estados dos sensores e os entrega à API: um SQLite por quarto como fila de envio, envio com HTTPie e espera crescente se a API cair. É o controlador do submódulo com o MQTT no lugar da simulação |
+| API REST (Flask) | a única porta de escrita do PostgreSQL: ingestão idempotente, cadastro, resolução de alertas por cuidador, relatórios. Chave por papel (administração, controlador, consulta). Resumo do contrato em `interface/banco/README.md` |
+| Ponte (Python) | assina os alertas e os estados dos sensores e os entrega à API: um SQLite por quarto como fila de envio, envio com HTTPie e espera crescente se a API cair. É o controlador do trabalho de Fundamentos com o MQTT no lugar da simulação (fila em `interface/banco/hub`) |
 | Simulador (Python) | faz o papel de um hub, para testar a central sem hardware |
 
-O PostgreSQL, a API e o esquema vêm do **submódulo `interface/banco`**: o trabalho do grupo em Fundamentos de
-Software e Arquitetura (repositório próprio), que desenhou o banco relacional deste sistema. O projeto acrescenta a
+O PostgreSQL, a API e o esquema vêm de **`interface/banco`**: a parte que roda do trabalho do grupo em Fundamentos
+de Software e Arquitetura (repositório próprio), que desenhou o banco relacional deste sistema, copiada de lá (origem
+em `interface/banco/README.md`). O projeto acrescenta a
 ponte, o cadastro da pulseira real (`banco-cadastro`) e o painel. O **InfluxDB** fica com as séries que os painéis
 desenham (30 dias); o **PostgreSQL** fica com o cadastro, os alertas e quem os atendeu, que precisam de relações e
 não expiram. As leituras de estado vão aos dois: no relacional, elas servem aos relatórios da API (temperatura por

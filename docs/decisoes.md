@@ -27,7 +27,7 @@ relatório final, que precisa justificar as mudanças. Revisão feita em 2026-10
 | Enlaces | ESP-NOW (pulseira → hub), MQTT/Wi-Fi (hub → central), CAN (hub ↔ sala); na pulseira, MQTT direto opcional (reserva da queda) e CAN só de bancada | [`protocolo.md`](protocolo.md) |
 | Onde se processa | queda na pulseira; regras de tempo e alertas no hub (diretriz da disciplina) | [`arquitetura.md`](arquitetura.md) |
 | Detecção de queda | pipeline na pulseira: filtro de 20 Hz → gatilho causal (picos de \|a\| ≥ 2,0 g) → janela de −1,0 a +0,8 s → 23 atributos no tempo → **Random Forest** (regressão logística como opção). Treinado na SisFall (cintura, ±8 g): **provisório até retreinar com os dados do pulso** | seção "Pipeline de queda na pulseira" abaixo |
-| Central | Mosquitto + Telegraf + InfluxDB + Grafana + notificador Telegram; banco relacional PostgreSQL com a API REST e a ponte MQTT → API (desde 2026-12-07, do submódulo `interface/banco`); futuro: nuvem | seção "Banco relacional na central" abaixo |
+| Central | Mosquitto + Telegraf + InfluxDB + Grafana + notificador Telegram; banco relacional PostgreSQL com a API REST e a ponte MQTT → API (desde 2026-12-07, em `interface/banco`, copiado do trabalho de Fundamentos); futuro: nuvem | seção "Banco relacional na central" abaixo |
 | Firmware | C com componentes ESP-IDF **v6.0.1**, FreeRTOS, ESP32-S3 DevKitC-1; segue os slides de `aulas/`; componentes comuns em `firmware/common/` | [`CLAUDE.md`](../CLAUDE.md) |
 | Portas | até 8 por hub (uma por nibble CAN), cada uma com papel (`saida`, `banheiro`, `outra`) | [`protocolo.md`](protocolo.md) |
 | Pinos | a confirmar na PCB nova | [`hardware/README.md`](../hardware/README.md) |
@@ -45,9 +45,9 @@ Detalhes que o plano deixava em aberto e foram decididos ao escrever o código; 
 | Temperatura no CAN em `0x0F2`; portas em `0x0F3` + índice de `BOARD_DOORS` | um nibble por sensor, derivado da mesma tabela que cria as portas |
 | ESP-NOW descarta reenvio pelo par (`seq`, `uptime_ms`) | só o `seq` confundiria o primeiro quadro de uma pulseira que reiniciou |
 | Presença só conta como "alguém no quarto" 60 s depois do evento de porta | antes disso, é o residente passando pelo PIR a caminho da porta |
-| Episódio de queda só fecha com `FALL_CANCEL` | o hub não tem como saber que o socorro chegou; o reconhecimento pelo cuidador é futuro (backend) |
+| Episódio de queda só fecha com `FALL_CANCEL` | o hub não tem como saber que o socorro chegou. Desde 2026-12-07, o cuidador encerra o alerta no banco relacional, pela API, mas o episódio do hub continua aberto; o estado "reconhecido" é futuro |
 | ~~Pulseira reinicia se o MPU-6050 não responde~~ (trocado em 2026-11-11: segue rodando sem heartbeat; ver "Peças ausentes") | uma pulseira sem sensor não pode mandar heartbeats que pareçam saudáveis |
-| Usuários do broker fixos (`hub`, `telegraf`, `notificador`, `painel`); só as senhas no `.env` | a ACL do Mosquitto se refere a nomes literais |
+| Usuários do broker fixos (`hub`, `pulseira`, `telegraf`, `notificador`, `painel`, `ponte`); só as senhas no `.env` | a ACL do Mosquitto se refere a nomes literais |
 | Telegraf grava com a hora de recepção; `ts` vira campo | antes de sincronizar, o hub manda sem `ts`, e o Telegraf descartaria o ponto |
 | Demonstração de 18/09 movida para `interface/legado/` | os arquivos não estavam no git; reescrever no lugar apagaria a versão entregue |
 
@@ -305,9 +305,10 @@ controladores simulados que enviam por HTTPie. Faltava ligá-lo ao sistema de ve
 
 | Decisão | Por quê |
 |---|---|
-| O repositório de Fundamentos entra como **submódulo git** em `interface/banco`, fixo num commit, sem cópia do código | o código e o histórico continuam no repositório da disciplina; o projeto só aponta para ele e acrescenta o que é dele (ponte, cadastro, painel). Para clonar: `git clone --recursive` |
+| ~~O repositório de Fundamentos entra como **submódulo git** em `interface/banco`, fixo num commit, sem cópia do código~~ (2026-12-07, trocado no mesmo dia pela linha seguinte) | o código e o histórico continuariam só no repositório da disciplina. Mas um submódulo traz o repositório inteiro: quem clonava o projeto recebia também o relatório, o enunciado, os docs, os testes e a coleção do Postman de outra disciplina |
+| **Só a parte que roda** do trabalho de Fundamentos é copiada para `interface/banco` (2026-12-07): a API (sem os testes), os dois DDL e a fila de envio do controlador (`hub/banco_local.py`, `hub/envio.py`), do commit `ab4fcf2` de lá | decisão do grupo: o projeto guarda só o que roda na central. O desenvolvimento, os testes, a documentação e o relatório seguem no repositório de Fundamentos. Custos: as duas cópias podem divergir (uma mudança é feita lá e copiada de novo, `interface/banco/README.md`), e o código da API passa a estar também neste repositório público. Mudança na cópia: as classes `Leitura` e `Alerta`, que lá ficam no simulador (com o Faker), vieram sozinhas para `hub/registros.py` |
 | O repositório de Fundamentos **não muda** para a integração | o contrato de ingestão (`POST /leituras`, `POST /alertas`) já usa os valores do `protocolo.md` (tipos, estados, `site`/`quarto`/`lugar` como chave natural, MAC da pulseira). Melhorias nele ficam para depois da entrega de 09/12 (pendências, Central) |
-| **Ponte MQTT → API** (`interface/ponte`) que reaproveita o controlador do submódulo (`hub/banco_local.py` e `hub/envio.py`), com o MQTT no lugar da simulação | o controlador já tem a fila de envio no SQLite, a deduplicação, a rejeição definitiva dos 4xx e a espera crescente; e o upsert de alerta guarda o início do aviso ativo, que a API exige também no encerramento (a mensagem de encerramento do MQTT só traz a hora do fim) |
+| **Ponte MQTT → API** (`interface/ponte`) que reaproveita o controlador de Fundamentos (`hub/banco_local.py` e `hub/envio.py`, em `interface/banco/hub`), com o MQTT no lugar da simulação | o controlador já tem a fila de envio no SQLite, a deduplicação, a rejeição definitiva dos 4xx e a espera crescente; e o upsert de alerta guarda o início do aviso ativo, que a API exige também no encerramento (a mensagem de encerramento do MQTT só traz a hora do fim) |
 | Um SQLite por quarto (`/data/<site>__<quarto>.db`) | o banco local do controlador é de um hub só (tabela `hub` com uma linha) |
 | Sessão MQTT persistente (`client_id` fixo), como o notificador | com a ponte parada, o broker guarda os alertas (QoS 1) e os entrega na volta |
 | A ponte confere a leitura antes de gravar: igual (sensor, instante, valor) não entra; retida reentregue com o mesmo valor da última também não | o controlador dá um UUID novo a cada leitura; o broker reenvia as mensagens retidas a cada nova assinatura, e uma placa sem hora não tem `ts` |
@@ -316,6 +317,7 @@ controladores simulados que enviam por HTTPie. Faltava ligá-lo ao sistema de ve
 | O cadastro inicial é o da própria API (`flask popular`: ILPI Butantã, quartos 101 e 102, sensores do hub, pulseira `a1b2c3` do simulador); o serviço `banco-cadastro` acrescenta a pulseira real (`PULSEIRA_REAL`) e a entrega a um residente do quarto do hub | sem cadastro, a API recusa o alerta (400); com dono, o alerta da pulseira real chega com o residente certo |
 | A interface é um painel novo no Grafana ("Alertas e atendimentos"), que lê o PostgreSQL com um papel **só de leitura** (`grafana_leitura`); o cuidador resolve o alerta pela API | é uma exceção ao "tudo passa pela API" do trabalho de Fundamentos, aceita para relatórios: o Grafana não escreve, e a API continua sendo a única porta de escrita. Reaproveita o Grafana e o usuário `visitante`, sem uma aplicação nova |
 | API publicada em `127.0.0.1:5001` | o compose do repositório de Fundamentos usa a 5000; os dois podem rodar juntos |
+| Requisitos novos ([`requisitos.md`](requisitos.md)): RF21 (o cadastro e os alertas com o ciclo de vida, num banco relacional com API), RF22 (o cuidador encerra o alerta pela API, e um painel mostra os atendimentos), RNF15 (nenhum alerta perdido nem duplicado com a API ou a ponte paradas); o PostgreSQL entra na RR05 e a chave da API na RNF09 | o banco entrou no sistema pelo pedido da avaliação, mas a lista de requisitos não o tinha: sem requisito, ele ficava sem meta e sem ligação com a verificação. Com o simulador, os três já foram cumpridos; falta a queda real da pulseira até o banco (plano de avaliação) |
 | O `simulador.py` começa o `seq` da pulseira num valor aleatório, como o firmware (`protocolo.md` §3) | começando em 0, duas rodadas repetiam o `id` das quedas (`a1b2c3-1`), e a API recusaria a segunda como "já existe com outro início" |
 
 ## Usuário de leitura no Grafana (2026-11-27)
@@ -404,7 +406,7 @@ correção está em [`pendencias.md`](pendencias.md) (Central).
 | Reed só na borda de subida (S1) → as duas bordas, com estado | as regras de porta precisam do fechamento |
 | MPU em ±2 g (saturava em 3,46 g) → ±8 g | quedas chegam a 6–8 g |
 | Curva do LM35 de cadeia completa, `T = (V_mV − 144,739) / 51,3335` | rastreabilidade metrológica; continua valendo |
-| MQTT + JSON + QoS por criticidade | é o contrato que o backend e a nuvem vão consumir |
+| MQTT + JSON + QoS por criticidade | é o contrato que os consumidores da central (e, no futuro, a nuvem) usam; a ponte do banco relacional entrou em 2026-12-07 sem mudar nada nele |
 | Hub em AP+STA → STA com `WIFI_PS_NONE` | o ESP-NOW funciona sobre STA; o que evita perder pacotes é desligar a economia de energia |
 | Struct ESP-NOW com strings e canal fixo → mensagem binária versionada, ACK + reenvio, criptografia, varredura de canal | robustez a troca de canal do roteador, duplicatas e mensagens forjadas |
 

@@ -12,7 +12,8 @@ Butantã). Dois ESP32-S3, que no protótipo são a mesma PCB com firmwares difer
 **Nomes:** na documentação, nos relatórios, nos painéis e no MQTT é sempre **pulseira** (desde 2026-11-17;
 antes, "vestível"). No código C, que é em inglês, ela é `gadget`/`wearable`, e o hub é `room`/`hub`.
 
-A **central** guarda, mostra e notifica: Mosquitto, Grafana, Telegram, um banco relacional (PostgreSQL; protótipo em SQLite na atividade de Fundamentos de Software) e, no
+A **central** guarda, mostra e notifica: Mosquitto, Grafana, Telegram, um banco relacional (PostgreSQL com uma API
+REST, alimentado pelo MQTT por uma ponte; desde 2026-12-07, vindo do trabalho de Fundamentos de Software) e, no
 futuro, nuvem.
 
 ## Onde está cada coisa
@@ -32,7 +33,7 @@ futuro, nuvem.
 | `firmware/hwtest/` | teste de hardware da PCB (ESP-IDF): um binário que lê todas as peças da placa (hub e pulseira) e mostra na serial se cada uma funciona |
 | `firmware/common/` | componentes das duas placas: `pcb` (mapa de pinos da PCB única), `protocol` (contrato em C), `report` (quando publicar uma leitura periódica: envio por mudança), `rtos_util` (prioridades e núcleos), `sys_events` (event group), `net`, `mqtt_link`, `can`, `indicators` (LED; buzzer opcional, ausente na PCB atual) |
 | `interface/` | central em Docker Compose (Mosquitto, Telegraf, InfluxDB, Grafana, notificador, PostgreSQL + API + ponte) + `simulador.py`; `legado/` = demonstração de 18/09, só histórico |
-| `interface/banco/` | **submódulo git**: o banco relacional (PostgreSQL, API Flask, controlador simulado) do trabalho de Fundamentos de Software, em repositório próprio. Não edite por aqui: mude lá e atualize o ponteiro |
+| `interface/banco/` | o banco relacional do trabalho de Fundamentos de Software: **só a parte que roda**, copiada de lá (a API Flask, os esquemas em `sql/` e a fila de envio `hub/` que a ponte usa). Origem, commit e o que mudou na cópia em `interface/banco/README.md`; o desenvolvimento e os testes ficam no repositório de lá |
 | `modelo/` | modelos de detecção de queda desenvolvidos no PC (Python 3.12 via `uv`): pipeline, atributos, AR, templates, DTW, classificadores, CNN, avaliação por pessoa; `resultados/resumo.md` tem os números |
 | `dados/` | SisFall e ensaios próprios (fora do git); só `dados/README.md` é versionado e descreve o conjunto |
 | `hardware/` | esquemáticos, PCB, mapa de pinos e conflitos conhecidos |
@@ -168,7 +169,7 @@ Pegadinhas dos firmwares:
   - analógico só no ADC1 (1–10); I²C fixo em 1 (SDA) / 2 (SCL), o par do ULP (se as trilhas cruzarem, gire o
     módulo no layout); entradas que acordam em RTC GPIO (0–21).
 
-  O mapa é proposta, a confirmar no layout ([`hardware/README.md`](hardware/README.md)).
+  O mapa é o da PCB v1, fabricada, montada e conferida com o `hwtest` ([`hardware/README.md`](hardware/README.md)).
 - `sensor_events.h` não inclui headers de sensores (evita ciclo); só o hub (`main.c`) liga os sensores ao CAN,
   ao MQTT e às regras.
 - `hub_task` é a única task que chama o motor de regras e publica; os demais só enfileiram eventos.
@@ -193,14 +194,13 @@ Pegadinhas dos firmwares:
 ## Central
 
 ```
-git submodule update --init  # uma vez por clone (ou clone com --recursive): traz interface/banco
 cd interface
 copy .env.example .env       # e troque as senhas
 docker compose up -d         # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador, PostgreSQL, API (:5001), ponte
 python simulador.py --host <IP da máquina> --senha <MQTT_HUB_PASSWORD>
 python -m unittest discover -s notificador
 python -m unittest discover -s grafana          # visitante.py: o usuário de leitura do Grafana
-python -m unittest discover -s ponte            # ponte MQTT → API (precisa do submódulo e do Faker)
+python -m unittest discover -s ponte            # ponte MQTT → API (com a fila de interface/banco/hub)
 python -m unittest discover -s banco_central    # cadastro.py: a pulseira real no banco
 python -m unittest test_demo_pulseira       # demo_pulseira.py (requirements-demo.txt para rodar a janela)
 ```
@@ -208,13 +208,15 @@ python -m unittest test_demo_pulseira       # demo_pulseira.py (requirements-dem
 Usuários do broker: `hub`, `pulseira` (MQTT opcional da pulseira), `telegraf`, `notificador`, `painel`, `ponte`; a
 ACL fica em `interface/mosquitto/acl` e as senhas no `.env`.
 
-**Banco relacional:** o PostgreSQL e a API vêm do submódulo `interface/banco` (contrato em
-`interface/banco/docs/api.md`, esquema em `interface/banco/sql/`). A ponte (`interface/ponte/ponte.py`) reaproveita
-o controlador do submódulo (`hub/banco_local.py`, `hub/envio.py`): um SQLite por quarto como fila, envio por
-HTTPie. A API fica em `127.0.0.1:5001` (o compose do repositório de Fundamentos usa a 5000), com chave por papel
-(`API_KEY` administração, `API_KEY_CONTROLADOR` só envia, `API_KEY_CONSULTA` só lê). O Grafana lê o PostgreSQL com o
-papel `grafana_leitura` (só `SELECT`). O repositório de Fundamentos tem regras próprias e não deve ser alterado a
-partir daqui.
+**Banco relacional:** o PostgreSQL e a API vêm de `interface/banco`, a parte que roda do trabalho de Fundamentos,
+copiada de lá (resumo do contrato em `interface/banco/README.md`; o contrato completo é o `docs/api.md` do
+repositório de Fundamentos; esquema em `interface/banco/sql/`). A ponte (`interface/ponte/ponte.py`) reaproveita a
+fila de envio do controlador de lá (`interface/banco/hub/`: `banco_local.py`, `envio.py`): um SQLite por quarto como
+fila, envio por HTTPie. A API fica em `127.0.0.1:5001` (o compose do repositório de Fundamentos usa a 5000), com
+chave por papel (`API_KEY` administração, `API_KEY_CONTROLADOR` só envia, `API_KEY_CONSULTA` só lê). O Grafana lê o
+PostgreSQL com o papel `grafana_leitura` (só `SELECT`). O repositório de Fundamentos tem regras próprias e não deve ser alterado a
+partir daqui. Não traga de lá o que não roda na central (relatório, enunciado, docs, testes, Postman): uma mudança na
+API ou nos esquemas é feita lá e copiada de novo, como diz o `interface/banco/README.md`.
 
 No Grafana, além do admin, o usuário de leitura `visitante` (senha `visitante`, papel Viewer) é criado ou
 atualizado a cada `docker compose up` pelo serviço `grafana-visitante`, que termina em seguida

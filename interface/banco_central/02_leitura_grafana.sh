@@ -1,5 +1,5 @@
 #!/bin/sh
-# Second init script of the central's PostgreSQL (after 01_api_postgres.sql, the schema from the banco submodule).
+# Second init script of the central's PostgreSQL (after 01_api_postgres.sql, the schema in interface/banco/sql).
 # Creates the read-only role the Grafana uses for the "Alertas e atendimentos" dashboard: it can SELECT, nothing
 # else. Writes go only through the API. Like every /docker-entrypoint-initdb.d script, it runs only once, when the
 # data volume is empty: to change GRAFANA_PG_PASSWORD later, use ALTER ROLE (interface/README.md).

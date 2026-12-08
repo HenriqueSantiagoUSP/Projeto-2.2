@@ -139,9 +139,7 @@ Tudo está no repositório do projeto:
 \begin{center}
 \url{https://github.com/HenriqueSantiagoUSP/Projeto-2.2}
 \end{center}
-O banco relacional vem de outro repositório do grupo, como submódulo; por isso, clone com
-\code{git clone --recursive} (ou rode \code{git submodule update --init} depois). Os comandos
-abaixo partem da raiz do repositório.
+Os comandos abaixo partem da raiz do repositório.
 
 \paragraph{Firmware} (ESP-IDF 6.0.1, alvo \code{esp32s3}). Os comandos rodam na pasta da
 placa: \code{firmware/room} para o hub e \code{firmware/gadget} para a pulseira.
@@ -193,5 +191,6 @@ uv run python experimentos/09_exportar_pulseira.py   # modelo da pulseira e veto
 uv run python experimentos/12_relatorio_q2.py        # figuras, tabelas e números deste relatório
 \end{lstlisting}
 Depois, em \code{relatorios/Semestre 2/Projeto 3/Q2/latex/}: \code{pdflatex main.tex}, duas
-vezes. O script também exporta os renders, as camadas e as folhas do esquema da PCB pelo
+vezes. Os MER da Seção~\ref{sec:banco} saem do \code{gerar\_mer.py}, na mesma pasta, a partir dos
+esquemas de \code{interface/banco/sql}. O script também exporta os renders, as camadas e as folhas do esquema da PCB pelo
 \code{kicad-cli} e pelo \code{pdftoppm}, e roda o ERC e o DRC.

@@ -43,6 +43,8 @@ processamento feito nos próprios dispositivos.
   \item Detectar quedas na pulseira com um modelo treinado e embarcado, e gerar os alertas
         de tempo no hub.
   \item Guardar o histórico, mostrar o estado dos quartos e notificar o cuidador.
+  \item Guardar num banco relacional o cadastro dos residentes e cada alerta com quem o atendeu,
+        e mostrar os atendimentos num painel.
 \end{itemize}
 
 \subsection{O que este relatório cobre}
@@ -50,7 +52,8 @@ processamento feito nos próprios dispositivos.
 Este relatório descreve o sistema inteiro: os requisitos e a arquitetura, os sensores e a
 caracterização deles, a eletrônica de condicionamento de sinais, a placa desenvolvida, o
 firmware, a interface com a rede CAN, a interface sem fio, a detecção de queda (desenvolvida
-em detalhe no relatório do Q1~\cite{q1}) e a central.
+em detalhe no relatório do Q1~\cite{q1}), a central e o banco relacional, com o painel de
+alertas e atendimentos.
 
 \subsection{Organização}
 
@@ -59,7 +62,7 @@ arquitetura. As Seções~\ref{sec:sensores} e~\ref{sec:condicionamento} tratam d
 do condicionamento; a Seção~\ref{sec:pcb}, da placa; a Seção~\ref{sec:firmware}, do
 firmware. As interfaces de comunicação estão nas Seções~\ref{sec:can} (CAN)
 e~\ref{sec:semfio} (sem fio). A Seção~\ref{sec:queda} resume a detecção de queda, a
-Seção~\ref{sec:central} descreve a central, a Seção~\ref{sec:verificacao} a verificação e os
-testes, a Seção~\ref{sec:custo} estima o custo de um quarto, e a Seção~\ref{sec:conclusoes}
+Seção~\ref{sec:central} descreve a central, a Seção~\ref{sec:banco} o banco relacional e a
+interface, a Seção~\ref{sec:verificacao} a verificação e os testes, a Seção~\ref{sec:custo} estima o custo de um quarto, e a Seção~\ref{sec:conclusoes}
 conclui. Os apêndices trazem o esquema completo, o mapa de pinos, a lista de materiais com o
 custo item por item e como reproduzir tudo.

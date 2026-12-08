@@ -145,7 +145,7 @@ Item & Valor \\
 \midrule
 Implementação & Eclipse Mosquitto 2.0, MQTT 3.1.1 \\
 Portas & 1883 (TCP: hubs e serviços), 9001 (WebSocket: navegador); 8883 com TLS quando houver nuvem \\
-Autenticação & usuário e senha por cliente, com ACL por tópico: \code{hub}, \code{pulseira}, \code{telegraf}, \code{notificador}, \code{painel} \\
+Autenticação & usuário e senha por cliente, com ACL por tópico: \code{hub}, \code{pulseira}, \code{telegraf}, \code{notificador}, \code{painel}, \code{ponte} \\
 Keepalive & 30\,s: o \textit{Last Will} sai até $\sim$45\,s depois de a placa cair \\
 \bottomrule
 \end{tabular}
@@ -218,8 +218,8 @@ a central recebe uma notificação só. Custa bateria, por isso vem desligado.
   \item ESP-NOW cifrado (PMK e LMK), e o hub aceita só a pulseira pareada: um ESP32 qualquer
         por perto não consegue mandar uma queda falsa.
   \item MQTT com usuário e senha por cliente e ACL por tópico: o notificador só lê alertas, a
-        pulseira só publica a própria telemetria e o alerta, e só o painel escreve a
-        configuração.
+        ponte do banco relacional só lê os alertas e os estados dos sensores, a pulseira só
+        publica a própria telemetria e o alerta, e só o painel escreve a configuração.
   \item Senhas, chaves e o \code{sdkconfig} ficam fora do repositório.
-  \item Na rede local, o MQTT ainda é sem TLS; o TLS entra quando houver ponte para a nuvem.
+  \item Na rede local, o MQTT ainda é sem TLS; o TLS entra com o \textit{bridge} para a nuvem.
 \end{itemize}

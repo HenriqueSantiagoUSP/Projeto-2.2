@@ -259,6 +259,8 @@ Componente & O que verifica & Verificações \\
 \midrule
 notificador (central) & formatação, reenvio ao Telegram, dados inesperados & 22 testes \\
 \code{visitante.py} (central) & usuário de leitura do Grafana: cria, atualiza a senha e o papel, nunca mexe no admin & 10 testes \\
+ponte (central) & cada tópico, \code{ts} ausente, encerramento sem o ativo antes, leitura repetida e retida, payload estragado & 12 testes \\
+\code{cadastro.py} (central) & a pulseira real no banco relacional, com uma API simulada & 7 testes \\
 \code{demo\_pulseira.py} & leitura da serial, reconexão, linhas estragadas, botão da placa, rótulo de cada disparo & 26 testes \\
 \code{modelo/} (Python) & blocos do pipeline contra os exemplos das aulas, leitura dos dados & 30 testes \\
 \bottomrule
