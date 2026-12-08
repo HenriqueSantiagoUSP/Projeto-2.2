@@ -13,8 +13,8 @@ alimentado pelo MQTT e acessado por uma API REST, guarda os residentes e os aler
 os atendeu, e um segundo painel mostra os atendimentos.
 
 As duas placas são a mesma \textbf{PCB de duas camadas}, desenhada no KiCad e fabricada
-na JLCPCB, em que a DevKitC-1 é encaixada; só o firmware muda. As duas placas foram montadas
-e passaram num firmware que confere cada peça. O documento cobre a instituição parceira e o
+na JLCPCB, em que a DevKitC-1 é encaixada; só o firmware muda. As duas placas foram montadas,
+passaram num firmware que confere cada peça e rodam o hub e a pulseira. O documento cobre a instituição parceira e o
 caráter social do projeto, a revisão bibliográfica, os sensores, com os critérios de escolha e a
 caracterização deles, o condicionamento do LM35 (ganho de 5,5 em
 alimentação simples e filtro RC de \rcFc\,Hz, com a curva
@@ -23,9 +23,9 @@ interface CAN (TWAI a 250\,kbit/s, identificadores \code{0x0GS}), a interface se
 (ESP-NOW da pulseira ao hub, MQTT do hub à central), o firmware em FreeRTOS, a detecção de
 queda, a central e o banco relacional. Na base SisFall, o Random Forest da pulseira dá \rfAlarmes{} alarme
 falso por hora de atividade, com \rfSensEnsaio\,\% das quedas detectadas; o modelo ainda é
-provisório, porque foi treinado com o sensor na cintura. Em bancada, a pulseira chegou ao hub
-por ESP-NOW e o hub à central, e um alerta chega ao celular do cuidador em 1,43\,s (meta de
-5\,s). Com o simulador no papel do hub, os alertas chegam ao banco relacional em cerca de 2\,s,
+provisório, porque foi treinado com o sensor na cintura. Nas PCBs, uma queda detectada pela
+pulseira chegou por ESP-NOW ao hub e dele ao celular do cuidador e ao banco relacional, com o
+residente; um alerta chega ao celular em 1,43\,s (meta de 5\,s). Com o simulador no papel do hub, os alertas chegam ao banco relacional em cerca de 2\,s,
 sem perda com a API ou a ponte paradas. Com peças compradas no varejo,
 alimentação e caixas, um quarto (hub e pulseira) custa cerca de R\$\,\custoKit.
 

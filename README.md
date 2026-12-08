@@ -7,7 +7,7 @@ A instituição parceira é a ILPI Butantã (Dom Paulo Evaristo Arns), filantró
 residentes. A demanda dela é acompanhar os residentes no turno da noite, com poucos cuidadores. A resposta do projeto
 é uma tecnologia de baixo custo, sem câmera, que preserva a autonomia de quem ainda se cuida. O perfil da instituição
 e o caráter social do projeto estão nas Seções 1.2 e 1.3 do relatório final
-([`relatorios/Semestre 2/Projeto 3/Q2/latex/main.pdf`](<relatorios/Semestre 2/Projeto 3/Q2/latex/main.pdf>)).
+([`relatorios/Semestre 2/Projeto 3/Final/relatorio/main.pdf`](<relatorios/Semestre 2/Projeto 3/Final/relatorio/main.pdf>)).
 
 - **Hub do quarto** (ESP32-S3):
   - presença (HC-SR501), temperatura (LM35DZ) e portas (reed switch MC-38, quantas forem necessárias);

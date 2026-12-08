@@ -28,7 +28,7 @@ estão no repositório de Fundamentos.
 2. refaça as mudanças da fila listadas acima e troque o commit no topo deste arquivo;
 3. rode `docker compose up -d --build api ponte`;
 4. se o esquema mudou: ele só vale num banco novo, porque o PostgreSQL só roda o DDL na criação do volume
-   `postgres-data`. Gere de novo os MER do relatório (`relatorios/Semestre 2/Projeto 3/Q2/latex/gerar_mer.py`).
+   `postgres-data`. Gere de novo os MER do relatório (`relatorios/Semestre 2/Projeto 3/Final/relatorio/gerar_mer.py`).
 
 ## A API em resumo
 

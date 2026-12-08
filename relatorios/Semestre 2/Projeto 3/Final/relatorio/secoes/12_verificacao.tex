@@ -44,6 +44,7 @@ Duas placas por ESP-NOW & hub no Wi-Fi e no broker; pulseira achou o canal do hu
 Notificador e demonstração & 22 e 26 testes automáticos \\
 PCB v1 & \ercViolacoes{} violações de ERC e \drcErros{} erros de DRC; encaixe e ordem dos pinos no teste no papel 1:1 \\
 PCB montada & firmware de teste nas duas placas: LM35, PIR, portas, botão, MPU-6050 e INT e eco do CAN aprovados (abaixo) \\
+Sistema nas PCBs & hub, com todos os sensores, e pulseira gravados nas duas placas; uma queda real da pulseira, por ESP-NOW, chegou ao Grafana, ao celular e ao banco, com o residente, e foi encerrada pela API (abaixo) \\
 Pulseira na placa & perfil de demonstração: 200\,Hz contínuos por 16\,min e $\pm$8\,g confirmado; o pipeline de queda rodando na placa, com quedas detectadas (abaixo) \\
 \bottomrule
 \end{tabular}
@@ -70,23 +71,29 @@ sem a PCB fizeram o caminho completo da interface sem fio: a pulseira, só com o
 só com o PIR. O hub conectou ao Wi-Fi e ao broker da central em Docker. A pulseira varreu os
 canais e achou o do hub, que registrou o \code{PING} no log, e os heartbeats chegaram ao InfluxDB
 com a pulseira ``Online'' no painel. Desligada a pulseira, o hub publicou o \code{offline} 91\,s
-depois da última mensagem (a regra é 90\,s), e a volta foi publicada quando ela religou. Uma
-queda da pulseira pelo ESP-NOW até o celular ainda não foi registrada nesse caminho: é o próximo
-teste da Tabela~\ref{tab:plano}.
+depois da última mensagem (a regra é 90\,s), e a volta foi publicada quando ela religou. A
+queda da pulseira por esse caminho foi vista depois, já nas PCBs (abaixo).
 
 \paragraph{Notificação no celular.} Em 02/12/2026, com o bot do Telegram configurado, três quedas
 publicadas pelo simulador chegaram ao celular. O notificador recebeu cada alerta no mesmo segundo
 da publicação, e o Telegram aceitou cada mensagem na primeira tentativa. Do envio no simulador à
 notificação no celular, medido com cronômetro, passaram 1,43\,s, dentro da meta de 5\,s
-(RNF04). É uma medição só: a avaliação final repete o ensaio para dar a média e o máximo.
+(RNF04). É uma medição só; a média e o máximo pedem a repetição do ensaio (Tabela~\ref{tab:plano}).
 
 \paragraph{Placas montadas.} Em 07/12/2026, o firmware de teste da PCB (descrito no plano
 abaixo) foi gravado nas duas placas montadas. Na primeira rodada, o LM35 e o PIR falharam
 juntos: são as duas peças alimentadas pelo 5\,V da USB-C da própria placa, que não chegava. Com o
 5\,V, as duas placas passaram em todos os itens: o LM35, o PIR, as portas, o botão, o MPU-6050 e
 a interrupção dele e o eco do CAN pelo transceptor, que confirma na placa o modo de bancada
-descrito na Seção~\ref{sec:can}. O tempo e a sensibilidade do PIR ainda serão ajustados para o
-quarto.
+descrito na Seção~\ref{sec:can}. O ajuste do tempo e da sensibilidade do PIR ao quarto ficou
+para os próximos passos (Seção~\ref{sec:conclusoes}).
+
+\paragraph{O sistema nas PCBs.} Em 08/12/2026, o hub, com todos os sensores, e a pulseira foram
+gravados nas duas placas montadas, com o ESP-NOW cifrado, e o sistema foi ensaiado do começo ao
+fim. A porta e o PIR apareceram no painel ``Quartos''. A pulseira, solta sobre uma almofada,
+detectou a queda e avisou o hub por ESP-NOW; o alerta chegou ao Grafana, ao celular do cuidador e,
+pela ponte, ao banco relacional, com o residente dono da pulseira, e o atendimento pela API
+apareceu no painel.
 
 \subsection{Plano de testes em bancada}
 
@@ -97,8 +104,7 @@ O primeiro teste é o da placa recém-montada. Com o multímetro, confere-se que
 5\,V, 3,3\,V e GND e mede-se cada tensão nos pontos de teste. Depois entra o firmware de teste da
 PCB (\code{firmware/hwtest}): numa gravação só, ele lê o LM35, o PIR, as portas, o botão, o
 MPU-6050 e a interrupção dele, manda quadros CAN e conta o eco pelo transceptor, e mostra na
-serial se cada peça passou. A mesma placa serve ao hub e à pulseira, então um teste confere as
-duas funções antes de gravar os firmwares de verdade.
+serial se cada peça passou. Como a placa é a mesma, um teste confere o hub e a pulseira.
 
 \begin{table}[H]
 \centering

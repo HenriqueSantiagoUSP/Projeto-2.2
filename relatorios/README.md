@@ -168,9 +168,24 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   perguntas prováveis.
 - Os números saem de `modelo/resultados/resumo.md` e, para a pulseira, de `modelo/resultados/pulseira.json`.
 
-**Q2: relatório final** (17/11; o professor considera o Q2 o relatório final). LaTeX em
-[`Q2/latex/main.tex`](<Semestre 2/Projeto 3/Q2/latex/main.tex>), com o PDF em
-[`Q2/latex/main.pdf`](<Semestre 2/Projeto 3/Q2/latex/main.pdf>).
+**Q2: primeira versão do relatório final** (17/11; o professor considera o Q2 o relatório final). O relatório
+continuou a ser revisado até a entrega final e, desde 2026-12-08, fica em
+[`Final/relatorio/`](<Semestre 2/Projeto 3/Final/relatorio/main.tex>) (abaixo). As versões anteriores, inclusive
+a de 17/11, estão no histórico do git, na pasta `Q2/latex`.
+
+**Q3: demonstração em sala, apresentada em 24/11:** a comunicação sem fio com os sensores, sem a PCB (ainda não soldada na época), em duas
+DevKits. A pulseira tem só o MPU-6050, e o hub só o PIR. O caminho é pulseira → ESP-NOW → hub → Wi-Fi + MQTT →
+central.
+- **Roteiro:** [`Q3/roteiro-demonstracao.md`](<Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>), com a
+  preparação, a ordem de ligar, a sequência com o que dizer e os planos B.
+- **Perfis de firmware:**
+  - `firmware/room/sdkconfig.demo.defaults`: só o PIR;
+  - na pulseira, o perfil de demonstração com o MAC do hub, no build `build/dupla`.
+
+**Entrega final: relatório** (dezembro de 2026). LaTeX em
+[`Final/relatorio/main.tex`](<Semestre 2/Projeto 3/Final/relatorio/main.tex>), com o PDF em
+[`Final/relatorio/main.pdf`](<Semestre 2/Projeto 3/Final/relatorio/main.pdf>). O título é "Projeto 3 — Entrega
+final" desde 2026-12-08; antes, "Entrega Q2".
 - **Layout:** o mesmo do Q1 (capa, contracapa, `figuras/`, `imagens/`, `tabelas/`). Um arquivo por seção em
   `secoes/` e os diagramas em TikZ e circuitikz em `diagramas/`.
 - **Conteúdo** (~96 páginas):
@@ -215,10 +230,10 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
 - **Geração:** gráficos, tabelas, números (`tabelas/numeros.tex`) e exportações da PCB saem de
   `modelo/experimentos/12_relatorio_q2.py`. Compila com `pdflatex main.tex`, duas vezes.
 - **Fotos a acrescentar:** cada uma tem um quadro tracejado com o nome do arquivo esperado. Basta salvar a foto
-  em `Q2/latex/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
+  em `Final/relatorio/imagens/` com esse nome e recompilar. A lista fica no topo do `main.tex`; desde 2026-12-07 não
   falta nenhuma (a do serial do ESP-NOW saiu do plano).
 - **MER da seção do banco relacional** (hoje a 13): `diagramas/mer_postgres.tex` (PostgreSQL) e `diagramas/mer_sqlite.tex` (fila da ponte),
-  gerados dos DDL de `interface/banco/sql` por `Q2/latex/gerar_mer.py`. Ele traz o gerador do relatório de
+  gerados dos DDL de `interface/banco/sql` por `Final/relatorio/gerar_mer.py`. Ele traz o gerador do relatório de
   Fundamentos (de onde veio o banco), com dois ajustes:
   - caminhos próprios para as setas pulseira → idoso (em linha reta, passava por cima da tabela `alerta`) e
     historico_quarto → quarto, que sobem pelo meio dos vãos entre as tabelas;
@@ -228,15 +243,6 @@ Entrega: [`Entrega 1.pdf`](<Semestre 2/Projeto 2/Entrega 1.pdf>)
   `banco_sequencia`) são TikZ feitos à mão.
 - **Capa:** a data é a da compilação (`\today`), e a contracapa traz os docentes.
 - **Repositório:** os Apêndices C e D citam `https://github.com/HenriqueSantiagoUSP/Projeto-2.2`.
-
-**Q3: demonstração em sala, apresentada em 24/11:** a comunicação sem fio com os sensores, sem a PCB (ainda não soldada na época), em duas
-DevKits. A pulseira tem só o MPU-6050, e o hub só o PIR. O caminho é pulseira → ESP-NOW → hub → Wi-Fi + MQTT →
-central.
-- **Roteiro:** [`Q3/roteiro-demonstracao.md`](<Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>), com a
-  preparação, a ordem de ligar, a sequência com o que dizer e os planos B.
-- **Perfis de firmware:**
-  - `firmware/room/sdkconfig.demo.defaults`: só o PIR;
-  - na pulseira, o perfil de demonstração com o MAC do hub, no build `build/dupla`.
 
 **Apresentação final** (semana de 07/12/2026). O enunciado do Projeto 3 não fala dela; o formato veio do grupo:
 15 min de slides, depois ~5 min de demonstração nas PCBs, com a placa em exposição.
@@ -255,8 +261,8 @@ central.
       contribuições e limitações).
 
     Sem "o que falta" nem "próximos passos": o projeto termina nesta apresentação.
-  - Os diagramas, as figuras e os números vêm do relatório final (`Q2/latex`) por `\input` e `\graphicspath`, sem
-    cópia: basta recompilar se o relatório mudar. A foto da ILPI (`Q2/latex/imagens/ilpi_butanta.jpg`) veio da entrega dos
+  - Os diagramas, as figuras e os números vêm do relatório final (`Final/relatorio`) por `\input` e `\graphicspath`, sem
+    cópia: basta recompilar se o relatório mudar. A foto da ILPI (`Final/relatorio/imagens/ilpi_butanta.jpg`) veio da entrega dos
     quesitos 1 e 2 do S1 P1.
   - Compila com `pdflatex main.tex`, duas vezes.
 - **Roteiro:** [`Final/roteiro-apresentacao.md`](<Semestre 2/Projeto 3/Final/roteiro-apresentacao.md>), com:

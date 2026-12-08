@@ -7,7 +7,7 @@
 %  Os slides têm só tópicos, figuras e diagramas; a explicação fica na fala.
 %  Roteiro da fala e da demonstração: ../roteiro-apresentacao.md
 %
-%  Reaproveita, sem copiar, o relatório final (../../Q2/latex): os diagramas TikZ
+%  Reaproveita, sem copiar, o relatório final (../relatorio): os diagramas TikZ
 %  (diagramas/), as figuras e fotos (figuras/, imagens/) e os números
 %  (tabelas/numeros.tex). Se o relatório mudar, basta recompilar. A foto da ILPI
 %  (imagens/ilpi_butanta.jpg, do relatório) veio da entrega dos quesitos 1 e 2 do
@@ -33,9 +33,9 @@
 \usepackage[siunitx,european resistors,american inductors]{circuitikz}
 
 % O relatório final: figuras, fotos, diagramas e números
-\newcommand{\relatorio}{../../Q2/latex}
-\graphicspath{{../../Q2/latex/}}
-\input{../../Q2/latex/tabelas/numeros.tex}
+\newcommand{\relatorio}{../relatorio}
+\graphicspath{{../relatorio/}}
+\input{../relatorio/tabelas/numeros.tex}
 
 % --- Cores: as do relatório ---
 \definecolor{uspblue}{RGB}{0,84,166}
@@ -604,9 +604,9 @@
       \begin{block}{Nas placas}
         \begin{minipage}[t][2.2cm][t]{\linewidth}
         \begin{topicos}
-          \item Pulseira: quedas detectadas
-          \item ESP-NOW até a central
           \item PCBs aprovadas
+          \item Hub e pulseira nas PCBs
+          \item Queda real até o banco
         \end{topicos}
         \end{minipage}
       \end{block}

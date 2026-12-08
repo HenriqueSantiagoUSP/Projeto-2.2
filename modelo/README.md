@@ -96,8 +96,8 @@ A ordem importa:
 7. `11_svm_pulseira.py` roda depois do `09`. Ele avalia o SVM na configuração da pulseira, ao lado do Random
    Forest e da regressão logística, com intervalos de confiança por pessoa, e leva ~30 s. Não muda o modelo
    exportado.
-8. `12_relatorio_q2.py` roda depois do `09` e do `11`. Ele prepara o relatório do Q2
-   (`relatorios/Semestre 2/Projeto 3/Q2/latex/`):
+8. `12_relatorio_q2.py` roda depois do `09` e do `11`. Ele prepara o relatório final, que começou
+   como o do Q2 (`relatorios/Semestre 2/Projeto 3/Final/relatorio/`):
    - os gráficos dos sensores: o LM35 com os 22 pontos do S1, a faixa do ADC, o filtro RC, o biquad e os
      cenários do MPU;
    - cópias de figuras do Q1;

@@ -175,8 +175,8 @@ sh firmware/hwtest/components/hwtest_checks/test_host/run_tests.sh
 \begin{lstlisting}
 cd interface
 copy .env.example .env     # e troque as senhas
-docker compose up -d       # Mosquitto, Telegraf, InfluxDB, Grafana (:3000), notificador,
-                           # PostgreSQL, API (127.0.0.1:5001) e a ponte
+docker compose up -d       # Mosquitto, Telegraf, InfluxDB, Grafana (:3000),
+                           # notificador, PostgreSQL, API (127.0.0.1:5001), ponte
 python simulador.py --host <IP da máquina> --senha <senha do hub>
 python -m unittest discover -s notificador
 python -m unittest discover -s grafana
@@ -185,12 +185,13 @@ python -m unittest discover -s banco_central
 python -m unittest test_demo_pulseira
 \end{lstlisting}
 
+\needspace{6\baselineskip}
 \paragraph{Modelo de queda e este relatório} (Python 3.12 com o \code{uv}, em \code{modelo/}):
 \begin{lstlisting}
-uv run python experimentos/09_exportar_pulseira.py   # modelo da pulseira e vetores de teste
-uv run python experimentos/12_relatorio_q2.py        # figuras, tabelas e números deste relatório
+uv run python experimentos/09_exportar_pulseira.py   # modelo e vetores de teste
+uv run python experimentos/12_relatorio_q2.py        # figuras, tabelas e números
 \end{lstlisting}
-Depois, em \code{relatorios/Semestre 2/Projeto 3/Q2/latex/}: \code{pdflatex main.tex}, duas
+Depois, em \code{relatorios/Semestre 2/Projeto 3/Final/relatorio/}: \code{pdflatex main.tex}, duas
 vezes. Os MER da Seção~\ref{sec:banco} saem do \code{gerar\_mer.py}, na mesma pasta, a partir dos
 esquemas de \code{interface/banco/sql}. O script também exporta os renders, as camadas e as folhas do esquema da PCB pelo
 \code{kicad-cli} e pelo \code{pdftoppm}, e roda o ERC e o DRC.

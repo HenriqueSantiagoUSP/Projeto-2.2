@@ -1,5 +1,5 @@
 % ============================================================
-%  Projeto Integrativo 3 — Projeto 3, entrega Q2
+%  Projeto Integrativo 3 — Projeto 3, entrega final (começou como o quesito Q2)
 %  Relatório final: a instituição parceira e o caráter social, revisão bibliográfica,
 %  requisitos, arquitetura, sensores, condicionamento, PCB, firmware, CAN, interface sem fio,
 %  detecção de queda, central, banco relacional, verificação, custo e conclusões.
@@ -113,6 +113,13 @@
 \fancyfoot[C]{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{uspblue}\leaders\hrule height \headrulewidth\hfill}}
+% a primeira página do sumário e da lista de figuras usa o estilo plain: o mesmo cabeçalho
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[L]{\small\textcolor{uspblue}{EPUSP - Projeto Integrativo 3}}%
+  \fancyhead[R]{\small\textcolor{uspblue}{\thepage}}%
+}
+\usepackage{needspace}   % título de parágrafo junto do bloco de código que vem depois
 
 % --- Section Styling ---
 \usepackage{titlesec}
@@ -149,7 +156,7 @@
   urlcolor=uspblue,
   citecolor=uspblue,
   bookmarks=true,
-  pdftitle={Projeto Integrativo 3 - Projeto 3 - Q2},
+  pdftitle={Projeto Integrativo 3 - Projeto 3 - Relatório final},
   pdfauthor={Dimitri Garcia, Henrique Guimarães Margarido, Henrique Santiago},
 ]{hyperref}
 
@@ -221,9 +228,9 @@
 		\textcolor{uspblue}{\rule{\linewidth}{1.5pt}}
 		\vspace{0.3cm}
 
-		{\LARGE\bfseries\color{uspblue} PROJETO 3 --- ENTREGA Q2}\\[0.5cm]
-		{\large\itshape Rede de sensores para o monitoramento de idosos em ILPIs:\\[0.2cm]
-			sensores, condicionamento, placa, rede CAN e interface sem fio}\\[0.3cm]
+		{\LARGE\bfseries\color{uspblue} PROJETO 3 --- ENTREGA FINAL}\\[0.5cm]
+		{\large\itshape Rede de sensores para o monitoramento n\~ao invasivo\\[0.2cm]
+			de idosos em ILPIs}\\[0.3cm]
 		{\normalsize Relatório final}
 
 		\vspace{0.4cm}
@@ -249,19 +256,19 @@
 		{\large DIMITRI GARCIA\\HENRIQUE GUIMAR\~AES MARGARIDO\\HENRIQUE SANTIAGO\\}
 
 		\vspace{4cm}
-		{\LARGE{PROJETO 3 --- ENTREGA Q2}} \\
+		{\LARGE{PROJETO 3 --- ENTREGA FINAL}} \\
 		\vspace{2cm}
 		\begin{flushright}
 			\begin{minipage}{0.55\textwidth}
-				Entrega referente à disciplina 0323221 - Projeto Integrativo 3 (2026),
-				Projeto 3, quesito Q2: relatório com os sensores, a eletrônica de
-				condicionamento de sinais, a interface com a rede CAN, a interface sem fio
-				e a placa desenvolvida. Relatório final do projeto. \\[0.5cm]
+				Entrega final da disciplina 0323221 - Projeto Integrativo 3 (2026),
+				Projeto 3: o relatório final do projeto, com os sensores, a eletrônica de
+				condicionamento de sinais, a interface com a rede CAN, a interface sem fio,
+				a placa desenvolvida e o banco de dados relacional. \\[0.5cm]
 				Sistema de monitoramento não invasivo de idosos em Instituições de Longa
 				Permanência: hub do quarto e pulseira com ESP32-S3, sensores de porta,
 				presença, temperatura e movimento, PCB única de duas camadas, barramento
 				CAN, ESP-NOW e MQTT, detecção de queda embarcada e central com Mosquitto,
-				InfluxDB, Grafana e Telegram.
+				InfluxDB, Grafana, Telegram e PostgreSQL.
 				\ifx\docentes\empty\else\\[0.5cm]\textbf{Docentes:} \docentes.\fi
 			\end{minipage}
 		\end{flushright}

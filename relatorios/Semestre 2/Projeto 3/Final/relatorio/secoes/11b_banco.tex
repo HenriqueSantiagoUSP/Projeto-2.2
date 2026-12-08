@@ -519,9 +519,10 @@ No mesmo ensaio, o notificador mandou os alertas ao Telegram e o Telegraf os gra
 InfluxDB, como antes: a ponte é só mais um consumidor do MQTT.
 
 Com o simulador, os ensaios cumprem os requisitos do banco (RF21, RF22 e RNF15,
-Seção~\ref{sec:requisitos}). Ainda não foi registrada uma queda da pulseira real chegando ao
-banco: é um teste do plano da Tabela~\ref{tab:plano}. A pulseira está cadastrada e vinculada a
-um residente do quarto do hub, então o caminho é o mesmo do simulador.
+Seção~\ref{sec:requisitos}). Em 08/12/2026, com o hub e a pulseira nas PCBs, uma queda da
+pulseira real fez o mesmo caminho: a pulseira está cadastrada e vinculada a um residente do quarto
+do hub, e o alerta chegou ao banco com esse residente e foi encerrado pela API
+(Seção~\ref{sec:verificacao}).
 
 \subsection{Limitações e próximos passos}
 

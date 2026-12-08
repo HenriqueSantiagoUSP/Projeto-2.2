@@ -15,7 +15,7 @@ posições próprias deste relatório:
   alerta se sobreporiam.
 
 Uso, da raiz do repositório:
-    python "relatorios/Semestre 2/Projeto 3/Q2/latex/gerar_mer.py"
+    python "relatorios/Semestre 2/Projeto 3/Final/relatorio/gerar_mer.py"
 """
 
 import re

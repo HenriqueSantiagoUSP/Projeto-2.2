@@ -99,4 +99,4 @@ detecção de queda. Outros cômodos e áreas comuns ficam fora por enquanto.
 | Regras | perfil "demo" com tempos curtos, um cenário por regra | dispara e resolve como especificado |
 | Cobertura | `rssi` da pulseira no quarto, no banheiro e no corredor | sem perda de heartbeat no quarto e no banheiro |
 | Disponibilidade | 24 h contínuas, com quedas de rede provocadas | RNF05 e RNF06 |
-| Banco relacional | uma queda da pulseira real, pelo hub, até o PostgreSQL e o painel; a API e a ponte paradas durante um ensaio | RF21, RF22 e RNF15 (com o simulador: feito em 2026-12-07) |
+| Banco relacional | uma queda da pulseira real, pelo hub, até o PostgreSQL e o painel; a API e a ponte paradas durante um ensaio | RF21, RF22 e RNF15 (com o simulador: feito em 2026-12-07; a queda real nas PCBs: 2026-12-08, informado pelo grupo) |

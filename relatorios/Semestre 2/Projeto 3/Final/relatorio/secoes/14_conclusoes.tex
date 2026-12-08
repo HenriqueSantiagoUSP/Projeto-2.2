@@ -7,8 +7,8 @@ O sistema está projetado de ponta a ponta e, na maior parte, implementado
 (Tabela~\ref{tab:objetivos}). Os sensores foram escolhidos e caracterizados; o condicionamento
 do LM35 foi projetado, simulado e validado, e na placa nova passou a funcionar com uma
 alimentação só e um filtro na entrada do ADC; a PCB única foi desenhada, verificada,
-fabricada, montada e conferida peça a peça; o firmware das duas placas está completo, e a pulseira e o hub já conversaram por
-ESP-NOW até a central; a detecção de queda
+fabricada, montada e conferida peça a peça; o firmware das duas placas está completo e roda nas
+PCBs, de onde uma queda da pulseira chegou ao celular e ao banco; a detecção de queda
 passou de um limiar a um modelo embarcado; a central guarda, mostra e notifica o que os hubs
 publicam; e um banco relacional guarda o cadastro e os alertas, com quem os atendeu. Com peças de varejo, um quarto custa cerca de R\$\,\custoKit, um terço disso nas
 duas DevKits (Seção~\ref{sec:custo}).
@@ -26,11 +26,11 @@ Selecionar e caracterizar os sensores & feito; a faixa do MPU passou a $\pm$8\,g
 Condicionar o LM35 & projetado, simulado e validado em protoboard; na PCB v1, com alimentação simples e filtro RC \\
 PCB única & desenhada, verificada (ERC e DRC), fabricada e montada; as duas placas passaram no firmware de teste \\
 Rede CAN & firmware pronto; o barramento da sala foi validado com o professor (28/08) \\
-Interface sem fio e contrato MQTT & funcionando entre duas placas (pulseira $\to$ ESP-NOW $\to$ hub $\to$ MQTT $\to$ central), apresentada em sala em 24/11; contrato documentado \\
+Interface sem fio e contrato MQTT & funcionando entre duas placas (pulseira $\to$ ESP-NOW $\to$ hub $\to$ MQTT $\to$ central), em sala em 24/11 e, nas PCBs, com uma queda real (08/12); contrato documentado \\
 Detecção de queda embarcada & modelo no firmware, com paridade C $\times$ Python; provisório até os dados do pulso \\
 Regras e alertas no hub & prontas e testadas no computador \\
-Histórico, painel e notificação & funcionando com o simulador e com o hub real, numa DevKit; o alerta chega ao celular em 1,43\,s \\
-Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por uma ponte; painel de alertas e atendimentos; ensaiado ponta a ponta com o simulador, inclusive com a API e a ponte paradas \\
+Histórico, painel e notificação & funcionando com o simulador e com o hub real; o alerta chega ao celular em 1,43\,s \\
+Banco relacional e interface & PostgreSQL com API REST, alimentado pelo MQTT por uma ponte; painel de alertas e atendimentos; ensaiado com o simulador, inclusive com a API e a ponte paradas, e com a queda real \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -83,9 +83,8 @@ instituição, os passos com ela são:
 \subsection{Próximos passos}
 
 \begin{enumerate}
-  \item Seguir o plano de testes da Seção~\ref{sec:verificacao}: ajustar o PIR para o quarto,
-        gravar o hub e a pulseira nas PCBs montadas e levar uma queda da pulseira, por ESP-NOW, até
-        o celular do cuidador e o banco relacional.
+  \item Completar nas PCBs o plano de testes da Seção~\ref{sec:verificacao}, com a medição das
+        latências e as 24\,h de disponibilidade, e ajustar o PIR para o quarto.
   \item Coletar quedas e atividades com a pulseira no pulso, com várias pessoas, e retreinar
         o modelo; reavaliar ali os atributos de frequência e o SVM.
   \item Medir o consumo e implementar o \textit{light sleep} na pulseira.

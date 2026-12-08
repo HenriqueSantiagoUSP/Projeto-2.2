@@ -23,34 +23,40 @@ das duas placas agora segue os slides de [`aulas/`](../aulas/README.md) e o ESP-
 - CAN e MQTT nas duas placas (na pulseira, como opção);
 - ESP-DSP na pulseira.
 
-O próximo passo é gravar as placas e verificar em bancada (ver [`pendencias.md`](pendencias.md)). O mapa de pinos é o da
+O próximo passo é completar a verificação em bancada (ver [`pendencias.md`](pendencias.md)). O mapa de pinos é o da
 **PCB única** das duas placas ([`hardware/README.md`](../hardware/README.md)). A **PCB v1** está desenhada,
 conferida (ERC e DRC sem erros) e com os arquivos de fabricação em
 [`hardware/placas/v1/`](../hardware/placas/v1/README.md). Ela foi fabricada, e as duas placas foram montadas
-com todas as peças e passaram no teste de hardware (`firmware/hwtest`) em 2026-12-07; falta gravar nelas o hub e
-a pulseira.
+com todas as peças e passaram no teste de hardware (`firmware/hwtest`) em 2026-12-07. Em 2026-12-08, o grupo
+informou que o hub, com todos os sensores, e a pulseira foram gravados nelas e que o sistema completo funcionou:
+uma queda real da pulseira chegou por ESP-NOW ao hub e dele ao Grafana, ao celular e ao banco. Os outros itens
+de bancada de [`pendencias.md`](pendencias.md) (latências, 24 h, casos de falha, CAN entre as placas) não
+foram confirmados um a um.
 
 **Central:** além do Mosquitto, do InfluxDB, do Grafana e do notificador (com o bot do Telegram desde 2026-12-02),
 tem desde 2026-12-07 o **banco relacional**: PostgreSQL com a API REST (a parte que roda do trabalho de Fundamentos,
 em `interface/banco`), a ponte MQTT → API e o painel "Alertas e atendimentos". Verificado ponta a ponta com o
-simulador, inclusive com a API e a ponte paradas; falta uma queda da pulseira real chegando ao banco.
+simulador, inclusive com a API e a ponte paradas, e com uma queda da pulseira real nas PCBs em 2026-12-08
+(informado pelo grupo).
 
 **S2 P3:**
 - **Q1 (modelos):** entregue e apresentado.
-- **Q2 (relatório, 17/11):** entregue como primeira versão. A versão final está pronta, com 96 páginas, e tem:
+- **Q2 (relatório, 17/11):** entregue como primeira versão. A versão final está pronta, com 96 páginas, em
+  `relatorios/Semestre 2/Projeto 3/Final/relatorio/` desde 2026-12-08, com o título "Projeto 3 — Entrega final". Ela
+  tem:
   - o banco relacional pedido na avaliação;
   - desde 2026-12-08, a instituição parceira, o caráter social e o que faltava dos enunciados (revisão
     bibliográfica, critérios, ferramentas, topologias, parâmetros dos sensores, contribuições e LGPD).
 
-  Falta a revisão do grupo.
+  Desde 2026-12-08, traz também o sistema completo nas PCBs. Falta a revisão do grupo.
 - **Q3 (24/11):** a comunicação sem fio com os sensores, em duas DevKits sem a PCB. Está preparada, com o roteiro
   em [`relatorios/Semestre 2/Projeto 3/Q3/`](<../relatorios/Semestre 2/Projeto 3/Q3/roteiro-demonstracao.md>):
   apresentado em 2026-11-24.
 - **Apresentação final** (semana de 07/12): 15 min de slides e ~5 min de demonstração nas PCBs. Os slides e o
   roteiro estão prontos desde 2026-12-08, em
   [`relatorios/Semestre 2/Projeto 3/Final/`](<../relatorios/Semestre 2/Projeto 3/Final/roteiro-apresentacao.md>).
-  Antes do dia faltam gravar o hub e a pulseira nas PCBs e fazer o ensaio da demonstração
-  ([`pendencias.md`](pendencias.md)).
+  O ensaio da demonstração nas PCBs foi feito em 2026-12-08. No mesmo dia, o grupo informou que o projeto acabou e
+  que só falta entregar o relatório final.
 
 **Modelo de queda:**
 - **2026-11-09 (S2 P3 Q1):** o pipeline e 22 métodos foram desenvolvidos e comparados **no PC**
@@ -92,6 +98,120 @@ A lista de pendências e próximos passos fica em [`pendencias.md`](pendencias.m
 Ela é atualizada ao fim de toda tarefa, junto com este arquivo.
 
 ## Diário
+
+### 2026-12-08 — o relatório final na pasta da entrega final
+
+- **Pedido:** pôr o relatório dentro da pasta `Final/` e trocar o título, porque não é mais o Q2: é a entrega
+  final.
+- **Feito:**
+  - `git mv` de `relatorios/Semestre 2/Projeto 3/Q2/latex` para `Final/relatorio`. A pasta `Q2/` só tinha o
+    `latex/`, então deixou de existir. As versões anteriores, inclusive a de 17/11, ficam no histórico do git;
+  - capa e contracapa:
+    - "PROJETO 3 — ENTREGA FINAL" no lugar de "ENTREGA Q2";
+    - o subtítulo virou "Rede de sensores para o monitoramento não invasivo de idosos em ILPIs". O de antes listava
+      só o escopo do Q2;
+    - a contracapa fala da entrega final, com o banco relacional e o PostgreSQL;
+    - o título do PDF virou "Projeto Integrativo 3 - Projeto 3 - Relatório final";
+  - os caminhos novos em:
+    - os slides (`../relatorio`, no lugar de `../../Q2/latex`) e o roteiro;
+    - `12_relatorio_q2.py` (a constante `LATEX` e a docstring; o nome do script ficou);
+    - o uso do `gerar_mer.py` (ele acha a raiz pela profundidade da pasta, que é a mesma) e o Apêndice D;
+    - `CLAUDE.md`, `README.md`, `modelo/README.md`, `interface/banco/README.md` e `pendencias.md`;
+  - `relatorios/README.md`: o Q2 virou "primeira versão do relatório final", e a descrição do relatório foi para
+    uma seção nova, "Entrega final: relatório", antes da apresentação.
+- **Verificado:**
+  - o relatório compilado na pasta nova, com `pdflatex` duas vezes: 96 páginas, sem *overfull* e com o título novo
+    nos metadados. A capa e a contracapa foram conferidas na imagem;
+  - os slides compilados numa pasta temporária com os caminhos novos, sem erro nem *overfull*, com 21 slides. O
+    PDF foi copiado para `Final/apresentacao/`;
+  - `py_compile` do `12_relatorio_q2.py` e do `gerar_mer.py`; o script de figuras não foi rodado;
+  - `git grep` sem o caminho antigo, fora as menções históricas.
+
+### 2026-12-08 — revisão final do relatório para a entrega
+
+- **Pedido:** "o projeto já acabou, preciso só entregar o relatório". Revisar o conteúdo, o que falta atualizar e a
+  formatação.
+- **Conteúdo:**
+  - a linha do tempo (Seção 4.5, Tabela 8) parava no Q1. Ganhou duas linhas:
+    - nov/26, Q2 e Q3: a primeira versão deste relatório, com os gestos do botão, e a interface sem fio em sala;
+    - dez/26, a versão final: o banco relacional pedido na avaliação, o bot, as PCBs montadas e o sistema nelas;
+  - na Seção 14, saíram duas frases no futuro:
+    - "a avaliação final repete o ensaio" virou "a média e o máximo pedem a repetição do ensaio", com o plano;
+    - "o PIR ainda será ajustado" virou um ajuste que ficou nos próximos passos;
+  - os próximos passos ficam: o enunciado do relatório final os pede.
+- **Formatação:**
+  - a primeira página do sumário e a da lista de figuras saíam sem o cabeçalho, com o número embaixo. A causa: o
+    `\thispagestyle{fancy}` depois de `\tableofcontents` só pega a última página da lista, e as duas listas têm
+    duas páginas. O estilo `plain` foi redefinido com o mesmo cabeçalho;
+  - as Referências não estavam no sumário. Entrou o `\addcontentsline`, como no relatório do Q1, depois de um
+    `\clearpage`, para dar a página certa (86);
+  - no Apêndice D, o título "Modelo de queda e este relatório" e a borda da caixa ficavam no pé da página, e os
+    comandos na seguinte. Entrou o `needspace`, e os comentários que quebravam linha em dois blocos ficaram mais
+    curtos;
+  - a Lista de Tabelas continua fora, como no modelo do Q1.
+- **Verificado:**
+  - 96 páginas, renderizadas e conferidas na imagem em folhas de 12 páginas; o sumário, a lista de figuras, a
+    linha do tempo e o Apêndice D também em resolução maior;
+  - `pdflatex` duas vezes, sem erros, sem *overfull* e sem aviso;
+  - o `conferir_relatorio.py`: 28 de 28 referências citadas, nenhuma referência cruzada quebrada;
+  - os caminhos do repositório citados no texto existem (script novo no scratchpad,
+    `conferir_caminhos_tex.py`);
+  - os três "parágrafos cortados" de sempre são células de tabela.
+
+### 2026-12-08 — o sistema completo nas PCBs (informado pelo grupo)
+
+- **Informado:** "já foi feito todos os testes práticos e tá funcionando". Isso responde ao ensaio da demonstração
+  final nas PCBs, pedido na entrada abaixo.
+- **Indícios no disco** (sem valores):
+  - o hub foi compilado hoje às 13:59, pelo build padrão (`firmware/room/build`), com Wi-Fi, broker, MAC da
+    pulseira, ESP-NOW cifrado e todos os sensores;
+  - a pulseira foi compilada às 14:02 (`firmware/gadget/build`), com o MAC do hub e o ESP-NOW cifrado;
+  - o `PULSEIRA_REAL` está preenchido no `.env`.
+
+  Não são os builds `build/pcb` e `build/dupla` do roteiro. O roteiro passou a dizer isso.
+- **O que foi registrado como visto:** a sequência do roteiro da demonstração:
+  - o hub e a pulseira nas PCBs, com a porta e o PIR no painel;
+  - a queda real por ESP-NOW até o Grafana, o celular e o banco, com o residente;
+  - o atendimento pela API.
+
+  Os outros itens de bancada não foram registrados como feitos: latências, 24 h de disponibilidade, CAN entre as
+  placas, MQTT da pulseira, casos de falha, temperatura contra o termômetro e o ajuste do PIR. A data, a ordem e os
+  números deles não foram informados, e o teste de 24 h não cabe desde a gravação de hoje.
+- **Relatório final:**
+  - na Seção 14, uma linha "Sistema nas PCBs" na tabela do que foi verificado e o parágrafo "O sistema nas PCBs".
+    O parágrafo do ESP-NOW de 24/11 aponta para ele, e o fim da introdução do plano ficou mais curto;
+  - a Seção 13 (banco) e a Seção 12 (central) citam a queda real nas PCBs;
+  - nas conclusões: o texto da situação, as linhas da interface sem fio, do histórico e do banco na tabela dos
+    objetivos, e o primeiro próximo passo (completar o plano nas PCBs: latências, 24 h, ajuste do PIR);
+  - no resumo: as placas rodam o hub e a pulseira, e a queda real chega ao celular e ao banco.
+- **Slides:** no slide 18, o quadro "Nas placas" passou a "PCBs aprovadas", "Hub e pulseira nas PCBs" e "Queda real
+  até o banco". Com quatro itens, ele transbordava.
+- **Roteiro:**
+  - a fala do slide 18 acompanha o quadro, e a nota de "depois do ensaio" saiu;
+  - o aviso "Ainda não testado nas PCBs" virou "Ensaiado nas PCBs em 2026-12-08", com os builds usados;
+  - o passo "Depois do ensaio" e a seção "Depois da apresentação" ficaram só com o que ainda vale.
+- **Verificado:**
+  - o relatório compilado com `pdflatex` duas vezes, sem erros, sem *overfull* e sem referência indefinida, com
+    96 páginas;
+  - o `conferir_relatorio.py` limpo;
+  - comparado página a página com o PDF anterior: as primeiras versões criavam duas páginas quase vazias (a tabela
+    do plano empurrada e cinco linhas das conclusões), e o texto foi enxugado até elas sumirem;
+  - as páginas 81, 82 e 86 conferidas na imagem;
+  - os slides compilados, sem *overfull*, com o slide 18 conferido na imagem;
+  - a fala com ~15,1 min.
+
+### 2026-12-08 — o relatório final está pronto? O que falta
+
+- **Pergunta:** falta algo no relatório final, ou ele já está na versão final?
+- **Conferido:**
+  - o PDF é posterior a todos os fontes, e tudo está no commit `e3403a3`;
+  - o relatório está coerente com o estado da bancada. A Seção 14 e as conclusões tratam o hub e a pulseira nas
+    PCBs, e a queda real até o banco, como próximo passo, e é isso que falta na bancada.
+- **Resposta:** em conteúdo, é a versão final. Falta a revisão do grupo, com a conferência das 13 referências
+  novas.
+- **Feito:** a pendência do ensaio da apresentação final ganhou o que muda no relatório se a queda chegar ao banco
+  (Seção 14, próximos passos, recompilação). Antes, ela só citava o slide 18.
+- **Verificado:** só leitura e a pendência editada; nada recompilado.
 
 ### 2026-12-08 — slide 15: o print do Telegram legível
 

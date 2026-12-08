@@ -1,12 +1,12 @@
 """
-Prepara o relatório do Q2 (relatorios/Semestre 2/Projeto 3/Q2/latex/), o relatório final:
+Prepara o relatório final (relatorios/Semestre 2/Projeto 3/Final/relatorio/), que começou como o do Q2:
 gráficos, tabelas, números e exportações da PCB. Rode depois de 09 e 11, que ele lê:
 
     uv run python experimentos/12_relatorio_q2.py
 
-Depois, em Q2/latex/: `pdflatex main.tex`, duas vezes.
+Depois, em Final/relatorio/: `pdflatex main.tex`, duas vezes.
 
-Gera em Q2/latex/figuras/:
+Gera em Final/relatorio/figuras/:
 - fig_lm35_caracterizacao: os 22 pontos do LM35DZ (S1 P2, Tabela 11) com o ajuste por mínimos quadrados, do
   sensor e da cadeia condicionada, e os resíduos em °C;
 - fig_lm35_faixa_adc: quanto da faixa do ADC (12 dB) o sinal ocupa com e sem o ganho de 5,5;
@@ -17,7 +17,7 @@ Gera em Q2/latex/figuras/:
 - da PCB: renders 3D e camadas de cobre em PDF (kicad-cli, que também roda o ERC e o DRC) e cada folha do
   esquema em PNG, recortada no circuito (pdftoppm).
 
-E em Q2/latex/tabelas/: a lista de materiais, o custo estimado do kit de um quarto (de
+E em Final/relatorio/tabelas/: a lista de materiais, o custo estimado do kit de um quarto (de
 hardware/placas/v1/custo-estimado.csv), a comparação dos modelos da pulseira, as horas de atividade da
 SisFall por grupo (o denominador dos alarmes falsos por hora) e numeros.tex (macros com os números do texto que
 vêm de dados: ajuste do LM35, modelo e a conta da métrica, DRC/ERC, contagens, custo).
@@ -44,7 +44,7 @@ from queda.pipeline import FC_PASSA_BAIXA, FS, coeficientes_passa_baixa
 RAIZ = _comum.RAIZ_MODELO.parent
 P3 = RAIZ / "relatorios" / "Semestre 2" / "Projeto 3"
 Q1 = P3 / "Q1"
-LATEX = P3 / "Q2" / "latex"
+LATEX = P3 / "Final" / "relatorio"
 FIG = LATEX / "figuras"
 TAB = LATEX / "tabelas"
 R = _comum.RESULTADOS

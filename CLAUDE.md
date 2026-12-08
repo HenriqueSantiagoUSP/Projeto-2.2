@@ -97,7 +97,7 @@ futuro, nuvem.
   núcleo explícito, ISR mínima, filtro de glitch, calibração do ADC, recuperação de bus-off, ESP-DSP. Slide novo
   em `aulas/`: acrescente a linha no índice.
 - Requisito de enunciado em conflito com `docs/` ou com o código: aponte o conflito antes de seguir.
-- **Relatório final** (o Q2 do S2 P3):
+- **Relatório final** (`relatorios/Semestre 2/Projeto 3/Final/relatorio/`; começou como o Q2 do S2 P3):
   - segue a estrutura sugerida no enunciado do S1 P3: tema e objetivos, revisão bibliográfica, materiais e métodos
     com os critérios de escolha, resultados, conclusões com as contribuições;
   - mantém a instituição parceira e o caráter social do projeto (S1 P1, Q2).
@@ -258,7 +258,7 @@ uv run python experimentos/08_relatorio_latex.py          # figuras e tabelas do
 uv run python experimentos/09_exportar_pulseira.py        # modelo da pulseira (fall_model.c) + vetores de paridade
 uv run python experimentos/10_figuras_apresentacao.py     # figuras, tabelas e números da apresentação Beamer do Q1
 uv run python experimentos/11_svm_pulseira.py             # SVM × Random Forest × logística na configuração da pulseira
-uv run python experimentos/12_relatorio_q2.py             # gráficos, tabelas e PCB (kicad-cli) do relatório do Q2 (relatorios/.../Q2/latex)
+uv run python experimentos/12_relatorio_q2.py             # gráficos, tabelas e PCB (kicad-cli) do relatório final (relatorios/.../Final/relatorio)
 ```
 
 Os dados ficam em `dados/` (fora do git): a SisFall em `dados/publicos/` e os ensaios próprios em

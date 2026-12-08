@@ -2,7 +2,7 @@
 
 **Slides:** [`apresentacao/main.pdf`](apresentacao/main.pdf), em Beamer, com 21 slides.
 - Compile com `pdflatex main.tex` duas vezes, dentro de `apresentacao/`.
-- Os diagramas, as figuras, as fotos e os números vêm do relatório final, em [`../Q2/latex/`](../Q2/latex/). Se o
+- Os diagramas, as figuras, as fotos e os números vêm do relatório final, em [`relatorio/`](relatorio/). Se o
   relatório mudar, basta recompilar.
 
 **Como usar este roteiro:**
@@ -230,16 +230,13 @@
 **Fala:**
 - No computador, a lógica pura das placas passou por mais de mil verificações, e os serviços da central por seus
   testes.
-- Nas placas, a pulseira detectou quedas, o ESP-NOW chegou até a central e as duas PCBs passaram no teste de
-  hardware.
+- Nas placas, as duas PCBs passaram no teste de hardware e hoje rodam o hub e a pulseira. Uma queda real foi da
+  pulseira até o celular e o banco.
 - Embaixo, as metas que conferimos:
   - o alerta chega ao celular em 1,43 segundo, para uma meta de 5;
   - com a API ou a ponte paradas, o banco recebeu os 11 alertas, sem perda nem duplicata;
   - a pulseira amostrou a 200 Hz por 16 minutos seguidos;
   - e o hub declarou a pulseira sem sinal em 91 segundos, para uma regra de 90.
-
-> **Depois do ensaio da demonstração:** se a queda da pulseira real chegar ao celular e ao banco nas PCBs,
-> acrescente "queda real até o banco" ao quadro "Nas placas" e diga que ela foi vista no ensaio.
 
 ### Slide 19: conclusões (0:45, acumulado 14:45)
 
@@ -298,9 +295,11 @@ pulseira (PCB, power bank) ──ESP-NOW──► hub (PCB, sensores) ──Wi-F
                                                                  └─ ponte → API → PostgreSQL → painel "Alertas e atendimentos"
 ```
 
-> **Ainda não testado nas PCBs.** Em 2026-12-08, as duas PCBs só passaram no teste de hardware (`hwtest`). O hub e a
-> pulseira ainda não foram gravados nelas, e a queda da pulseira real nunca chegou ao banco. Por isso, a preparação
-> e o ensaio abaixo são obrigatórios antes do dia.
+> **Ensaiado nas PCBs em 2026-12-08** (informado pelo grupo): o hub, com todos os sensores, e a pulseira foram
+> gravados nas placas, e a sequência abaixo funcionou, com a queda real chegando ao celular e ao banco. As placas
+> ficaram gravadas, pelos builds padrão de cada pasta (`firmware/room/build` e `firmware/gadget/build`, não os
+> `build/pcb` e `build/dupla` abaixo). No dia, basta subir a central e ligar as placas, na mesma rede. Os passos
+> abaixo servem para regravar, se preciso.
 
 ### Antes do dia: preparação e ensaio
 
@@ -347,10 +346,7 @@ DevKits sem a PCB.
      real.
    - **Gravar uma sessão de reserva:** com a pulseira na USB do PC, rode
      `python demo_pulseira.py --porta COMy --gravar ensaio.log` e faça umas quedas na almofada.
-6. **Depois do ensaio:**
-   - marque em `docs/pendencias.md` o que foi visto nas placas;
-   - ajuste o slide 18 (veja a nota nele);
-   - na sala, use o intervalo dos **últimos 15 minutos** no Grafana, para não misturar com o ensaio.
+6. **Na sala,** use o intervalo dos **últimos 15 minutos** no Grafana, para não misturar com o ensaio.
 
 **Deixe prontos, numa janela do PowerShell em `interface/`:**
 
@@ -413,6 +409,4 @@ cancelamento pelo botão. Levar o atendimento de volta ao hub, com um estado "re
 
 ### Depois da apresentação
 
-Marque em [`docs/pendencias.md`](../../../../docs/pendencias.md) o que foi visto nas placas:
-- o hub e a pulseira gravados nas PCBs;
-- a queda até o celular e até o banco ("Queda real da pulseira até o banco relacional").
+Marque a apresentação como feita em [`docs/pendencias.md`](../../../../docs/pendencias.md), com a data.

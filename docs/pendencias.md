@@ -14,7 +14,8 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
 
 - [ ] **Q2 (17/11):** relatório com sensores, condicionamento de sinais, interface CAN, interface sem fio e a
   placa desenvolvida (primeira interação de entrega).
-  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Q2/latex/`. Tem 96 páginas desde 2026-12-08.
+  - Pronto: o relatório final, em `relatorios/Semestre 2/Projeto 3/Final/relatorio/` desde 2026-12-08 (antes, em
+    `Q2/latex/`), com o título "Projeto 3 — Entrega final". Tem 96 páginas desde 2026-12-08.
     Desde 2026-11-17 traz os gestos do botão, as fotos da PCB fabricada, a seção de custo e a explicação da métrica
     de alarmes falsos.
   - **Atualizado em 2026-12-07** para a entrega final:
@@ -68,33 +69,33 @@ Pedidos e prazos em [`relatorios/README.md`](../relatorios/README.md), Projeto 3
     São 13 referências novas, todas para o grupo conferir antes da entrega. Com a Seção 2 nova, as seções
     seguintes subiram um número (o banco é a 13, a verificação a 14, o custo a 15, as conclusões a 16), e as
     tabelas também. Os números de seção citados acima, neste item, são os da época de cada mudança.
-  - **Falta só a revisão do grupo.**
+  - **O sistema nas PCBs (2026-12-08, informado pelo grupo):** o hub e a pulseira gravados nas placas, e uma queda
+    real até o celular e o banco. Entrou no resumo, nas Seções 12 a 14 e nas conclusões. O primeiro próximo passo
+    passou a ser completar o plano nas PCBs: latências, 24 h e o ajuste do PIR. Continua com 96 páginas.
+  - **Revisão final para a entrega (2026-12-08):**
+    - conteúdo:
+      - a linha do tempo (Tabela 8) ganhou o Q2, o Q3 e a versão final;
+      - saíram duas frases no futuro, "a avaliação final repete…" e "o PIR ainda será ajustado…";
+    - formatação:
+      - a primeira página do sumário e a da lista de figuras ganharam o cabeçalho;
+      - as Referências entraram no sumário, como no Q1;
+      - o último bloco do Apêndice D não se parte mais entre duas páginas.
+
+    As 96 páginas foram conferidas na imagem. Detalhes no diário.
+  - **O projeto acabou (informado pelo grupo em 2026-12-08). Falta entregar o relatório**, depois da revisão do
+    grupo, com as 13 referências novas. Recompilar no dia da entrega atualiza a data da capa (`\today`).
 
     Fotos que ficaram fora: a bancada CAN e a pulseira no pulso (o protótipo é a placa 2 em 1, não uma pulseira
     pronta).
-- [ ] **Apresentação final** (semana de 07/12): 15 min de slides, depois ~5 min de demonstração nas PCBs, com a
-  placa em exposição. O formato veio do grupo; o enunciado do Projeto 3 não fala dela. A data ainda não está
-  registrada.
-  - Prontos em 2026-12-08, em `relatorios/Semestre 2/Projeto 3/Final/`:
-    - os slides (`apresentacao/main.tex`);
-    - o roteiro, com a fala de cada slide, a demonstração e os planos B (`roteiro-apresentacao.md`).
-  - **Falta, antes do dia:**
-    - gravar o hub e a pulseira nas PCBs. Liga-se aos itens "Hub gravado e conferido" e "Pulseira gravada e
-      conferida", abaixo;
-    - preencher o `PULSEIRA_REAL` no `.env`;
-    - fazer o ensaio completo do roteiro. A queda da pulseira real até o celular e o banco ainda não foi vista: é
-      o item "Queda real da pulseira até o banco relacional".
-  - Depois do ensaio, se a queda chegar ao banco, acrescentar "queda real até o banco" ao quadro "Nas placas" do
-    slide 18.
-  - O projeto termina nesta apresentação: os slides não têm "o que falta" nem "próximos passos" (decisão do grupo
-    em 2026-12-08). O relatório mantém os próximos passos, que o enunciado do relatório final pede.
-  - A revisão dos slides pelo grupo.
 
 ## Agora: verificação em bancada
 
 Tudo isto já está no código e compila; falta rodar na placa.
 
 - [ ] **Hub gravado e conferido**
+  - **2026-12-08, na PCB (informado pelo grupo):** gravado com todos os sensores e o ESP-NOW cifrado. A porta e o
+    PIR apareceram no painel, e a queda real da pulseira abriu o alerta. Os itens abaixo não foram confirmados um a
+    um;
   - preencher no `menuconfig`: Wi-Fi, broker, MAC da pulseira e chaves ([`firmware/room/README.md`](../firmware/room/README.md));
   - conferir:
     - portas com abre-fecha rápido, sem perder nem inventar estado;
@@ -143,6 +144,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - Com a central no Docker e `--mqtt-host`: o alerta aparece no Grafana, com a P(queda).
   - Gravar a sessão com `--gravar`: ela serve de primeiro dado real do sensor.
 - [ ] **Pulseira gravada e conferida**
+  - **2026-12-08, na PCB (informado pelo grupo):** gravada com o MAC do hub e o ESP-NOW cifrado. Uma queda na
+    almofada foi detectada e chegou ao hub, ao celular e ao banco. Os itens abaixo não foram confirmados um a um;
   - 200 Hz ± 5 ms medidos pelo modo de coleta;
   - **sem peças:** MPU solto no boot e durante o uso dá um aviso, LED vermelho lento e nenhum heartbeat, e volta
     com "MPU-6050 connected"; hub desligado dá um aviso só;
@@ -216,7 +219,8 @@ Tudo isto já está no código e compila; falta rodar na placa.
     *task watchdog* não volta (a correção de 2026-12-07 só foi verificada no build; as placas passaram no teste
     sem o CAN rápido).
   - Opcional: tirar o WCMCU-230 do J1 e ver o eco sumir (a outra metade da correção do modo bancada).
-  - Depois, gravar o hub e a pulseira nas PCBs e repetir os testes de "Agora: verificação em bancada".
+  - O hub e a pulseira foram gravados nas PCBs em 2026-12-08 (informado pelo grupo). Falta repetir nelas os testes
+    de "Agora: verificação em bancada".
 - [ ] **Conferir a curva do LM35 na placa nova:** 3 ou 4 pontos (perto de 10, 20 e 30 °C), medindo a tensão
   no GPIO 4 depois do filtro. Se divergir, refazer a calibração e atualizar `lm35.h`.
 - [ ] **Validar o LM35 com termopar sobre a PCB** (pendente desde o S1 P3; [`requisitos.md`](requisitos.md),
@@ -298,10 +302,6 @@ Tudo isto já está no código e compila; falta rodar na placa.
   mais tempo.
 - [ ] **Estado atual do painel com o hub de verdade:** conferir, no ensaio do Q3, que os estados aparecem logo
   depois que o hub conecta e que somem ("sem leitura") quando ele cai. Só foi testado com dados sintéticos.
-- [ ] **Queda real da pulseira até o banco relacional** (RF21, RF22; [`requisitos.md`](requisitos.md), plano de
-  avaliação): com o hub e a pulseira gravados nas PCBs, uma queda pelo ESP-NOW chega ao PostgreSQL com o residente
-  da pulseira real (`PULSEIRA_REAL`), um cuidador a encerra pela API e o atendimento aparece no painel. Até aqui,
-  só com o simulador.
 - [ ] **Banco relacional: melhorias** (a integração foi feita em 2026-12-07; ver Concluído). No repositório de
   Fundamentos, **só depois da entrega de lá em 09/12**, e depois copiar de novo a parte que roda para
   `interface/banco` (passos em `interface/banco/README.md`):
@@ -314,7 +314,7 @@ Tudo isto já está no código e compila; falta rodar na placa.
   - filtro `id_origem` em `GET /alertas` (liga o alerta do banco ao do MQTT e do Telegram);
   - chave por dispositivo, com revogação; TLS se a API sair da máquina;
   - no MER do relatório de lá (`relatorio/gerar_mer.py`), a seta `pulseira` → `idoso` passa por cima da tabela
-    `alerta`. No relatório do Q2 isso já foi contornado (`Q2/latex/gerar_mer.py`, com um caminho próprio para a
+    `alerta`. No relatório do Q2 isso já foi contornado (`Final/relatorio/gerar_mer.py`, com um caminho próprio para a
     seta); lá, o mesmo caminho entra em `CAMINHOS_POSTGRES`. Fica com o grupo decidir se corrige antes da entrega;
   - documentação de lá: no `docs/api.md`, a resolução de alerta aparece com o papel "consulta", mas pede a chave
     de administração (anotado nas pendências de lá). O item da integração no Concluído de lá, que ainda citava o
@@ -368,6 +368,32 @@ Detalhes em [`roadmap.md`](roadmap.md), seção Futuro.
 
 O mais recente no topo.
 
+- [x] **Apresentação final** (semana de 07/12): 15 min de slides, depois ~5 min de demonstração nas PCBs, com a
+  placa em exposição. O formato veio do grupo; o enunciado do Projeto 3 não fala dela. Em 2026-12-08, o grupo
+  informou que o projeto acabou e que só falta entregar o relatório. A data da apresentação não foi registrada.
+  - Prontos em 2026-12-08, em `relatorios/Semestre 2/Projeto 3/Final/`:
+    - os slides (`apresentacao/main.tex`);
+    - o roteiro, com a fala de cada slide, a demonstração e os planos B (`roteiro-apresentacao.md`).
+  - **Ensaio feito em 2026-12-08** (informado pelo grupo):
+    - o hub e a pulseira gravados nas PCBs;
+    - o `PULSEIRA_REAL` no `.env`;
+    - a sequência do roteiro funcionando, com a queda real até o celular e o banco.
+
+    O slide 18, o roteiro e o relatório final foram atualizados no mesmo dia (diário). As placas ficaram gravadas
+    pelos builds padrão (`firmware/room/build`, `firmware/gadget/build`).
+  - O projeto termina nesta apresentação: os slides não têm "o que falta" nem "próximos passos" (decisão do grupo
+    em 2026-12-08). O relatório mantém os próximos passos, que o enunciado do relatório final pede.
+  - A revisão dos slides pelo grupo.
+- [x] **2026-12-08 — Queda real da pulseira até o banco relacional, nas PCBs** (RF21, RF22;
+  [`requisitos.md`](requisitos.md), plano de avaliação). O grupo informou que o ensaio da demonstração final
+  funcionou:
+  - o hub e a pulseira gravados nas PCBs;
+  - uma queda pelo ESP-NOW até o Grafana, o celular e o PostgreSQL, com o residente da pulseira real
+    (`PULSEIRA_REAL`);
+  - o atendimento pela API, no painel.
+
+  Antes, isso só tinha sido feito com o simulador. Os tempos desse caminho não foram informados. O relatório final, o
+  slide 18 e o roteiro foram atualizados (diário de 2026-12-08).
 - [x] **2026-12-08 — Slides e roteiro da apresentação final**, em `relatorios/Semestre 2/Projeto 3/Final/`.
   - **Slides** (Beamer 16:9, com o tema da apresentação do Q1): 21 slides para os 15 min. Vão da motivação e da
     ILPI Butantã aos sensores, ao condicionamento, à PCB, ao firmware, às regras, ao CAN, ao sem fio, à detecção de
@@ -387,7 +413,7 @@ O mais recente no topo.
       fica na fala do roteiro.
   - Os diagramas, as figuras e os números vêm do relatório final por `\input` e `\graphicspath`, sem cópia. A foto
     da fachada da ILPI veio da entrega do S1 P1 (quesitos 1 e 2); desde 2026-12-08 ela fica no relatório
-    (`Q2/latex/imagens/`), que também a usa.
+    (hoje em `Final/relatorio/imagens/`), que também a usa.
   - **Roteiro:** a fala de cada slide, com o tempo-alvo e o que cortar se atrasar, e as respostas às perguntas
     prováveis. A demonstração nas PCBs tem a preparação, a montagem, a sequência de 5 min e os planos B.
   - Verificado:
